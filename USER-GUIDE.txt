@@ -327,7 +327,12 @@ FAMILY BOOK: EVENT NOTES, DATES, PHOTOS, MILITARY SERVICE
    a period) is kept as written, never reduced to a single year.
  - Military heading: "Military service / War event" (translated in the book's four languages).
  - Photos: only photos with the "Default photo" status in TNG are used; without a default photo, the generic
-   silhouette is used if that option is ticked.
+   silhouette is used if that option is ticked. The silhouette style (portrait or round) is chosen in the book settings,
+   with a preview of the man, woman and unknown silhouettes that changes with the choice.
+ - Background generation: if WordPress's scheduler starts nothing (the host blocks the site's calls to itself), the status
+   panel runs each step itself as long as the page stays open (yellow message). Scheduled generations, with no open
+   page, need WP-Cron or a server cron job; the profile overview shows "Late" when a scheduled time has passed without a
+   generation, and "Generation interrupted" when the server stopped the work (not enough time or memory).
 
 
 WHAT IS NOW SHARED (TNG Suite > General)

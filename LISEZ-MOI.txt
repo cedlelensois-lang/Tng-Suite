@@ -275,7 +275,13 @@ LIVRE : NOTES D'ÉVÉNEMENTS, DATES, PHOTOS, SERVICE MILITAIRE
    (« 1939-1945 », texte libre, période) est conservée telle quelle, sans être réduite à une année.
  - Rubrique militaire : intitulée « Service militaire / Événement guerre » (traduite dans les 4 langues du livre).
  - Photos : seules les photos au statut « Photo par défaut » dans TNG sont utilisées ; sans photo par défaut,
-   la silhouette générique est utilisée si l'option est cochée.
+   la silhouette générique est utilisée si l'option est cochée. Le style des silhouettes (portrait ou rond) se choisit
+   dans les réglages du livre, avec un aperçu des silhouettes homme, femme et inconnu qui change avec le choix.
+ - Génération en arrière-plan : si le planificateur de WordPress ne démarre rien (l'hébergeur bloque les appels du site
+   vers lui-même), le panneau d'état lance lui-même chaque étape tant que la page reste ouverte (message jaune). Les
+   générations planifiées, sans page ouverte, ont besoin de WP-Cron ou d'une tâche cron du serveur ; la vue d'ensemble
+   des profils affiche « En retard » si une échéance est passée sans génération, et « Génération interrompue » si le
+   serveur a arrêté le travail (temps ou mémoire insuffisants).
 
 
 PAGES DE RÉGLAGES : UNE SEULE PRÉSENTATION
