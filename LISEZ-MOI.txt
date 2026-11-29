@@ -56,7 +56,7 @@ LE MENU : CINQ ENTRÉES (depuis la 2.8.0)
  Le menu « TNG Suite » compte Général et quatre familles ; chaque ancienne sous-page est maintenant une section (barre en haut de la page) :
   - Arbres & visualisations : Arbres & descendance, Bouton vers la fiche, Frise chronologique, Éventail.
   - Stats & analyses : Statistiques & graphiques, Heatmap des lieux, Implexe & consanguinité, Cohérence des données.
-  - Documents : Livre généalogique, Fiche & listes de documents, Liste flash des patronymes (shortcode [tng_flash] : patronymes, nombre de personnes, dates min/max et lieux ; recherche, filtres, export CSV/TXT).
+  - Documents : Livre généalogique, Fiche & listes de documents, Liste flash des patronymes (shortcode [tng_flash] : patronymes, nombre de personnes, dates min/max et lieux ; recherche, filtres, export CSV/TXT ; living="hide|show" masque ou affiche les vivants sur la page).
   - Médias & widgets : Galerie de médias, Nuage de noms & anniversaires, Individu au hasard.
  Quand ce guide indique « TNG Suite > Stats & analyses > Statistiques & graphiques » ou « TNG Suite > Documents > Livre généalogique », ouvrez l'onglet de la famille, puis la section du même nom.
  « Bouton vers la fiche » est activé avec « Arbres & descendance », et « Individu au hasard » avec « Nuage de noms & anniversaires » : une case
@@ -178,7 +178,7 @@ LIVRE : COUPLE MARIÉ OU EN COUPLE
    conjoints, texte enrichi au zoom, format du PDF, recherche d'une personne. « Retour » revient en arrière.
  - Attributs du shortcode : person, tree, mode (ancestors|descendants|mixed), asc (1 à 12), desc, shape (full|three|half),
    color (generation|branch|sex), palette, colors="#ff0000,#00ff00", style (tint|solid), dates, places, spouses, living,
-   zoomdetail, pdf, height, controls="0" (masque le panneau et les onglets), class.
+   zoomdetail, pdf, height, controls="0" (masque toute la barre et le panneau), tabs="0" (masque seulement les trois boutons de type de roue), class.
  - Limites : 8 400 ancêtres et 3 000 descendants par graphique. Aucune bibliothèque externe : tout est en SVG.
  - À 12 générations, les dernières couronnes comptent jusqu'à 2 048 cases : zoomez pour lire les noms.
 

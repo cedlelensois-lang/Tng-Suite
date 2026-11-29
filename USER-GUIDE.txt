@@ -57,7 +57,7 @@ THE MENU: FIVE ENTRIES (since 2.8.0)
  The "TNG Suite" menu has General plus four families; every former sub-page is now a section (bar at the top of the page):
   - Trees & visualisations: Trees & descendants, Record link button, Timeline, Fan chart.
   - Stats & analyses: Statistics & charts, Places heatmap, Implex & inbreeding, Data consistency.
-  - Documents: Family book, Fiche & document lists, Surname flash list (shortcode [tng_flash]: surnames, number of people, min/max dates and places; search, filters, CSV/TXT export).
+  - Documents: Family book, Fiche & document lists, Surname flash list (shortcode [tng_flash]: surnames, number of people, min/max dates and places; search, filters, CSV/TXT export; living="hide|show" hides or shows living people on the page).
   - Media & widgets: Media gallery, Name cloud & birthdays, Random individual.
  Where this guide says "TNG Suite > Stats & analyses > Statistics & charts" or "TNG Suite > Documents > Family book", open the family tab, then the section of that name.
  "Record link button" is switched on with "Trees & descendants", and "Random individual" with "Name cloud & birthdays": one box and
@@ -180,7 +180,7 @@ FAN / KINSHIP WHEEL (TNG Suite > Trees & visualisations > Fan / kinship wheel)
    enriched on zoom, PDF paper size, person search. "Back" goes back.
  - Shortcode attributes: person, tree, mode (ancestors|descendants|mixed), asc (1 to 12), desc, shape (full|three|half),
    color (generation|branch|sex), palette, colors="#ff0000,#00ff00", style (tint|solid), dates, places, spouses,
-   living, zoomdetail, pdf, height, controls="0" (hides the panel and the tabs), class.
+   living, zoomdetail, pdf, height, controls="0" (hides the whole bar and the panel), tabs="0" (hides only the three wheel-type buttons), class.
  - Limits: 8,400 ancestors and 3,000 descendants per chart. No external library: everything is SVG.
  - At 12 generations the last rings hold up to 2,048 boxes: zoom in to read the names.
 
