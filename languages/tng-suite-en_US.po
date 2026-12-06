@@ -4795,6 +4795,45 @@ msgstr "Open the media item for editing in TNG"
 msgid "média"
 msgstr "media"
 
+msgid "Média orphelin : le média n° {mid} « {desc} » n’est rattaché à rien{path}"
+msgstr "Orphan media: media no. {mid} “{desc}” is not attached to anything{path}"
+
+msgid "Lien média de {who} (média n° {mid}) : l’événement n° {evid} n’existe pas"
+msgstr "Media link of {who} (media no. {mid}): event no. {evid} does not exist"
+
+msgid "Note de {who} : l’événement n° {evid} n’existe pas"
+msgstr "Note of {who}: event no. {evid} does not exist"
+
+msgid "Citation de {who} (source « {src} ») : l’événement n° {evid} n’existe pas"
+msgstr "Citation of {who} (source “{src}”): event no. {evid} does not exist"
+
+msgid "Événement n° {evid} « {ev} » : la personne ou la famille « {pf} » n’existe pas"
+msgstr "Event no. {evid} “{ev}”: the person or family “{pf}” does not exist"
+
+msgid "Média orphelin (rattaché à rien)"
+msgstr "Orphan media (attached to nothing)"
+
+msgid "Lien média vers un événement inexistant"
+msgstr "Media link to a non-existent event"
+
+msgid "Note liée à un événement inexistant"
+msgstr "Note linked to a non-existent event"
+
+msgid "Citation liée à un événement inexistant"
+msgstr "Citation linked to a non-existent event"
+
+msgid "Événement rattaché à une personne ou famille inexistante"
+msgstr "Event attached to a non-existent person or family"
+
+msgid "Médias orphelins"
+msgstr "Orphan media"
+
+msgid "Liens vers des événements inexistants"
+msgstr "Links to non-existent events"
+
+msgid "Événements sans personne ni famille"
+msgstr "Events without person or family"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "

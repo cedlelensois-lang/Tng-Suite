@@ -196,7 +196,7 @@ class TNGCoh_Engine {
 			} elseif ( 'events' === $phase && ! empty( $max['ev'] ) ) {
 				$f = $st['cur'] / $max['ev'];
 			} elseif ( 'refs' === $phase ) {
-				$f = array_search( isset( $st['sub'] ) ? $st['sub'] : '', array( '', 'cit', 'src', 'med', 'mdup', 'cov' ), true ) / 6;
+				$f = array_search( isset( $st['sub'] ) ? $st['sub'] : '', array( '', 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'cov' ), true ) / 9;
 			}
 			$pct = (int) floor( $w[ $phase ][0] + $w[ $phase ][1] * min( 1, max( 0, (float) $f ) ) );
 		}
@@ -1341,7 +1341,7 @@ class TNGCoh_Engine {
 
 	/** Citations, sources, liens médias : références cassées, sources jamais citées, part des personnes sans source. */
 	private function phase_refs() {
-		$subs = array( 'cit', 'src', 'med', 'mdup', 'cov' );
+		$subs = array( 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'cov' );
 		$sub  = isset( $this->st['sub'] ) && '' !== $this->st['sub'] ? $this->st['sub'] : 'cit';
 		try {
 			$done = $this->refs_step( $sub );
@@ -1427,6 +1427,82 @@ class TNGCoh_Engine {
 				$o               = isset( $own[ $pf ] ) && in_array( $lt, array( 'I', 'F' ), true ) ? $own[ $pf ] : array( 'k' => '', 'who' => $pf );
 				$wk              = 'F' === $o['k'] ? 'F' : ( in_array( $lt, array( 'S', 'R', 'L', 'C' ), true ) ? $lt : '' );
 				$this->add( 'M01', 'P' === $o['k'] ? $pf : '', 'F' === $o['k'] ? $pf : '', '', array( 'who' => $o['who'], 'mid' => (string) $r['mediaID'] ) + ( '' !== $wk ? array( 'wk' => $wk ) : array() ), 0, null, (string) $r['medialinkID'] );
+			}
+			return false;
+		}
+		if ( 'orph' === $sub ) {   // médias orphelins : aucun lien (personne, famille, source, lieu…)
+			$rows = $this->rows(
+				"SELECT m.mediaID, m.description, m.path FROM {$t['media']} m LEFT JOIN {$t['mlinks']} l ON l.mediaID = m.mediaID
+				 WHERE m.gedcom = %s AND l.mediaID IS NULL AND m.mediaID > %d ORDER BY m.mediaID LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				array( $this->tree, (int) $this->st['cur'] )
+			);
+			if ( ! $rows ) {
+				return true;
+			}
+			foreach ( $rows as $r ) {
+				$this->st['cur'] = (int) $r['mediaID'];
+				$desc            = trim( (string) $r['description'] );
+				$desc            = function_exists( 'mb_substr' ) ? mb_substr( $desc, 0, 80 ) : substr( $desc, 0, 80 );
+				$path            = trim( (string) $r['path'] );
+				$this->add( 'M04', '', '', '', array( 'mid' => (string) $r['mediaID'], 'desc' => '' !== $desc ? $desc : '—', 'path' => '' !== $path ? ' (' . $path . ')' : '' ), 0, null, (string) $r['mediaID'] );
+			}
+			return false;
+		}
+		if ( 'evlk' === $sub ) {   // médias, notes et citations liés à un événement (numéro de la table des événements) qui n'existe pas
+			$srcs = array(
+				array( 'E06', $t['mlinks'], 'medialinkID', 'personID', 'l.mediaID AS extra' ),
+				array( 'E07', '`' . tngs_prefix() . 'notelinks`', 'ID', 'persfamID', "'' AS extra" ),
+				array( 'E08', $t['cites'], 'citationID', 'persfamID', 'l.sourceID AS extra' ),
+			);
+			$k = isset( $this->st['k'] ) ? (int) $this->st['k'] : 0;
+			if ( $k >= count( $srcs ) ) {
+				return true;
+			}
+			list( $code, $tbl, $idc, $pfc, $extra ) = $srcs[ $k ];
+			$rows = $this->rows(
+				"SELECT l.{$idc} AS lid, l.{$pfc} AS pf, l.eventID AS evid, {$extra} FROM {$tbl} l LEFT JOIN {$t['events']} e ON e.eventID = CAST(l.eventID AS UNSIGNED)
+				 WHERE l.gedcom = %s AND l.eventID <> '' AND CAST(l.eventID AS UNSIGNED) > 0 AND e.eventID IS NULL AND l.{$idc} > %d ORDER BY l.{$idc} LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				array( $this->tree, (int) $this->st['cur'] )
+			);
+			if ( ! $rows ) {
+				$this->st['k']   = $k + 1;
+				$this->st['cur'] = 0;
+				return false;
+			}
+			$ids = array();
+			foreach ( $rows as $r ) {
+				$ids[] = (string) $r['pf'];
+			}
+			$own = $this->owners( $ids );
+			foreach ( $rows as $r ) {
+				$this->st['cur'] = (int) $r['lid'];
+				$ev              = trim( (string) $r['evid'] );
+				if ( ! ctype_digit( $ev ) ) {
+					continue;
+				}
+				$pf = (string) $r['pf'];
+				$o  = isset( $own[ $pf ] ) ? $own[ $pf ] : array( 'k' => '', 'who' => $pf );
+				$a  = array( 'who' => $o['who'], 'evid' => $ev, 'mid' => (string) $r['extra'], 'src' => (string) $r['extra'] ) + ( 'F' === $o['k'] ? array( 'wk' => 'F' ) : array() );
+				$this->add( $code, 'P' === $o['k'] ? $pf : '', 'F' === $o['k'] ? $pf : '', '', $a, 0, null, $ev . '~' . $r['lid'] );
+			}
+			return false;
+		}
+		if ( 'evpf' === $sub ) {   // événements dont la personne ou la famille n'existe pas
+			$rows = $this->rows(
+				"SELECT e.eventID, e.persfamID, e.eventtypeID, t.tag, t.display FROM {$t['events']} e
+				 LEFT JOIN {$t['etypes']} t ON t.eventtypeID = e.eventtypeID
+				 LEFT JOIN {$t['people']} p ON p.personID = e.persfamID AND p.gedcom = e.gedcom
+				 LEFT JOIN {$t['families']} f ON f.familyID = e.persfamID AND f.gedcom = e.gedcom
+				 WHERE e.gedcom = %s AND p.personID IS NULL AND f.familyID IS NULL AND e.eventID > %d ORDER BY e.eventID LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				array( $this->tree, (int) $this->st['cur'] )
+			);
+			if ( ! $rows ) {
+				return true;
+			}
+			foreach ( $rows as $r ) {
+				$this->st['cur'] = (int) $r['eventID'];
+				$ev              = trim( (string) ( '' !== trim( (string) $r['display'] ) ? $r['display'] : $r['tag'] ) );
+				$this->add( 'E09', '', '', '', array( 'evid' => (string) $r['eventID'], 'ev' => '' !== $ev ? $ev : (string) $r['eventtypeID'], 'pf' => (string) $r['persfamID'] ), 0, null, (string) $r['eventID'] );
 			}
 			return false;
 		}

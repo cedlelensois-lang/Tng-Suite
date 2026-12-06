@@ -4795,6 +4795,45 @@ msgstr ""
 msgid "média"
 msgstr ""
 
+msgid "Média orphelin : le média n° {mid} « {desc} » n’est rattaché à rien{path}"
+msgstr ""
+
+msgid "Lien média de {who} (média n° {mid}) : l’événement n° {evid} n’existe pas"
+msgstr ""
+
+msgid "Note de {who} : l’événement n° {evid} n’existe pas"
+msgstr ""
+
+msgid "Citation de {who} (source « {src} ») : l’événement n° {evid} n’existe pas"
+msgstr ""
+
+msgid "Événement n° {evid} « {ev} » : la personne ou la famille « {pf} » n’existe pas"
+msgstr ""
+
+msgid "Média orphelin (rattaché à rien)"
+msgstr ""
+
+msgid "Lien média vers un événement inexistant"
+msgstr ""
+
+msgid "Note liée à un événement inexistant"
+msgstr ""
+
+msgid "Citation liée à un événement inexistant"
+msgstr ""
+
+msgid "Événement rattaché à une personne ou famille inexistante"
+msgstr ""
+
+msgid "Médias orphelins"
+msgstr ""
+
+msgid "Liens vers des événements inexistants"
+msgstr ""
+
+msgid "Événements sans personne ni famille"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""
