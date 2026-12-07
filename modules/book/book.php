@@ -89,7 +89,7 @@ final class TNGBook {
             'personID' => '', 'tree' => '', 'lang' => tngs_lang(),
             'gen_up' => 6, 'gen_down' => 4, 'max_people' => self::MAX_PEOPLE, 'living' => 'anonymize', 'place_parts' => 1,
             // réglages d'un nouveau livre (2.12.0) : contenu complet, modèle Élégant, PDF, contexte historique
-            'photos' => 1, 'spphotos' => 1, 'spfiche' => 1, 'generic' => 1, 'avatar' => 'portrait', 'sources' => 0, 'index' => 1, 'idxn' => 1, 'idxp' => 1, 'notes' => 1, 'military' => 1, 'mpf' => 1, 'mini' => 1, 'imgq' => 0, 'trees' => 1, 'stats' => 1, 'stats_first' => 1, 'stats_last' => 1, 'desclist' => 1, 'chrono' => 1, 'kids' => 1, 'histfiche' => 1, 'map' => 1, 'bapt' => 1, 'burial' => 1, 'verbose' => 1, 'country' => 1, 'regions' => 1, 'asclist' => 1, 'resi' => 1, 'sibs' => 0, 'marrage' => 1, 'cous' => 1, 'allunions' => 1, 'order' => ['asc', 'desc', 'stats', 'chrono', 'map', 'idxn', 'idxp', 'src', 'alist', 'dlist'],
+            'photos' => 1, 'spphotos' => 1, 'spfiche' => 1, 'generic' => 1, 'avatar' => 'portrait', 'sources' => 0, 'index' => 1, 'idxn' => 1, 'idxp' => 1, 'notes' => 1, 'military' => 1, 'mpf' => 1, 'mini' => 1, 'imgq' => 0, 'trees' => 1, 'stats' => 1, 'stats_first' => 1, 'stats_last' => 1, 'tlgen' => 1, 'desclist' => 1, 'chrono' => 1, 'kids' => 1, 'histfiche' => 1, 'map' => 1, 'bapt' => 1, 'burial' => 1, 'verbose' => 1, 'country' => 1, 'regions' => 1, 'asclist' => 1, 'resi' => 1, 'sibs' => 0, 'marrage' => 1, 'cous' => 1, 'allunions' => 1, 'order' => ['asc', 'desc', 'stats', 'chrono', 'map', 'idxn', 'idxp', 'src', 'alist', 'dlist'],
             'title' => '', 'author' => '', 'preface' => '', 'surname' => '', 'surname_title' => '', 'format' => self::mpdf_available() ? 'pdf' : 'html', 'template' => 'elegant', 'frame' => 'single', 'cover_art' => 'color', 'history' => 1, 'history_lists' => [tngs_lang() === 'fr' ? 'tpl-FR' : 'tpl-GB'], 'history_default' => '', 'history_scope' => 'all',
             'colors' => TNGBook_Renderer::defaultColors(),
         ];
@@ -312,7 +312,10 @@ final class TNGBook {
      * Un tableau sans ces choix (profil enregistré, anciens réglages) est laissé tel quel.
      */
     private static function expand_fields(array $in) {
-        if (!isset($in['photos_mode'])) return $in;
+        if (!isset($in['photos_mode'])) {
+            if (!array_key_exists('tlgen', $in)) $in['tlgen'] = 1;   // profils et réglages d'avant la 3.2.5 : la frise des ancêtres était toujours affichée
+            return $in;
+        }
         $pm = (string) $in['photos_mode'];
         $in['photos'] = $in['spphotos'] = $pm === 'none' ? 0 : 1;
         $in['generic'] = $pm === 'full' ? 1 : 0;
@@ -344,7 +347,7 @@ final class TNGBook {
         $out['living_v'] = 1;
         $out['place_parts'] = max(0, min(5, (int) ($in['place_parts'] ?? 2)));
         $out['avatar'] = (($in['avatar'] ?? '') === 'round') ? 'round' : 'portrait';
-        foreach (['photos', 'spphotos', 'spfiche', 'generic', 'sources', 'idxn', 'idxp', 'notes', 'military', 'mpf', 'mini', 'imgq', 'trees', 'stats', 'stats_first', 'stats_last', 'desclist', 'kids', 'histfiche', 'chrono', 'history', 'map', 'bapt', 'burial', 'asclist', 'sibs', 'cous', 'allunions'] as $k) {
+        foreach (['photos', 'spphotos', 'spfiche', 'generic', 'sources', 'idxn', 'idxp', 'notes', 'military', 'mpf', 'mini', 'imgq', 'trees', 'stats', 'stats_first', 'stats_last', 'tlgen', 'desclist', 'kids', 'histfiche', 'chrono', 'history', 'map', 'bapt', 'burial', 'asclist', 'sibs', 'cous', 'allunions'] as $k) {
             $out[$k] = empty($in[$k]) ? 0 : 1;
         }
         if (!array_key_exists('idxn', $in)) $out['idxn'] = $out['idxp'] = empty($in['index']) ? 0 : 1;   // profil d'avant la 2.19.0 : l'ancienne case commande les deux index
@@ -547,6 +550,7 @@ final class TNGBook {
             . self::chk('sibs', 'Frères et sœurs sur les fiches (liste des autres enfants de la famille d’origine, avec lien vers leur fiche si elle existe)', $o)
             . self::chk('allunions', 'Autres mariages et unions des ancêtres (en plus de l’union dont descend la lignée)', $o)
             . self::chk('spfiche', 'Dans la descendance, une fiche détaillée pour chaque conjoint (numéro du couple suivi de « c », par exemple D12c), à la suite de celle du descendant ; la phrase d’union se limite alors à son nom, avec un lien. Dans l’ascendance : vignette de la photo du conjoint et lien vers sa fiche', $o)
+            . self::chk('tlgen', 'Dans « En chiffres » : frise des ancêtres directs, une barre par génération (de la naissance la plus ancienne à la plus récente), seulement si la partie « En chiffres » est affichée ; non reprise dans les fichiers Word et ODT', $o)
             . self::chk('kids', 'Enfants des couples dans l’ascendance : « X et Y ont N enfants : » suivi de la liste (modèles Classique, Élégant et Moderne ; le modèle Récit les présente déjà)', $o)
             . self::chk('histfiche', 'Contexte historique dans les fiches : une ligne « Contexte historique : la Première Guerre mondiale et la Seconde Guerre mondiale » qui énumère, d’après les listes cochées, les périodes (guerres, régimes…) où tombe une date de la fiche ou que la personne a traversées de son vivant', $o)
             . '</td></tr>';
@@ -895,7 +899,7 @@ final class TNGBook {
             'root' => $pid, 'up' => $up, 'down' => $down,
             'photos' => (bool) $o['photos'], 'spphotos' => (bool) $o['spphotos'], 'spfiche' => !empty($o['spfiche']), 'generic' => (bool) $o['generic'], 'avatar' => ($o['avatar'] ?? '') === 'round' ? 'round' : 'portrait',
             'sources' => (bool) $o['sources'], 'index' => !empty($o['idxn']) || !empty($o['idxp']), 'idxn' => !empty($o['idxn']), 'idxp' => !empty($o['idxp']),
-            'notes' => (bool) $o['notes'], 'military' => (bool) $o['military'], 'mpf' => !empty($o['mpf']), 'mini' => !empty($o['mini']), 'imgq' => !empty($o['imgq']), 'trees' => !empty($o['trees']), 'stats' => !empty($o['stats']), 'stats_first' => !empty($o['stats_first']), 'stats_last' => !empty($o['stats_last']), 'desclist' => !empty($o['desclist']), 'chrono' => !empty($o['chrono']), 'map' => !empty($o['map']), 'bapt' => !empty($o['bapt']), 'burial' => !empty($o['burial']), 'verbose' => true, 'country' => true, 'regions' => true, 'asclist' => !empty($o['asclist']), 'resi' => true, 'sibs' => !empty($o['sibs']), 'cous' => !empty($o['cous']), 'allunions' => !empty($o['allunions']), 'marrage' => true,
+            'notes' => (bool) $o['notes'], 'military' => (bool) $o['military'], 'mpf' => !empty($o['mpf']), 'mini' => !empty($o['mini']), 'imgq' => !empty($o['imgq']), 'trees' => !empty($o['trees']), 'stats' => !empty($o['stats']), 'stats_first' => !empty($o['stats_first']), 'stats_last' => !empty($o['stats_last']), 'tlgen' => !empty($o['tlgen']), 'desclist' => !empty($o['desclist']), 'chrono' => !empty($o['chrono']), 'map' => !empty($o['map']), 'bapt' => !empty($o['bapt']), 'burial' => !empty($o['burial']), 'verbose' => true, 'country' => true, 'regions' => true, 'asclist' => !empty($o['asclist']), 'resi' => true, 'sibs' => !empty($o['sibs']), 'cous' => !empty($o['cous']), 'allunions' => !empty($o['allunions']), 'marrage' => true,
             'debug' => $debug, 'place_parts' => (int) $o['place_parts'],
             'title' => $o['title'], 'author' => $o['author'], 'preface' => $o['preface'], 'surname' => (string) ($o['surname'] ?? ''), 'surname_title' => (string) ($o['surname_title'] ?? ''), 'colors' => $o['colors'] ?? [],
             'template' => $o['template'] ?? 'classic', 'frame' => in_array($o['frame'] ?? '', ['single', 'double', 'ornate', 'floral', 'leaves'], true) ? $o['frame'] : 'none', 'cover_art' => in_array($o['cover_art'] ?? 'tree', TNGBook_Art::cover_choices(), true) ? $o['cover_art'] : 'tree', 'kids' => !empty($o['kids']), 'histfiche' => !empty($o['histfiche']), 'history' => !empty($o['history']), 'history_lists' => (array) ($o['history_lists'] ?? []), 'history_default' => (string) ($o['history_default'] ?? ''), 'history_scope' => (string) ($o['history_scope'] ?? 'all'), 'order' => self::clean_order($o['order'] ?? null),

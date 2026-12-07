@@ -209,7 +209,7 @@ FAMILY BOOK: "BY THE NUMBERS" CHAPTER
  - Infant mortality: deaths before 1 and before 5, by century (people whose birth and death are dated).
  - First names and surnames: most frequent (men, women, surnames), overall and by century.
  - Geography: most cited places of birth, marriage and death; towns of parents then of their children.
- - Timeline of direct ancestors: one birth-death bar per ancestor (60 at most, closest first).
+ - Timeline of direct ancestors, by generation: one bar per generation, from the earliest to the latest birth (tick = median birth). Optional checkbox in the card content settings.
  Living or private (hidden) people are excluded from the detailed calculations; unknown dates are ignored.
  In Word/OpenDocument files, histograms become tables with text bars and the timeline is left out.
  Title page: a line of key figures (people, families, sources, period) appears under the author.

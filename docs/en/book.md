@@ -82,6 +82,8 @@ Notes:
 - Like automatic generation, the task relies on WP-Cron (see above). If it stays “waiting”, set up a server cron task that calls `wp-cron.php`.
 - If WordPress's scheduler starts nothing (the host blocks the site's calls to itself), the status panel starts each step itself, as long as the page stays open: a yellow message says so. **Scheduled** generations (no open page) really need WP-Cron or a server cron job; you can always use **In the background** by hand.
 - An e-mail can be sent at the end (common automatic generation setting).
+- Ancestor timeline: in “In figures”, one bar per generation (from the earliest to the latest birth, tick = median birth, count in brackets); optional “direct ancestors timeline” checkbox in “Card content” (ticked by default, including for already saved profiles); not included in Word and ODT files.
+- Photos on Modern-template cards in PDF: placed beside the first paragraphs (no longer alone on their own line); place names on the maps (countries, departments) are readable: dark text on a white halo.
 
 ---
 [← Module guide](README.md)

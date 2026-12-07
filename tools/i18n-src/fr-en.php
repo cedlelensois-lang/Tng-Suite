@@ -1627,4 +1627,5 @@ return array(
 	'Lien vers une note inexistante' => 'Link to a missing note',
 	'Enfant d’une famille inexistante' => 'Child of a non-existent family',
 	'Notes orphelines' => 'Orphan notes',
+	'Dans « En chiffres » : frise des ancêtres directs, une barre par génération (de la naissance la plus ancienne à la plus récente), seulement si la partie « En chiffres » est affichée ; non reprise dans les fichiers Word et ODT' => 'In “In figures”: timeline of direct ancestors, one bar per generation (earliest to latest birth), only if the “In figures” part is shown; not included in Word and ODT files',
 );

@@ -380,7 +380,11 @@ class TNGBook_Map {
             $lab .= '<circle cx="' . round($x, 1) . '" cy="' . round($y, 1) . '" r="' . round($p['r'], 1) . '" fill="#fff" stroke="#000" stroke-width="0.9"/>'
                 . '<text x="' . round($x, 1) . '" y="' . round($y + 3.2, 1) . '" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">' . (int) $p['n'] . '</text>';
             if ($names) {
-                $lab .= '<text x="' . round($x, 1) . '" y="' . round($y + $p['r'] + 6.5, 1) . '" text-anchor="middle" font-size="5.6" fill="#222" stroke="#fff" stroke-width="1.6" paint-order="stroke">' . htmlspecialchars($p['name'] ?? $reg[$p['k']][0], ENT_QUOTES | ENT_XML1, 'UTF-8') . '</text>';
+                // Halo blanc puis texte par-dessus : « paint-order » n'est pas géré par mPDF (le contour blanc recouvrait le texte).
+                $nm = htmlspecialchars((string) ($p['name'] ?? $reg[$p['k']][0]), ENT_QUOTES, 'UTF-8');
+                $ty = round($y + $p['r'] + 7.5, 1);
+                $lab .= '<text x="' . round($x, 1) . '" y="' . $ty . '" text-anchor="middle" font-size="6.6" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round">' . $nm . '</text>'
+                    . '<text x="' . round($x, 1) . '" y="' . $ty . '" text-anchor="middle" font-size="6.6" fill="#111">' . $nm . '</text>';
             }
         }
         return $s . $lab;

@@ -88,6 +88,34 @@ class TNGBook_Charts {
         return self::wrap($s, $W, $H, $mode, $alt);
     }
 
+    /** Frise par génération : $rows = [['label'=>, 'min'=>année, 'max'=>année, 'med'=>année], ...] (une ligne par génération). */
+    public static function genline(array $rows, array $c, $mode, $alt) {
+        $lw = 92; $W = 500; $rh = 15; $top = 16;
+        $ys = [];
+        foreach ($rows as $r) { $ys[] = $r['min']; $ys[] = $r['max']; }
+        $step = (max($ys) - min($ys)) > 600 ? 100 : 50;
+        $min = (int) floor(min($ys) / $step) * $step; $max = (int) ceil(max($ys) / $step) * $step;
+        if ($max <= $min) $max = $min + $step;
+        $pw = $W - $lw - 12;
+        $X = function ($y) use ($lw, $pw, $min, $max) { return $lw + $pw * ($y - $min) / ($max - $min); };
+        $H = (int) ($top + count($rows) * $rh + 6);
+        $s = '';
+        for ($y = $min; $y <= $max; $y += $step) {
+            $s .= '<line x1="' . round($X($y), 1) . '" y1="' . ($top - 4) . '" x2="' . round($X($y), 1) . '" y2="' . ($H - 3) . '" stroke="' . self::tint($c['tree'], 0.55) . '" stroke-width="0.6"/>'
+                . '<text x="' . round($X($y), 1) . '" y="9" font-size="7" text-anchor="middle" fill="' . $c['meta'] . '">' . $y . '</text>';
+        }
+        foreach ($rows as $i => $r) {
+            $y = $top + $i * $rh;
+            $s .= '<text x="' . ($lw - 5) . '" y="' . ($y + 8.6) . '" font-size="7.4" text-anchor="end" fill="' . $c['text'] . '">' . self::e($r['label']) . '</text>';
+            $x1 = $X($r['min']); $x2 = $X($r['max']);
+            $s .= '<rect x="' . round($x1, 1) . '" y="' . ($y + 3) . '" width="' . round(max(2.4, $x2 - $x1), 1) . '" height="7" fill="' . $c['head'] . '" fill-opacity="0.35" rx="3"/>'
+                . '<circle cx="' . round($x1, 1) . '" cy="' . ($y + 6.5) . '" r="2.4" fill="' . $c['head'] . '"/>'
+                . '<circle cx="' . round($x2, 1) . '" cy="' . ($y + 6.5) . '" r="2.4" fill="' . $c['head'] . '"/>'
+                . '<line x1="' . round($X($r['med']), 1) . '" y1="' . ($y + 1.5) . '" x2="' . round($X($r['med']), 1) . '" y2="' . ($y + 11.5) . '" stroke="' . $c['head'] . '" stroke-width="1.4"/>';
+        }
+        return self::wrap($s, $W, $H, $mode, $alt);
+    }
+
     /** Frise : $rows = [['label'=>, 'b'=>année, 'd'=>année|null], ...] triées. */
     public static function timeline(array $rows, array $c, $mode, $alt) {
         $lw = 156; $W = 500; $rh = 9.5; $top = 16;

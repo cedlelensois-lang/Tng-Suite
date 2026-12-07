@@ -207,7 +207,7 @@ LIVRE : CHAPITRE « EN CHIFFRES »
  - Mortalité infantile : décès avant 1 an et avant 5 ans, par siècle (sur les personnes dont naissance et décès sont datés).
  - Prénoms et noms : les plus fréquents (hommes, femmes, noms de famille), au total et par siècle.
  - Géographie : communes de naissance, de mariage et de décès les plus citées ; communes des parents puis des enfants.
- - Frise des ancêtres directs : une barre naissance-décès par ancêtre (60 au plus, les plus proches d'abord).
+ - Frise des ancêtres directs, par génération : une barre par génération, de la naissance la plus ancienne à la plus récente (trait = naissance médiane). Case facultative « frise des ancêtres » dans le contenu des fiches.
  Les personnes vivantes ou privées (masquées) sont exclues des calculs détaillés ; les dates inconnues sont ignorées.
  Dans les fichiers Word/OpenDocument, les histogrammes deviennent des tableaux à barres de texte et la frise est omise.
  Page de titre : une ligne de chiffres clés (personnes, familles, sources, période) apparaît sous l'auteur.

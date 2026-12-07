@@ -1118,7 +1118,8 @@ class TNGBook_Renderer {
             // Modèle Moderne en PDF : le filet vert de la carte se perd à la coupure de page quand la carte contient un bloc flottant.
             // La photo n'est donc jamais flottante : dans un tableau, à côté du mini-arbre ; sans mini-arbre, seule sur sa ligne.
             if ($phHtml !== '' && $mini !== '') $html .= '<table class="topt" width="100%"><tr><td valign="top">' . $mini . '</td><td valign="top" align="right" width="3cm">' . $phHtml . '</td></tr></table>';
-            else $html .= $phHtml . $mini;
+            elseif ($phHtml !== '') $modernPh = strlen($html);   // sans mini-arbre : la photo sera placée à côté des premiers paragraphes (tableau), et non seule sur sa ligne
+            else $html .= $mini;
         } else {
             if ($this->mode === 'pdf') $html .= $phHtml;
             $html .= $mini;
@@ -1147,6 +1148,13 @@ class TNGBook_Renderer {
             if ($bb !== '') $html .= '<p>' . $bb . '.</p>' . $this->baptNotes($pid, $p);
         }
 
+        if (isset($modernPh)) {
+            $chunk = substr($html, $modernPh);
+            $html = substr($html, 0, $modernPh) . ($chunk !== ''
+                ? '<table class="topt" width="100%"><tr><td valign="top">' . $chunk . '</td><td valign="top" align="right" width="3cm">' . $phHtml . '</td></tr></table>'
+                : $phHtml);
+            unset($modernPh);
+        }
         $html .= $this->spLine[$pid] ?? '';   // fiche d'un conjoint de descendant : de qui est-il le conjoint
 
         /* Décès et inhumation (calculés ici : le modèle « récit » les place juste après la naissance) */

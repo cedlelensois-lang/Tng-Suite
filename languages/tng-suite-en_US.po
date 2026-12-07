@@ -4855,6 +4855,9 @@ msgstr "Child of a non-existent family"
 msgid "Notes orphelines"
 msgstr "Orphan notes"
 
+msgid "Dans « En chiffres » : frise des ancêtres directs, une barre par génération (de la naissance la plus ancienne à la plus récente), seulement si la partie « En chiffres » est affichée ; non reprise dans les fichiers Word et ODT"
+msgstr "In “In figures”: timeline of direct ancestors, one bar per generation (earliest to latest birth), only if the “In figures” part is shown; not included in Word and ODT files"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "

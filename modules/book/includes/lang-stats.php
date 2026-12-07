@@ -26,7 +26,7 @@ return [
     'st_complete' => 'Complétude de l’ascendance', 'st_gen' => 'Génération', 'st_possible' => 'Possibles', 'st_known' => 'Connus', 'st_pct' => '%',
     'st_implex' => 'Implexe', 'st_birth_known' => 'Naissance datée', 'st_death_known' => 'Décès daté',
     'st_complete_note' => '{k} ancêtres différents identifiés sur {m} possibles. « Implexe » : ancêtre déjà compté dans une autre branche.',
-    'st_h_death' => 'Âge au décès, par tranche de 10 ans', 'st_h_births' => 'Naissances par quart de siècle', 'st_h_kids' => 'Nombre d’enfants par couple', 'st_timeline' => 'Frise des ancêtres directs',
+    'st_h_death' => 'Âge au décès, par tranche de 10 ans', 'st_h_births' => 'Naissances par quart de siècle', 'st_h_kids' => 'Nombre d’enfants par couple', 'st_timeline' => 'Frise des ancêtres directs, par génération', 'st_timeline_note' => 'Chaque ligne : une génération (entre parenthèses, le nombre d’ancêtres dont la naissance est connue). La barre va de la naissance la plus ancienne à la plus récente ; le trait vertical marque la naissance médiane.',
     'st_cover_people' => '{n} personnes', 'st_cover_fams' => '{n} familles', 'st_cover_src' => '{n} sources',
 ],
 
@@ -52,7 +52,7 @@ return [
     'st_complete' => 'Completeness of the ancestry', 'st_gen' => 'Generation', 'st_possible' => 'Possible', 'st_known' => 'Known', 'st_pct' => '%',
     'st_implex' => 'Pedigree collapse', 'st_birth_known' => 'Birth dated', 'st_death_known' => 'Death dated',
     'st_complete_note' => '{k} different ancestors identified out of {m} possible. “Pedigree collapse”: ancestor already counted in another branch.',
-    'st_h_death' => 'Age at death, in 10-year bands', 'st_h_births' => 'Births per quarter-century', 'st_h_kids' => 'Number of children per couple', 'st_timeline' => 'Timeline of direct ancestors',
+    'st_h_death' => 'Age at death, in 10-year bands', 'st_h_births' => 'Births per quarter-century', 'st_h_kids' => 'Number of children per couple', 'st_timeline' => 'Timeline of direct ancestors, by generation', 'st_timeline_note' => 'Each row is one generation (in brackets, the number of ancestors with a known birth). The bar runs from the earliest to the latest birth; the vertical tick marks the median birth.',
     'st_cover_people' => '{n} people', 'st_cover_fams' => '{n} families', 'st_cover_src' => '{n} sources',
 ],
 
@@ -78,7 +78,7 @@ return [
     'st_complete' => 'Integridad de la ascendencia', 'st_gen' => 'Generación', 'st_possible' => 'Posibles', 'st_known' => 'Conocidos', 'st_pct' => '%',
     'st_implex' => 'Implexo', 'st_birth_known' => 'Nacimiento fechado', 'st_death_known' => 'Defunción fechada',
     'st_complete_note' => '{k} antepasados distintos identificados de {m} posibles. «Implexo»: antepasado ya contado en otra rama.',
-    'st_h_death' => 'Edad al fallecer, por tramos de 10 años', 'st_h_births' => 'Nacimientos por cuarto de siglo', 'st_h_kids' => 'Número de hijos por pareja', 'st_timeline' => 'Cronología de los antepasados directos',
+    'st_h_death' => 'Edad al fallecer, por tramos de 10 años', 'st_h_births' => 'Nacimientos por cuarto de siglo', 'st_h_kids' => 'Número de hijos por pareja', 'st_timeline' => 'Cronología de los antepasados directos, por generación', 'st_timeline_note' => 'Cada fila es una generación (entre paréntesis, el número de antepasados con nacimiento conocido). La barra va del nacimiento más antiguo al más reciente; la marca vertical indica la mediana.',
     'st_cover_people' => '{n} personas', 'st_cover_fams' => '{n} familias', 'st_cover_src' => '{n} fuentes',
 ],
 
@@ -104,7 +104,7 @@ return [
     'st_complete' => 'Completesa de l’ascendència', 'st_gen' => 'Generació', 'st_possible' => 'Possibles', 'st_known' => 'Coneguts', 'st_pct' => '%',
     'st_implex' => 'Implex', 'st_birth_known' => 'Naixement datat', 'st_death_known' => 'Defunció datada',
     'st_complete_note' => '{k} avantpassats diferents identificats de {m} possibles. «Implex»: avantpassat ja comptat en una altra branca.',
-    'st_h_death' => 'Edat en morir, per trams de 10 anys', 'st_h_births' => 'Naixements per quart de segle', 'st_h_kids' => 'Nombre de fills per parella', 'st_timeline' => 'Cronologia dels avantpassats directes',
+    'st_h_death' => 'Edat en morir, per trams de 10 anys', 'st_h_births' => 'Naixements per quart de segle', 'st_h_kids' => 'Nombre de fills per parella', 'st_timeline' => 'Cronologia dels avantpassats directes, per generació', 'st_timeline_note' => 'Cada fila és una generació (entre parèntesis, el nombre d’avantpassats amb naixement conegut). La barra va del naixement més antic al més recent; la marca vertical indica la mediana.',
     'st_cover_people' => '{n} persones', 'st_cover_fams' => '{n} famílies', 'st_cover_src' => '{n} fonts',
 ],
 

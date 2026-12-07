@@ -85,6 +85,9 @@ Only the plugin's own settings, caches, scheduled task and the tables it created
 == Changelog ==
 
 = 3.2.5 =
+* Book: the ancestor timeline in “In figures” is now one bar per generation (earliest to latest birth, median tick) and optional (new checkbox, on by default, also for saved profiles).
+* Book (PDF, Modern template): the card photo sits beside the first paragraphs instead of alone on its own line.
+* Book: place names on country/department maps are legible (dark text on a white halo; mPDF ignored `paint-order`).
 * Data consistency: orphan checks completed — orphan notes (linked to nothing), note links pointing to a missing note, and child rows whose family does not exist (people, families, media and events were already covered).
 
 = 3.2.4 =

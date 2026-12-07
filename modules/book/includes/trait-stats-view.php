@@ -214,13 +214,14 @@ trait TNGBook_StatsView {
         }
 
         // frise des ancêtres directs
-        if (count($st['timeline']) >= 3 && $this->mode !== 'doc') {
+        if (!empty($this->o['tlgen']) && count($st['timeline']) >= 2 && $this->mode !== 'doc') {
             $h .= $this->stSection('st-time', $L['st_timeline']);
             $rows = [];
             foreach ($st['timeline'] as $t) {
-                $rows[] = ['label' => $this->plain($t['pid']) . ' (A' . $t['n'] . ')', 'b' => $t['b'], 'd' => $t['d']];
+                $rows[] = ['label' => $L['st_gen'] . ' ' . $t['g'] . ' (' . $t['n'] . ')', 'min' => $t['min'], 'max' => $t['max'], 'med' => $t['med']];
             }
-            $h .= '<div class="chart">' . TNGBook_Charts::timeline($rows, $this->colors(), $this->mode, $L['st_timeline']) . '</div>';
+            $h .= '<div class="chart">' . TNGBook_Charts::genline($rows, $this->colors(), $this->mode, $L['st_timeline']) . '</div>'
+                . '<p class="src">' . $this->e($L['st_timeline_note']) . '</p>';
         }
         return $h . '</div>';
     }

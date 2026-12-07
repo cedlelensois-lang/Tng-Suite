@@ -4855,6 +4855,9 @@ msgstr ""
 msgid "Notes orphelines"
 msgstr ""
 
+msgid "Dans « En chiffres » : frise des ancêtres directs, une barre par génération (de la naissance la plus ancienne à la plus récente), seulement si la partie « En chiffres » est affichée ; non reprise dans les fichiers Word et ODT"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

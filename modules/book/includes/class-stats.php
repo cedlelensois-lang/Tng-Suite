@@ -278,9 +278,19 @@ class TNGBook_Stats {
             $e = self::ymd($vis[$pid]['deathdatetr']);
             $tl[] = ['n' => $n, 'pid' => $pid, 'b' => $b[0], 'd' => $e ? $e[0] : null];
         }
-        usort($tl, function ($a, $b) { return $a['n'] <=> $b['n']; });
-        $tl = array_slice($tl, 0, 60);
-        usort($tl, function ($a, $b) { return $a['b'] <=> $b['b'] ?: $a['n'] <=> $b['n']; });
-        $this->r['timeline'] = $tl;
+        // une ligne par génération (1 = personne de départ) : naissances la plus ancienne et la plus récente, médiane, effectif
+        $by = [];
+        foreach ($tl as $t) {
+            $g = (int) floor(log($t['n'], 2)) + 1;
+            $by[$g][] = $t['b'];
+        }
+        ksort($by);
+        $gl = [];
+        foreach ($by as $g => $ys) {
+            sort($ys);
+            $c = count($ys);
+            $gl[] = ['g' => $g, 'n' => $c, 'min' => $ys[0], 'max' => $ys[$c - 1], 'med' => $ys[(int) floor(($c - 1) / 2)]];
+        }
+        $this->r['timeline'] = $gl;
     }
 }

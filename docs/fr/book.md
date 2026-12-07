@@ -82,6 +82,8 @@ Remarques :
 - Comme la génération automatique, la tâche repose sur WP-Cron (voir ci-dessus). Si elle reste « en attente », programmez une tâche cron du serveur qui appelle `wp-cron.php`.
 - Si le planificateur de WordPress ne démarre rien (l’hébergeur bloque les appels du site vers lui-même), le panneau d’état lance lui-même chaque étape, à condition que la page reste ouverte : un message jaune vous le dit. Les générations **planifiées** (sans page ouverte) ont, elles, vraiment besoin de WP-Cron ou d’une tâche cron du serveur ; vous pouvez à tout moment utiliser **En arrière-plan** à la main.
 - Un e-mail peut être envoyé à la fin (réglage commun de la génération automatique).
+- Frise des ancêtres : dans « En chiffres », une barre par génération (de la naissance la plus ancienne à la plus récente, trait = naissance médiane, effectif entre parenthèses) ; case facultative « frise des ancêtres directs » dans « Contenu des fiches » (cochée par défaut, y compris pour les profils déjà enregistrés) ; absente des fichiers Word et ODT.
+- Photo des fiches du modèle Moderne en PDF : placée à côté des premiers paragraphes (et non plus seule sur sa ligne) ; noms de lieux des cartes (pays, départements) lisibles : texte sombre sur halo blanc.
 
 ---
 [← Guide des modules](README.md)
