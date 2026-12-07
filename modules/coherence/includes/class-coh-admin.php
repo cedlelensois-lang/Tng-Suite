@@ -159,6 +159,16 @@ class TNGCoh_Admin {
 		return '<a href="' . esc_url( $u ) . '" target="_blank" rel="noopener noreferrer" title="' . esc_attr( tngs_t( 'Ouvrir le média en édition dans TNG' ) ) . '">' . esc_html( tngs_t( 'média' ) ) . ' <code>' . esc_html( $mid ) . '</code></a>';
 	}
 
+	/** Page d'édition d'une note dans TNG (admin_editnote2.php?ID=n° interne de la note, vu dans l'administration de TNG). */
+	private static function note_link( $nid ) {
+		$base = tngs_site_url();
+		if ( '' === $base || '' === $nid ) {
+			return '';
+		}
+		$u = add_query_arg( array( 'ID' => $nid ), $base . 'admin_editnote2.php' );
+		return '<a href="' . esc_url( $u ) . '" target="_blank" rel="noopener noreferrer" title="' . esc_attr( tngs_t( 'Ouvrir la note en édition dans TNG' ) ) . '">' . esc_html( tngs_t( 'note' ) ) . ' ' . esc_html( $nid ) . '</a>';
+	}
+
 	private static function message( array $row ) {
 		$p = json_decode( (string) $row['txt'], true );
 		return TNGCoh_Rules::describe( (string) $row['code'], is_array( $p ) ? $p : array() );
@@ -345,11 +355,18 @@ class TNGCoh_Admin {
 			echo '<td>' . esc_html( isset( $titles[ $r['code'] ] ) ? tngs_t( $titles[ $r['code'] ] ) : $r['code'] ) . '</td>';
 			echo '<td>' . esc_html( self::message( $r ) ) . '</td>';
 			$links = array_filter( array( self::link( 'P', $r['pid'], $tree ), self::link( 'F', $r['fid'], $tree ), self::link( 'P', $r['pid2'], $tree ) ), 'strlen' );
-			if ( in_array( $r['code'], array( 'M02', 'M03' ), true ) ) {   // le média concerné : page d'édition du média dans TNG
+			if ( in_array( $r['code'], array( 'M02', 'M03', 'M04', 'M05', 'M06' ), true ) ) {   // le média concerné : page d'édition du média dans TNG
 				$pp = json_decode( (string) $r['txt'], true );
 				$ml = is_array( $pp ) && isset( $pp['mid'] ) ? self::media_link( (string) $pp['mid'] ) : '';
 				if ( '' !== $ml ) {
 					$links[] = $ml;
+				}
+			}
+			if ( 'N01' === $r['code'] ) {   // la note orpheline : page d'édition de la note dans TNG
+				$pp = json_decode( (string) $r['txt'], true );
+				$nl = is_array( $pp ) && isset( $pp['nid'] ) ? self::note_link( (string) $pp['nid'] ) : '';
+				if ( '' !== $nl ) {
+					$links[] = $nl;
 				}
 			}
 			echo '<td>' . implode( ' ', $links ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput -- liens construits par self::link() (échappés).

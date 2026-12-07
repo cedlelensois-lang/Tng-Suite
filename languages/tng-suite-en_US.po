@@ -4909,6 +4909,12 @@ msgstr "Duplicate media"
 msgid "Fichiers médias introuvables"
 msgstr "Missing media files"
 
+msgid "Ouvrir la note en édition dans TNG"
+msgstr "Open the note for editing in TNG"
+
+msgid "note"
+msgstr "note"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "

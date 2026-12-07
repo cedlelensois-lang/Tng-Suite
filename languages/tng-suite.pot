@@ -4909,6 +4909,12 @@ msgstr ""
 msgid "Fichiers médias introuvables"
 msgstr ""
 
+msgid "Ouvrir la note en édition dans TNG"
+msgstr ""
+
+msgid "note"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

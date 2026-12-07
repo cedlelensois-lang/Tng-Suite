@@ -1645,4 +1645,6 @@ return array(
 	'Époux frère et sœur ou parent' => 'Spouses who are siblings or parent and child',
 	'Médias en double' => 'Duplicate media',
 	'Fichiers médias introuvables' => 'Missing media files',
+	'Ouvrir la note en édition dans TNG' => 'Open the note for editing in TNG',
+	'note' => 'note',
 );

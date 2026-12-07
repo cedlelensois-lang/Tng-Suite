@@ -85,6 +85,7 @@ Only the plugin's own settings, caches, scheduled task and the tables it created
 == Changelog ==
 
 = 3.2.7 =
+* Data consistency: orphan notes (and orphan / duplicate / missing media) now link to their edit page in TNG (admin_editnote2.php?ID=…, admin_editmedia.php).
 * Data consistency: orphan note messages now say that the number is TNG's internal note number (with the GEDCOM identifier when there is one) and show a longer excerpt of the text.
 
 = 3.2.6 =
