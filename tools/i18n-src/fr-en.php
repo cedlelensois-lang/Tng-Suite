@@ -1620,4 +1620,11 @@ return array(
 	'Médias orphelins' => 'Orphan media',
 	'Liens vers des événements inexistants' => 'Links to non-existent events',
 	'Événements sans personne ni famille' => 'Events without person or family',
+	'Note orpheline : la note n° {nid} n’est liée à rien{txt}' => 'Orphan note: note no. {nid} is not linked to anything{txt}',
+	'Lien de note de {who} : la note n° {nid} n’existe pas' => 'Note link of {who}: note no. {nid} does not exist',
+	'{name} est enregistré(e) comme enfant de la famille {fam2}, qui n’existe pas' => '{name} is recorded as a child of family {fam2}, which does not exist',
+	'Note orpheline (liée à rien)' => 'Orphan note (linked to nothing)',
+	'Lien vers une note inexistante' => 'Link to a missing note',
+	'Enfant d’une famille inexistante' => 'Child of a non-existent family',
+	'Notes orphelines' => 'Orphan notes',
 );

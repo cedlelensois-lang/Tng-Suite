@@ -40,7 +40,7 @@ class TNGCoh_Rules {
 			'struct'   => array( 'T06', 'T09' ),
 			'dupes'    => array( 'P01' ),
 			'events'   => array( 'E01', 'E02', 'E03', 'E04', 'E05' ),
-			'refs'     => array( 'R01', 'R02', 'R03', 'M01', 'M02', 'M03', 'M04', 'E06', 'E07', 'E08', 'E09' ),
+			'refs'     => array( 'R01', 'R02', 'R03', 'M01', 'M02', 'M03', 'M04', 'E06', 'E07', 'E08', 'E09', 'N01', 'N02', 'T17' ),
 			'places'   => array( 'L01' ),
 		);
 	}
@@ -184,6 +184,9 @@ class TNGCoh_Rules {
 			'E06' => array( 'event', self::WARN, 'Lien média de {who} (média n° {mid}) : l’événement n° {evid} n’existe pas' ),
 			'E07' => array( 'event', self::WARN, 'Note de {who} : l’événement n° {evid} n’existe pas' ),
 			'E08' => array( 'event', self::WARN, 'Citation de {who} (source « {src} ») : l’événement n° {evid} n’existe pas' ),
+			'N01' => array( 'source', self::INFO, 'Note orpheline : la note n° {nid} n’est liée à rien{txt}' ),
+			'N02' => array( 'source', self::WARN, 'Lien de note de {who} : la note n° {nid} n’existe pas' ),
+			'T17' => array( 'struct', self::WARN, '{name} est enregistré(e) comme enfant de la famille {fam2}, qui n’existe pas' ),
 			'E09' => array( 'event', self::WARN, 'Événement n° {evid} « {ev} » : la personne ou la famille « {pf} » n’existe pas' ),
 			'G01' => array( 'gedcom', self::WARN, 'Barre oblique « / » dans le nom : « {txt} » (elle délimite le nom de famille dans un fichier GEDCOM)' ),
 			'G02' => array( 'gedcom', self::WARN, 'Caractère de contrôle ou invisible dans le nom : « {txt} »' ),
@@ -254,6 +257,9 @@ class TNGCoh_Rules {
 			'E06' => 'Lien média vers un événement inexistant',
 			'E07' => 'Note liée à un événement inexistant',
 			'E08' => 'Citation liée à un événement inexistant',
+			'N01' => 'Note orpheline (liée à rien)',
+			'N02' => 'Lien vers une note inexistante',
+			'T17' => 'Enfant d’une famille inexistante',
 			'E09' => 'Événement rattaché à une personne ou famille inexistante',
 			'G01' => 'Barre oblique dans le nom',
 			'G02' => 'Caractère invisible dans le nom',

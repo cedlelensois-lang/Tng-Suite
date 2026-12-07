@@ -3,7 +3,7 @@ Tags: genealogy, family tree, tng, timeline, statistics
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.4
+Stable tag: 3.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,9 @@ Yes, per module, in TNG Suite > General > Modules. A warning and a confirmation 
 Only the plugin's own settings, caches, scheduled task and the tables it created in the WordPress database (`tngi_inbreeding` for the implex module; `tngs_coh_res` and `tngs_coh_key` for the data consistency check). Your TNG data is never touched.
 
 == Changelog ==
+
+= 3.2.5 =
+* Data consistency: orphan checks completed — orphan notes (linked to nothing), note links pointing to a missing note, and child rows whose family does not exist (people, families, media and events were already covered).
 
 = 3.2.4 =
 * Data consistency: new checks — orphan media (attached to nothing), media links / notes / citations pointing to an event that no longer exists, and events whose person or family does not exist.

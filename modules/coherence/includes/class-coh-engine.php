@@ -196,7 +196,7 @@ class TNGCoh_Engine {
 			} elseif ( 'events' === $phase && ! empty( $max['ev'] ) ) {
 				$f = $st['cur'] / $max['ev'];
 			} elseif ( 'refs' === $phase ) {
-				$f = array_search( isset( $st['sub'] ) ? $st['sub'] : '', array( '', 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'cov' ), true ) / 9;
+				$f = array_search( isset( $st['sub'] ) ? $st['sub'] : '', array( '', 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'note', 'kid', 'cov' ), true ) / 11;
 			}
 			$pct = (int) floor( $w[ $phase ][0] + $w[ $phase ][1] * min( 1, max( 0, (float) $f ) ) );
 		}
@@ -1341,7 +1341,7 @@ class TNGCoh_Engine {
 
 	/** Citations, sources, liens médias : références cassées, sources jamais citées, part des personnes sans source. */
 	private function phase_refs() {
-		$subs = array( 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'cov' );
+		$subs = array( 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'note', 'kid', 'cov' );
 		$sub  = isset( $this->st['sub'] ) && '' !== $this->st['sub'] ? $this->st['sub'] : 'cit';
 		try {
 			$done = $this->refs_step( $sub );
@@ -1503,6 +1503,76 @@ class TNGCoh_Engine {
 				$this->st['cur'] = (int) $r['eventID'];
 				$ev              = trim( (string) ( '' !== trim( (string) $r['display'] ) ? $r['display'] : $r['tag'] ) );
 				$this->add( 'E09', '', '', '', array( 'evid' => (string) $r['eventID'], 'ev' => '' !== $ev ? $ev : (string) $r['eventtypeID'], 'pf' => (string) $r['persfamID'] ), 0, null, (string) $r['eventID'] );
+			}
+			return false;
+		}
+		if ( 'note' === $sub ) {   // notes orphelines (aucun lien) et liens vers des notes inexistantes
+			$k  = isset( $this->st['k2'] ) ? (int) $this->st['k2'] : 0;
+			$nl = '`' . tngs_prefix() . 'notelinks`';
+			$xn = '`' . tngs_prefix() . 'xnotes`';
+			if ( $k >= 2 ) {
+				return true;
+			}
+			if ( 0 === $k ) {
+				$rows = $this->rows(
+					"SELECT x.ID AS nid, x.note FROM {$xn} x LEFT JOIN {$nl} l ON l.xnoteID = x.ID AND l.gedcom = x.gedcom
+					 WHERE x.gedcom = %s AND l.ID IS NULL AND x.ID > %d ORDER BY x.ID LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					array( $this->tree, (int) $this->st['cur'] )
+				);
+			} else {
+				$rows = $this->rows(
+					"SELECT l.ID AS nid, l.persfamID AS pf, l.xnoteID AS xid FROM {$nl} l LEFT JOIN {$xn} x ON x.ID = l.xnoteID AND x.gedcom = l.gedcom
+					 WHERE l.gedcom = %s AND l.xnoteID > 0 AND x.ID IS NULL AND l.ID > %d ORDER BY l.ID LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					array( $this->tree, (int) $this->st['cur'] )
+				);
+			}
+			if ( ! $rows ) {
+				$this->st['k2']  = $k + 1;
+				$this->st['cur'] = 0;
+				return false;
+			}
+			$own = array();
+			if ( 1 === $k ) {
+				$ids = array();
+				foreach ( $rows as $r ) {
+					$ids[] = (string) $r['pf'];
+				}
+				$own = $this->owners( $ids );
+			}
+			foreach ( $rows as $r ) {
+				$this->st['cur'] = (int) $r['nid'];
+				if ( 0 === $k ) {
+					$tx = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $r['note'] ) ) );
+					$tx = function_exists( 'mb_substr' ) ? mb_substr( $tx, 0, 80 ) : substr( $tx, 0, 80 );
+					$this->add( 'N01', '', '', '', array( 'nid' => (string) $r['nid'], 'txt' => '' !== $tx ? ' : « ' . $tx . ' »' : '' ), 0, null, (string) $r['nid'] );
+				} else {
+					$pf = (string) $r['pf'];
+					$o  = isset( $own[ $pf ] ) ? $own[ $pf ] : array( 'k' => '', 'who' => $pf );
+					$this->add( 'N02', 'P' === $o['k'] ? $pf : '', 'F' === $o['k'] ? $pf : '', '', array( 'who' => $o['who'], 'nid' => (string) $r['xid'] ) + ( 'F' === $o['k'] ? array( 'wk' => 'F' ) : array() ), 0, null, $r['xid'] . '~' . $r['nid'] );
+				}
+			}
+			return false;
+		}
+		if ( 'kid' === $sub ) {   // lignes « enfant » dont la famille n'existe pas
+			$t2   = '`' . tngs_prefix() . 'children`';
+			$rows = $this->rows(
+				"SELECT c.ID AS cid, c.familyID, c.personID FROM {$t2} c LEFT JOIN {$t['families']} f ON f.familyID = c.familyID AND f.gedcom = c.gedcom
+				 WHERE c.gedcom = %s AND f.familyID IS NULL AND c.ID > %d ORDER BY c.ID LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				array( $this->tree, (int) $this->st['cur'] )
+			);
+			if ( ! $rows ) {
+				return true;
+			}
+			$ids = array();
+			foreach ( $rows as $r ) {
+				$ids[] = (string) $r['personID'];
+			}
+			$own = $this->owners( $ids );
+			foreach ( $rows as $r ) {
+				$this->st['cur'] = (int) $r['cid'];
+				$pf              = (string) $r['personID'];
+				$o               = isset( $own[ $pf ] ) ? $own[ $pf ] : array( 'k' => '', 'who' => $pf );
+				$this->add( 'T17', 'P' === $o['k'] ? $pf : '', '', '', array( 'name' => $o['who'], 'fam2' => (string) $r['familyID'] ), 0, null, (string) $r['cid'] );
 			}
 			return false;
 		}

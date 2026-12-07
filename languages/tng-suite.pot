@@ -4834,6 +4834,27 @@ msgstr ""
 msgid "Événements sans personne ni famille"
 msgstr ""
 
+msgid "Note orpheline : la note n° {nid} n’est liée à rien{txt}"
+msgstr ""
+
+msgid "Lien de note de {who} : la note n° {nid} n’existe pas"
+msgstr ""
+
+msgid "{name} est enregistré(e) comme enfant de la famille {fam2}, qui n’existe pas"
+msgstr ""
+
+msgid "Note orpheline (liée à rien)"
+msgstr ""
+
+msgid "Lien vers une note inexistante"
+msgstr ""
+
+msgid "Enfant d’une famille inexistante"
+msgstr ""
+
+msgid "Notes orphelines"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""
