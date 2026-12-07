@@ -1544,14 +1544,18 @@ class TNGCoh_Engine {
 			}
 			if ( 0 === $k ) {
 				$rows = $this->rows(
-					"SELECT x.ID AS nid, x.note FROM {$xn} x LEFT JOIN {$nl} l ON l.xnoteID = x.ID AND l.gedcom = x.gedcom
-					 WHERE x.gedcom = %s AND l.ID IS NULL AND x.ID > %d ORDER BY x.ID LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					"SELECT x.ID AS nid, x.noteID AS xref, x.note FROM {$xn} x
+					 WHERE x.gedcom = %s AND x.ID > %d
+					 AND NOT EXISTS (SELECT 1 FROM {$nl} l WHERE l.gedcom = x.gedcom AND l.xnoteID = x.ID)
+					 ORDER BY x.ID LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					array( $this->tree, (int) $this->st['cur'] )
 				);
 			} else {
 				$rows = $this->rows(
-					"SELECT l.ID AS nid, l.persfamID AS pf, l.xnoteID AS xid FROM {$nl} l LEFT JOIN {$xn} x ON x.ID = l.xnoteID AND x.gedcom = l.gedcom
-					 WHERE l.gedcom = %s AND l.xnoteID > 0 AND x.ID IS NULL AND l.ID > %d ORDER BY l.ID LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					"SELECT l.ID AS nid, l.persfamID AS pf, l.xnoteID AS xid FROM {$nl} l
+					 WHERE l.gedcom = %s AND l.xnoteID > 0 AND l.ID > %d
+					 AND NOT EXISTS (SELECT 1 FROM {$xn} x WHERE x.gedcom = l.gedcom AND x.ID = l.xnoteID)
+					 ORDER BY l.ID LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					array( $this->tree, (int) $this->st['cur'] )
 				);
 			}
@@ -1572,8 +1576,9 @@ class TNGCoh_Engine {
 				$this->st['cur'] = (int) $r['nid'];
 				if ( 0 === $k ) {
 					$tx = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $r['note'] ) ) );
-					$tx = function_exists( 'mb_substr' ) ? mb_substr( $tx, 0, 80 ) : substr( $tx, 0, 80 );
-					$this->add( 'N01', '', '', '', array( 'nid' => (string) $r['nid'], 'txt' => '' !== $tx ? ' : « ' . $tx . ' »' : '' ), 0, null, (string) $r['nid'] );
+					$tx = function_exists( 'mb_substr' ) ? mb_substr( $tx, 0, 160 ) : substr( $tx, 0, 160 );
+					$xr = trim( (string) $r['xref'] );
+					$this->add( 'N01', '', '', '', array( 'nid' => (string) $r['nid'], 'ref' => '' !== $xr ? ', GEDCOM ' . $xr : '', 'txt' => '' !== $tx ? ' : « ' . $tx . ' »' : '' ), 0, null, (string) $r['nid'] );
 				} else {
 					$pf = (string) $r['pf'];
 					$o  = isset( $own[ $pf ] ) ? $own[ $pf ] : array( 'k' => '', 'who' => $pf );

@@ -4834,10 +4834,10 @@ msgstr ""
 msgid "Événements sans personne ni famille"
 msgstr ""
 
-msgid "Note orpheline : la note n° {nid} n’est liée à rien{txt}"
+msgid "Note orpheline : la note (n° interne {nid}{ref}) n’est liée à aucune personne, famille, source ni événement{txt}"
 msgstr ""
 
-msgid "Lien de note de {who} : la note n° {nid} n’existe pas"
+msgid "Lien de note de {who} : la note (n° interne {nid}) n’existe pas"
 msgstr ""
 
 msgid "{name} est enregistré(e) comme enfant de la famille {fam2}, qui n’existe pas"
