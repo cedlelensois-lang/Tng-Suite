@@ -4858,6 +4858,57 @@ msgstr ""
 msgid "Dans « En chiffres » : frise des ancêtres directs, une barre par génération (de la naissance la plus ancienne à la plus récente), seulement si la partie « En chiffres » est affichée ; non reprise dans les fichiers Word et ODT"
 msgstr ""
 
+msgid "Les enfants {name} ({d1}) et {name2} ({d2}) sont nés à {n} mois d’écart, sans être jumeaux"
+msgstr ""
+
+msgid "{name2} se marie à {age} ans (au-delà de {max} ans)"
+msgstr ""
+
+msgid "Écart d’âge de {age} ans entre les époux {name} et {name2}"
+msgstr ""
+
+msgid "{n} médias pointent vers le même fichier « {path} » (dont le n° {mid})"
+msgstr ""
+
+msgid "Fichier introuvable : le média n° {mid} « {path} » n’existe pas sur le disque"
+msgstr ""
+
+msgid "{name} et {name2} sont mariés alors qu’ils sont frère et sœur (enfants d’une même famille)"
+msgstr ""
+
+msgid "{name} est marié(e) avec son parent {name2}"
+msgstr ""
+
+msgid "Enfants nés à moins de 9 mois d’écart"
+msgstr ""
+
+msgid "Mariage à un âge très avancé"
+msgstr ""
+
+msgid "Grand écart d’âge entre époux"
+msgstr ""
+
+msgid "Médias en double (même fichier)"
+msgstr ""
+
+msgid "Fichier média introuvable"
+msgstr ""
+
+msgid "Époux frère et sœur"
+msgstr ""
+
+msgid "Époux et parent"
+msgstr ""
+
+msgid "Époux frère et sœur ou parent"
+msgstr ""
+
+msgid "Médias en double"
+msgstr ""
+
+msgid "Fichiers médias introuvables"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

@@ -4858,6 +4858,57 @@ msgstr "Orphan notes"
 msgid "Dans « En chiffres » : frise des ancêtres directs, une barre par génération (de la naissance la plus ancienne à la plus récente), seulement si la partie « En chiffres » est affichée ; non reprise dans les fichiers Word et ODT"
 msgstr "In “In figures”: timeline of direct ancestors, one bar per generation (earliest to latest birth), only if the “In figures” part is shown; not included in Word and ODT files"
 
+msgid "Les enfants {name} ({d1}) et {name2} ({d2}) sont nés à {n} mois d’écart, sans être jumeaux"
+msgstr "Children {name} ({d1}) and {name2} ({d2}) were born {n} months apart, without being twins"
+
+msgid "{name2} se marie à {age} ans (au-delà de {max} ans)"
+msgstr "{name2} marries at {age} (over {max})"
+
+msgid "Écart d’âge de {age} ans entre les époux {name} et {name2}"
+msgstr "Age gap of {age} years between spouses {name} and {name2}"
+
+msgid "{n} médias pointent vers le même fichier « {path} » (dont le n° {mid})"
+msgstr "{n} media items point to the same file “{path}” (including no. {mid})"
+
+msgid "Fichier introuvable : le média n° {mid} « {path} » n’existe pas sur le disque"
+msgstr "File not found: media no. {mid} “{path}” does not exist on disk"
+
+msgid "{name} et {name2} sont mariés alors qu’ils sont frère et sœur (enfants d’une même famille)"
+msgstr "{name} and {name2} are married but are siblings (children of the same family)"
+
+msgid "{name} est marié(e) avec son parent {name2}"
+msgstr "{name} is married to their parent {name2}"
+
+msgid "Enfants nés à moins de 9 mois d’écart"
+msgstr "Children born less than 9 months apart"
+
+msgid "Mariage à un âge très avancé"
+msgstr "Marriage at a very old age"
+
+msgid "Grand écart d’âge entre époux"
+msgstr "Large age gap between spouses"
+
+msgid "Médias en double (même fichier)"
+msgstr "Duplicate media (same file)"
+
+msgid "Fichier média introuvable"
+msgstr "Media file not found"
+
+msgid "Époux frère et sœur"
+msgstr "Spouses who are siblings"
+
+msgid "Époux et parent"
+msgstr "Spouse and parent"
+
+msgid "Époux frère et sœur ou parent"
+msgstr "Spouses who are siblings or parent and child"
+
+msgid "Médias en double"
+msgstr "Duplicate media"
+
+msgid "Fichiers médias introuvables"
+msgstr "Missing media files"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "

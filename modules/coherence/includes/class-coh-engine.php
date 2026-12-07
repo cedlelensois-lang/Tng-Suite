@@ -196,7 +196,7 @@ class TNGCoh_Engine {
 			} elseif ( 'events' === $phase && ! empty( $max['ev'] ) ) {
 				$f = $st['cur'] / $max['ev'];
 			} elseif ( 'refs' === $phase ) {
-				$f = array_search( isset( $st['sub'] ) ? $st['sub'] : '', array( '', 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'note', 'kid', 'cov' ), true ) / 11;
+				$f = array_search( isset( $st['sub'] ) ? $st['sub'] : '', array( '', 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'note', 'kid', 'role', 'dupf', 'file', 'cov' ), true ) / 14;
 			}
 			$pct = (int) floor( $w[ $phase ][0] + $w[ $phase ][1] * min( 1, max( 0, (float) $f ) ) );
 		}
@@ -812,7 +812,36 @@ class TNGCoh_Engine {
 				if ( $sp['d'] && $m[0] > $sp['d'][1] ) {
 					$this->add( 'D11', $s, $fid, '', array( 'name2' => $sp['name'], 'd1' => $sp['ds'], 'd2' => $ms ) );
 				}
+				if ( $sp['b'] && ( $m[0] - $sp['b'][1] ) / 365.25 > 90 ) {
+					$this->add( 'D20', $s, $fid, '', array( 'name2' => $sp['name'], 'age' => (int) round( ( ( $m[0] + $m[1] ) / 2 - ( $sp['b'][0] + $sp['b'][1] ) / 2 ) / 365.25 ), 'max' => 90 ) );
+				}
 			}
+		}
+		// Grand écart d'âge entre les époux (naissances connues à l'année près au moins).
+		if ( '' !== $h && '' !== $w && $h !== $w && isset( $P[ $h ], $P[ $w ] ) && $P[ $h ]['b'] && $P[ $w ]['b'] ) {
+			$gap = abs( ( $P[ $h ]['b'][0] + $P[ $h ]['b'][1] ) / 2 - ( $P[ $w ]['b'][0] + $P[ $w ]['b'][1] ) / 2 ) / 365.25;
+			if ( $gap > 40 && ( $P[ $h ]['b'][1] - $P[ $h ]['b'][0] ) < 400 && ( $P[ $w ]['b'][1] - $P[ $w ]['b'][0] ) < 400 ) {
+				$this->add( 'D21', $h, $fid, $w, array( 'name' => $P[ $h ]['name'], 'name2' => $P[ $w ]['name'], 'age' => (int) round( $gap ) ) );
+			}
+		}
+		// Enfants nés à moins de 9 mois d'écart (hors jumeaux : au moins une semaine d'écart), dates précises seulement.
+		$dated = array();
+		foreach ( $kids as $k ) {
+			$kid = (string) $k['personID'];
+			if ( isset( $P[ $kid ] ) && $P[ $kid ]['b'] && ( $P[ $kid ]['b'][1] - $P[ $kid ]['b'][0] ) <= 31 ) {
+				$dated[ $kid ] = ( $P[ $kid ]['b'][0] + $P[ $kid ]['b'][1] ) / 2;
+			}
+		}
+		asort( $dated );
+		$prev = null;
+		foreach ( $dated as $kid => $mid ) {
+			if ( null !== $prev ) {
+				$dd = $mid - $dated[ $prev ];
+				if ( $dd >= 8 && $dd < 240 ) {
+					$this->add( 'D19', $prev, $fid, (string) $kid, array( 'name' => $P[ $prev ]['name'], 'name2' => $P[ $kid ]['name'], 'd1' => $P[ $prev ]['bs'], 'd2' => $P[ $kid ]['bs'], 'n' => max( 1, (int) round( $dd / 30.4 ) ) ) );
+				}
+			}
+			$prev = (string) $kid;
 		}
 		// Enfants et parents.
 		$byname = array();
@@ -1341,7 +1370,7 @@ class TNGCoh_Engine {
 
 	/** Citations, sources, liens médias : références cassées, sources jamais citées, part des personnes sans source. */
 	private function phase_refs() {
-		$subs = array( 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'note', 'kid', 'cov' );
+		$subs = array( 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'note', 'kid', 'role', 'dupf', 'file', 'cov' );
 		$sub  = isset( $this->st['sub'] ) && '' !== $this->st['sub'] ? $this->st['sub'] : 'cit';
 		try {
 			$done = $this->refs_step( $sub );
@@ -1573,6 +1602,105 @@ class TNGCoh_Engine {
 				$pf              = (string) $r['personID'];
 				$o               = isset( $own[ $pf ] ) ? $own[ $pf ] : array( 'k' => '', 'who' => $pf );
 				$this->add( 'T17', 'P' === $o['k'] ? $pf : '', '', '', array( 'name' => $o['who'], 'fam2' => (string) $r['familyID'] ), 0, null, (string) $r['cid'] );
+			}
+			return false;
+		}
+		if ( 'role' === $sub ) {   // époux frère et sœur ; époux et parent
+			$ch = '`' . tngs_prefix() . 'children`';
+			$fa = $t['families'];
+			$sib = "EXISTS (SELECT 1 FROM {$ch} c1 JOIN {$ch} c2 ON c2.familyID = c1.familyID AND c2.gedcom = c1.gedcom WHERE c1.gedcom = f.gedcom AND c1.personID = f.husband AND c2.personID = f.wife)";
+			$par = array();
+			foreach ( array( array( 'husband', 'wife' ), array( 'wife', 'husband' ) ) as $pr ) {
+				$par[] = "EXISTS (SELECT 1 FROM {$ch} c JOIN {$fa} p ON p.familyID = c.familyID AND p.gedcom = c.gedcom WHERE c.gedcom = f.gedcom AND c.personID = f.{$pr[0]} AND (p.husband = f.{$pr[1]} OR p.wife = f.{$pr[1]}))";
+			}
+			$rows = $this->rows(
+				"SELECT f.ID, f.familyID, f.husband, f.wife, {$sib} AS sib, {$par[0]} AS pa, {$par[1]} AS pb FROM {$fa} f
+				 WHERE f.gedcom = %s AND f.husband <> '' AND f.wife <> '' AND f.husband <> f.wife AND f.ID > %d AND ({$sib} OR {$par[0]} OR {$par[1]}) ORDER BY f.ID LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				array( $this->tree, (int) $this->st['cur'] )
+			);
+			if ( ! $rows ) {
+				return true;
+			}
+			$ids = array();
+			foreach ( $rows as $r ) {
+				$ids[] = (string) $r['husband'];
+				$ids[] = (string) $r['wife'];
+			}
+			$own = $this->owners( $ids );
+			foreach ( $rows as $r ) {
+				$this->st['cur'] = (int) $r['ID'];
+				$h               = (string) $r['husband'];
+				$w               = (string) $r['wife'];
+				$a               = array( 'name' => isset( $own[ $h ] ) ? $own[ $h ]['who'] : $h, 'name2' => isset( $own[ $w ] ) ? $own[ $w ]['who'] : $w );
+				if ( (int) $r['sib'] ) {
+					$this->add( 'T18', $h, (string) $r['familyID'], $w, $a );
+				}
+				if ( (int) $r['pa'] ) {   // l'époux est enfant d'une famille dont l'épouse est un parent
+					$this->add( 'T19', $h, (string) $r['familyID'], $w, $a );
+				}
+				if ( (int) $r['pb'] ) {
+					$this->add( 'T19', $w, (string) $r['familyID'], $h, array( 'name' => $a['name2'], 'name2' => $a['name'] ) );
+				}
+			}
+			return false;
+		}
+		if ( 'dupf' === $sub ) {   // plusieurs médias pour le même fichier
+			$rows = $this->rows(
+				"SELECT MIN(mediaID) AS mid, COUNT(*) AS n, path FROM {$t['media']}
+				 WHERE gedcom = %s AND path <> '' AND path NOT LIKE 'http%%' GROUP BY path HAVING COUNT(*) > 1 AND MIN(mediaID) > %d ORDER BY MIN(mediaID) LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				array( $this->tree, (int) $this->st['cur'] )
+			);
+			if ( ! $rows ) {
+				return true;
+			}
+			foreach ( $rows as $r ) {
+				$this->st['cur'] = (int) $r['mid'];
+				$this->add( 'M05', '', '', '', array( 'mid' => (string) $r['mid'], 'n' => (int) $r['n'], 'path' => (string) $r['path'] ), 0, null, (string) $r['mid'] );
+			}
+			return false;
+		}
+		if ( 'file' === $sub ) {   // fichier média absent du disque (si le dossier de TNG est accessible à PHP)
+			$root = '';
+			$bk   = get_option( 'tngbook_options', array() );
+			$bk   = is_array( $bk ) ? $bk : array();
+			if ( class_exists( 'TNGBook' ) && method_exists( 'TNGBook', 'resolve_tng_path' ) ) {
+				$root = (string) TNGBook::resolve_tng_path( isset( $bk['tng_path'] ) ? (string) $bk['tng_path'] : '' );
+			}
+			if ( '' === $root || ! is_dir( $root ) ) {
+				$this->st['skip_file'] = 1;   // dossier de TNG introuvable pour PHP : contrôle non fait
+				return true;
+			}
+			$rootr = rtrim( str_replace( '\\', '/', (string) realpath( $root ) ), '/' ) . '/';
+			$pf    = trim( str_replace( '\\', '/', isset( $bk['photo_folder'] ) ? (string) $bk['photo_folder'] : 'photos' ), '/' );
+			$rows  = $this->rows(
+				"SELECT mediaID, path, mediatypeID FROM {$t['media']} WHERE gedcom = %s AND path <> '' AND path NOT LIKE 'http%%' AND mediaID > %d ORDER BY mediaID LIMIT 300", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				array( $this->tree, (int) $this->st['cur'] )
+			);
+			if ( ! $rows ) {
+				return true;
+			}
+			foreach ( $rows as $r ) {
+				$this->st['cur'] = (int) $r['mediaID'];
+				$rel             = trim( str_replace( '\\', '/', (string) $r['path'] ), '/' );
+				if ( '' === $rel || false !== strpos( $rel, '..' ) ) {
+					continue;
+				}
+				$found = false;
+				foreach ( array_unique( array( '', $pf, trim( (string) $r['mediatypeID'], '/\\' ), 'photos', 'documents', 'headstones', 'histories', 'recordings', 'videos' ) ) as $dir ) {
+					foreach ( array_unique( array( $rel, rawurldecode( $rel ) ) ) as $rp ) {
+						$real = realpath( $root . ( '' !== $dir ? '/' . $dir : '' ) . '/' . $rp );
+						if ( $real && 0 === strpos( str_replace( '\\', '/', $real ), $rootr ) && is_file( $real ) ) {
+							$found = true;
+							break 2;
+						}
+					}
+					if ( $found ) {
+						break;
+					}
+				}
+				if ( ! $found ) {
+					$this->add( 'M06', '', '', '', array( 'mid' => (string) $r['mediaID'], 'path' => (string) $r['path'] ), 0, null, (string) $r['mediaID'] );
+				}
 			}
 			return false;
 		}

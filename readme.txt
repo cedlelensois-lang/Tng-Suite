@@ -3,7 +3,7 @@ Tags: genealogy, family tree, tng, timeline, statistics
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.5
+Stable tag: 3.2.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,9 @@ Yes, per module, in TNG Suite > General > Modules. A warning and a confirmation 
 Only the plugin's own settings, caches, scheduled task and the tables it created in the WordPress database (`tngi_inbreeding` for the implex module; `tngs_coh_res` and `tngs_coh_key` for the data consistency check). Your TNG data is never touched.
 
 == Changelog ==
+
+= 3.2.6 =
+* Data consistency: five new checks — children born less than 9 months apart (not twins), marriage at a very old age and large age gap between spouses, spouses who are siblings or parent and child, several media items pointing to the same file, and media files missing from disk (needs the TNG folder to be reachable by PHP, set in the Book settings).
 
 = 3.2.5 =
 * Book: the ancestor timeline in “In figures” is now one bar per generation (earliest to latest birth, median tick) and optional (new checkbox, on by default, also for saved profiles).
