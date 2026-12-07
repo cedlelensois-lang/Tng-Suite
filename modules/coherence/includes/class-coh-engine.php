@@ -1613,10 +1613,14 @@ class TNGCoh_Engine {
 		if ( 'role' === $sub ) {   // époux frère et sœur ; époux et parent
 			$ch = '`' . tngs_prefix() . 'children`';
 			$fa = $t['families'];
-			$sib = "EXISTS (SELECT 1 FROM {$ch} c1 JOIN {$ch} c2 ON c2.familyID = c1.familyID AND c2.gedcom = c1.gedcom WHERE c1.gedcom = f.gedcom AND c1.personID = f.husband AND c2.personID = f.wife)";
+			// Seuls les liens de naissance comptent : un enfant adopté ou recueilli (frel/mrel) n'est pas du même sang que les autres enfants de la famille.
+			$nat = static function ( $a ) {
+				return "LOWER(TRIM(COALESCE({$a}.frel, ''))) IN ('', 'birth', 'natural', 'biological') AND LOWER(TRIM(COALESCE({$a}.mrel, ''))) IN ('', 'birth', 'natural', 'biological')";
+			};
+			$sib = "EXISTS (SELECT 1 FROM {$ch} c1 JOIN {$ch} c2 ON c2.familyID = c1.familyID AND c2.gedcom = c1.gedcom WHERE c1.gedcom = f.gedcom AND c1.personID = f.husband AND c2.personID = f.wife AND {$nat('c1')} AND {$nat('c2')})";
 			$par = array();
 			foreach ( array( array( 'husband', 'wife' ), array( 'wife', 'husband' ) ) as $pr ) {
-				$par[] = "EXISTS (SELECT 1 FROM {$ch} c JOIN {$fa} p ON p.familyID = c.familyID AND p.gedcom = c.gedcom WHERE c.gedcom = f.gedcom AND c.personID = f.{$pr[0]} AND (p.husband = f.{$pr[1]} OR p.wife = f.{$pr[1]}))";
+				$par[] = "EXISTS (SELECT 1 FROM {$ch} c JOIN {$fa} p ON p.familyID = c.familyID AND p.gedcom = c.gedcom WHERE c.gedcom = f.gedcom AND c.personID = f.{$pr[0]} AND (p.husband = f.{$pr[1]} OR p.wife = f.{$pr[1]}) AND {$nat('c')})";
 			}
 			$rows = $this->rows(
 				"SELECT f.ID, f.familyID, f.husband, f.wife, {$sib} AS sib, {$par[0]} AS pa, {$par[1]} AS pb FROM {$fa} f
