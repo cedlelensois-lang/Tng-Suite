@@ -1662,9 +1662,20 @@ class TNGCoh_Engine {
 			if ( ! $rows ) {
 				return true;
 			}
+			$paths = array();
+			foreach ( $rows as $r ) {
+				$paths[] = (string) $r['path'];
+			}
+			$by = array();   // numéros de tous les médias de chaque groupe (10 au plus), pour proposer un lien vers chacun
+			foreach ( $this->rows_in( "SELECT mediaID, path FROM {$t['media']} WHERE gedcom = %s AND path IN ({IN}) ORDER BY mediaID", array( $this->tree ), $paths ) as $m ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				if ( ! isset( $by[ $m['path'] ] ) || count( $by[ $m['path'] ] ) < 10 ) {
+					$by[ $m['path'] ][] = (string) $m['mediaID'];
+				}
+			}
 			foreach ( $rows as $r ) {
 				$this->st['cur'] = (int) $r['mid'];
-				$this->add( 'M05', '', '', '', array( 'mid' => (string) $r['mid'], 'n' => (int) $r['n'], 'path' => (string) $r['path'] ), 0, null, (string) $r['mid'] );
+				$ids             = isset( $by[ $r['path'] ] ) ? implode( ',', $by[ $r['path'] ] ) : (string) $r['mid'];
+				$this->add( 'M05', '', '', '', array( 'mid' => (string) $r['mid'], 'n' => (int) $r['n'], 'path' => (string) $r['path'], 'ids' => $ids ), 0, null, (string) $r['mid'] );
 			}
 			return false;
 		}

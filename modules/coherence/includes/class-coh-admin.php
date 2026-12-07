@@ -357,9 +357,18 @@ class TNGCoh_Admin {
 			$links = array_filter( array( self::link( 'P', $r['pid'], $tree ), self::link( 'F', $r['fid'], $tree ), self::link( 'P', $r['pid2'], $tree ) ), 'strlen' );
 			if ( in_array( $r['code'], array( 'M02', 'M03', 'M04', 'M05', 'M06' ), true ) ) {   // le média concerné : page d'édition du média dans TNG
 				$pp = json_decode( (string) $r['txt'], true );
-				$ml = is_array( $pp ) && isset( $pp['mid'] ) ? self::media_link( (string) $pp['mid'] ) : '';
-				if ( '' !== $ml ) {
-					$links[] = $ml;
+				if ( 'M05' === $r['code'] && is_array( $pp ) && ! empty( $pp['ids'] ) ) {   // tous les médias du groupe
+					foreach ( explode( ',', (string) $pp['ids'] ) as $one ) {
+						$ml = self::media_link( trim( $one ) );
+						if ( '' !== $ml ) {
+							$links[] = $ml;
+						}
+					}
+				} else {
+					$ml = is_array( $pp ) && isset( $pp['mid'] ) ? self::media_link( (string) $pp['mid'] ) : '';
+					if ( '' !== $ml ) {
+						$links[] = $ml;
+					}
 				}
 			}
 			if ( 'N01' === $r['code'] ) {   // la note orpheline : page d'édition de la note dans TNG
