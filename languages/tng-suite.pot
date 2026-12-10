@@ -5059,6 +5059,18 @@ msgstr ""
 msgid "Afficher la ligne sous le titre (« Descendants de … · générations · personnes »)"
 msgstr ""
 
+msgid "PDF paysage (téléchargement)"
+msgstr ""
+
+msgid "Papier"
+msgstr ""
+
+msgid "A3 (420 × 297 mm)"
+msgstr ""
+
+msgid "A2 (594 × 420 mm, grande affiche)"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

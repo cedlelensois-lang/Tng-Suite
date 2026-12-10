@@ -50,25 +50,25 @@ class TNGBook_Calendar_View {
                 'months' => ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
                 'days' => ['lu', 'ma', 'me', 'je', 've', 'sa', 'di'],
                 'title' => 'Anniversaires de la famille', 'desc_of' => 'Descendants de', 'gens' => 'générations', 'gen' => 'génération', 'people' => 'personnes',
-                'b' => 'naissance (âge atteint)', 'm' => 'mariage (années de mariage)', 'd' => 'décès (année)', 'born' => 'né(e) en', 'mile' => 'en gras : anniversaires ronds',
+                'b' => 'naissance (âge atteint)', 'm' => 'mariage (années de mariage)', 'd' => 'décès (année)', 'born' => 'né(e) en', 'mile' => 'en gras sur fond coloré : anniversaires ronds',
             ],
             'en' => [
                 'months' => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
                 'days' => ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'],
                 'title' => 'Family birthdays', 'desc_of' => 'Descendants of', 'gens' => 'generations', 'gen' => 'generation', 'people' => 'people',
-                'b' => 'birth (age reached)', 'm' => 'marriage (years married)', 'd' => 'death (year)', 'born' => 'born', 'mile' => 'in bold: milestone anniversaries',
+                'b' => 'birth (age reached)', 'm' => 'marriage (years married)', 'd' => 'death (year)', 'born' => 'born', 'mile' => 'bold on a coloured background: milestone anniversaries',
             ],
             'es' => [
                 'months' => ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
                 'days' => ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'],
                 'title' => 'Cumpleaños de la familia', 'desc_of' => 'Descendientes de', 'gens' => 'generaciones', 'gen' => 'generación', 'people' => 'personas',
-                'b' => 'nacimiento (edad cumplida)', 'm' => 'matrimonio (años de casados)', 'd' => 'defunción (año)', 'born' => 'nacido/a en', 'mile' => 'en negrita: aniversarios redondos',
+                'b' => 'nacimiento (edad cumplida)', 'm' => 'matrimonio (años de casados)', 'd' => 'defunción (año)', 'born' => 'nacido/a en', 'mile' => 'en negrita sobre fondo de color: aniversarios redondos',
             ],
             'ca' => [
                 'months' => ['Gener', 'Febrer', 'Març', 'Abril', 'Maig', 'Juny', 'Juliol', 'Agost', 'Setembre', 'Octubre', 'Novembre', 'Desembre'],
                 'days' => ['dl', 'dm', 'dc', 'dj', 'dv', 'ds', 'dg'],
                 'title' => 'Aniversaris de la família', 'desc_of' => 'Descendents de', 'gens' => 'generacions', 'gen' => 'generació', 'people' => 'persones',
-                'b' => 'naixement (edat assolida)', 'm' => 'matrimoni (anys de casats)', 'd' => 'defunció (any)', 'born' => 'nascut/da el', 'mile' => 'en negreta: aniversaris rodons',
+                'b' => 'naixement (edat assolida)', 'm' => 'matrimoni (anys de casats)', 'd' => 'defunció (any)', 'born' => 'nascut/da el', 'mile' => 'en negreta sobre fons de color: aniversaris rodons',
             ],
         ];
         return isset($t[$l]) ? $t[$l] : $t['fr'];
@@ -445,9 +445,9 @@ class TNGBook_Calendar_View {
             . '.e{line-height:' . round($u / ($fpt * 0.3528), 4) . ';white-space:nowrap;}'
             . '.eb{color:' . $t['b'] . ';}.em{color:' . $t['m'] . ';}.ed{color:' . $t['d'] . ';}'
             . '.dead{font-style:italic;}.mile{font-weight:bold;}'
+            . '.mile.eb{background-color:' . self::mix($t['b'], $t['bg'], 0.82) . ';}.mile.em{background-color:' . self::mix($t['m'], $t['bg'], 0.82) . ';}.mile.ed{background-color:' . self::mix($t['d'], $t['bg'], 0.82) . ';}'
             . '.ft{width:' . $pageW . 'mm;font-size:8pt;color:' . $t['d'] . ';}.ft td{height:' . $footH . 'mm;vertical-align:bottom;}';
         if (!empty($t['rule'])) $css .= '.hd{border-bottom:1.2mm solid ' . $t['rule'] . ';}';
-        if (!empty($o['print'])) $css = '@page{size:A3 landscape;margin:10mm;}html{background:#fff}body{width:' . $pageW . 'mm;}' . $css;
 
         // en-tête
         $art = self::art($t);
@@ -493,8 +493,21 @@ class TNGBook_Calendar_View {
         }
         $g .= '</table>';
 
-        $ft = '<table class="ft"><tr><td>* ' . self::h($L['b']) . ' &nbsp; × ' . self::h($L['m']) . ' &nbsp; † ' . self::h($L['d']) . ' &nbsp; — &nbsp; ' . self::h($L['mile']) . '</td>'
+        $ft = '<table class="ft"><tr><td>* ' . self::h($L['b']) . ' &nbsp; × ' . self::h($L['m']) . ' &nbsp; † ' . self::h($L['d']) . ' &nbsp; — &nbsp; <span class="mile eb">&nbsp;' . self::h(preg_replace('/:.*$/u', '', $L['mile'])) . '&nbsp;</span> : ' . self::h(preg_replace('/^[^:]*:\\s*/u', '', $L['mile'])) . '</td>'
             . '<td style="text-align:right">TNG Suite</td></tr></table>';
+
+        // format A2 : tout est calculé en A3 puis agrandi d'un bloc (la mise en page et les retours à la ligne restent identiques)
+        $S = (isset($o['size']) && $o['size'] === 'a2') ? 574.0 / 400.0 : 1.0;
+        if ($S !== 1.0) {
+            $scale = function ($x) use ($S) {
+                return preg_replace_callback('/src="[^"]*"|(\d+(?:\.\d+)?)(mm|pt)\b/', function ($mm) use ($S) {
+                    return !isset($mm[1]) || $mm[1] === '' ? $mm[0] : round((float) $mm[1] * $S, 3) . $mm[2];
+                }, $x);
+            };
+            $css = $scale($css); $hd = $scale($hd); $g = $scale($g); $ft = $scale($ft);
+            $pageW = round($pageW * $S, 2);
+        }
+        if (!empty($o['print'])) $css = '@page{size:' . ($S !== 1.0 ? 'A2' : 'A3') . ' landscape;margin:10mm;}html{background:#fff}body{width:' . $pageW . 'mm;}' . $css;
 
         $html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . self::h($title . ' ' . $Y) . '</title><style>' . $css . '</style></head><body>' . $hd . $g . $ft . '</body></html>';
         return ['html' => $html, 'font' => $fpt, 'line' => $u, 'cap' => round($cap, 1), 'lines' => array_sum($lines)];
@@ -520,7 +533,7 @@ if (defined('ABSPATH')) {
             return [
                 'personID' => (string) $b['personID'], 'tree' => (string) $b['tree'], 'year' => self::default_year(),
                 'down' => max(1, min(12, (int) ($b['gen_down'] ?: 6))), 'lang' => (string) $b['lang'], 'template' => 'racines', 'format' => TNGBook::mpdf_available() ? 'pdf' : 'html',
-                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'steps' => 0, 'subtitle' => 1, 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
+                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'steps' => 0, 'subtitle' => 1, 'size' => 'a3', 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
                 'palette' => 'site', 'colors' => [], 'logo' => 'site', 'logo_id' => 0,
             ];
         }
@@ -536,6 +549,7 @@ if (defined('ABSPATH')) {
             $o['lang'] = isset(TNGBook::langs()[$in['lang'] ?? '']) ? $in['lang'] : $d['lang'];
             $o['template'] = isset(TNGBook_Calendar_View::templates()[$in['template'] ?? '']) ? $in['template'] : 'racines';
             $o['format'] = ($in['format'] ?? '') === 'html' ? 'html' : 'pdf';
+            $o['size'] = ($in['size'] ?? '') === 'a2' ? 'a2' : 'a3';
             foreach (['births', 'marriages', 'deaths', 'spouses', 'steps', 'subtitle', 'dead', 'living'] as $k) $o[$k] = empty($in[$k]) ? 0 : 1;
             $o['names'] = in_array($in['names'] ?? '', ['full', 'short', 'first'], true) ? $in['names'] : 'short';
             $o['palette'] = in_array($in['palette'] ?? '', ['template', 'site', 'custom'], true) ? $in['palette'] : 'site';
@@ -719,8 +733,11 @@ if (defined('ABSPATH')) {
             self::row('Langue', 'lang', $lg . '</select>');
             self::row('Titre', 'title', '<input name="' . self::OPT . '[title]" value="' . esc_attr($o['title']) . '" class="regular-text" maxlength="80"><p class="description">' . esc_html(tngs_t('Facultatif. Par défaut : « Anniversaires de la famille NOM ».')) . '</p>' . $chk('subtitle', 'Afficher la ligne sous le titre (« Descendants de … · générations · personnes »)'));
             $fm = '<select name="' . self::OPT . '[format]">';
-            if (TNGBook::mpdf_available()) $fm .= '<option value="pdf"' . selected($o['format'], 'pdf', false) . '>' . esc_html(tngs_t('PDF A3 paysage (téléchargement)')) . '</option>';
-            $fm .= '<option value="html"' . selected($o['format'], 'html', false) . '>' . esc_html(tngs_t('Page imprimable A3 (Imprimer → Enregistrer en PDF)')) . '</option></select>';
+            if (TNGBook::mpdf_available()) $fm .= '<option value="pdf"' . selected($o['format'], 'pdf', false) . '>' . esc_html(tngs_t('PDF paysage (téléchargement)')) . '</option>';
+            $fm .= '<option value="html"' . selected($o['format'], 'html', false) . '>' . esc_html(tngs_t('Page imprimable (Imprimer → Enregistrer en PDF)')) . '</option></select>';
+            $sz = '<select name="' . self::OPT . '[size]">';
+            foreach (['a3' => 'A3 (420 × 297 mm)', 'a2' => 'A2 (594 × 420 mm, grande affiche)'] as $v => $l) $sz .= '<option value="' . esc_attr($v) . '"' . selected($o['size'], $v, false) . '>' . esc_html(tngs_t($l)) . '</option>';
+            self::row('Papier', 'size', $sz . '</select>');
             self::row('Format', 'format', $fm);
             echo '</table><p class="submit"><button type="submit" class="button button-primary">' . esc_html(tngs_t('Générer le calendrier')) . '</button></p></form></div>';
         }
@@ -903,7 +920,7 @@ if (defined('ABSPATH')) {
                     $up = wp_upload_dir();
                     $tmp = $up['basedir'] . '/tngbook-cache/mpdf';
                     wp_mkdir_p($tmp);
-                    $mpdf = new \Mpdf\Mpdf(['mode' => 'utf-8', 'format' => 'A3-L', 'tempDir' => $tmp, 'default_font' => 'dejavusanscondensed',
+                    $mpdf = new \Mpdf\Mpdf(['mode' => 'utf-8', 'format' => $o['size'] === 'a2' ? 'A2-L' : 'A3-L', 'tempDir' => $tmp, 'default_font' => 'dejavusanscondensed',
                         'margin_left' => 10, 'margin_right' => 10, 'margin_top' => 10, 'margin_bottom' => 10, 'margin_header' => 0, 'margin_footer' => 0]);
                     // Largeur réelle des textes (mm) pour que les prénoms ne soient jamais coupés.
                     $measure = function ($text, $pt, $style, $family) use ($mpdf) {
@@ -915,14 +932,14 @@ if (defined('ABSPATH')) {
                 $palette = $o['palette'] === 'site' ? self::site_palette() : ($o['palette'] === 'custom' ? $o['colors'] : []);
                 $view = TNGBook_Calendar_View::render($entries, [
                     'palette' => $palette, 'logo' => self::load_logo($o['logo'], $o['logo_id']),
-                    'year' => $o['year'], 'template' => $o['template'], 'lang' => $o['lang'], 'title' => $o['title'], 'subtitle' => $o['subtitle'],
+                    'year' => $o['year'], 'template' => $o['template'], 'lang' => $o['lang'], 'title' => $o['title'], 'subtitle' => $o['subtitle'], 'size' => $o['size'],
                     'family' => $info['family'], 'root' => $info['root'], 'gens' => $info['gens'], 'people' => $info['people'], 'print' => $o['format'] === 'html', 'measure' => $measure,
                 ]);
             } catch (Throwable $e) {
                 wp_die(esc_html($e->getMessage()), esc_html(tngs_t('Erreur')), ['back_link' => true]);
             }
             nocache_headers();
-            $name = 'calendrier-' . $o['year'] . '-' . preg_replace('/[^\w\-.]/', '_', $o['personID']) . '.pdf';
+            $name = 'calendrier-' . $o['year'] . '-' . $o['size'] . '-' . preg_replace('/[^\w\-.]/', '_', $o['personID']) . '.pdf';
             if ($mpdf) {
                 try {
                     $mpdf->SetCompression(true);

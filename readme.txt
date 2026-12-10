@@ -85,6 +85,7 @@ Only the plugin's own settings, caches, scheduled task and the tables it created
 == Changelog ==
 
 = 3.3.3 =
+* Book calendar: new A2 paper size (large poster, same layout enlarged); milestone anniversaries are now shown in bold on a coloured background.
 * Book calendar: the line under the title ("Descendants of … · generations · people") becomes an option, shown by default.
 
 = 3.3.2 =

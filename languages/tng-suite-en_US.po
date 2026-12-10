@@ -5059,6 +5059,18 @@ msgstr "Include the children of spouses from another union (stepchildren)"
 msgid "Afficher la ligne sous le titre (« Descendants de … · générations · personnes »)"
 msgstr "Show the line under the title (“Descendants of … · generations · people”)"
 
+msgid "PDF paysage (téléchargement)"
+msgstr "Landscape PDF (download)"
+
+msgid "Papier"
+msgstr "Paper"
+
+msgid "A3 (420 × 297 mm)"
+msgstr "A3 (420 × 297 mm)"
+
+msgid "A2 (594 × 420 mm, grande affiche)"
+msgstr "A2 (594 × 420 mm, large poster)"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "

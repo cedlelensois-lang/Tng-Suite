@@ -1695,4 +1695,8 @@ return array(
 	'Un logo de la médiathèque' => 'A logo from the media library',
 	'Inclure les enfants des conjoints nés d’une autre union (beaux-enfants)' => 'Include the children of spouses from another union (stepchildren)',
 	'Afficher la ligne sous le titre (« Descendants de … · générations · personnes »)' => 'Show the line under the title (“Descendants of … · generations · people”)',
+	'PDF paysage (téléchargement)' => 'Landscape PDF (download)',
+	'Papier' => 'Paper',
+	'A3 (420 × 297 mm)' => 'A3 (420 × 297 mm)',
+	'A2 (594 × 420 mm, grande affiche)' => 'A2 (594 × 420 mm, large poster)',
 );
