@@ -383,7 +383,7 @@ class TNGBook_Calendar_View {
         };
         $budget = $txtW - 1.6;   // marge de la cellule et de sécurité
         $try = function ($f) use ($cell, $syms, $mwFor, $budget, $avail) {
-            $ln = []; $tx = []; $tot = 0; $tokOk = true;
+            $ln = []; $tx = []; $tot = 0; $tokOk = true; $cut = false;
             for ($d = 1; $d <= 31; $d++) {
                 $mx = 1;
                 for ($m = 1; $m <= 12; $m++) {
@@ -394,6 +394,7 @@ class TNGBook_Calendar_View {
                         $full = $syms[$e['t']] . ' ' . $e['text'];
                         $wl = self::wrap($full, $budget, $mw);
                         $tx[$m][$d][$k] = $wl;
+                        if (strpos(implode('', $wl), '…') !== false) $cut = true;
                         $sum += count($wl);
                         $first = preg_split('/ /', $full);
                         if ($mw($first[0] . ' ' . (isset($first[1]) ? $first[1] : '')) > $budget) $tokOk = false;   // un prénom ne tient pas sur une ligne
@@ -403,18 +404,26 @@ class TNGBook_Calendar_View {
                 $ln[$d] = $mx; $tot += $mx;
             }
             $u = $avail / $tot;
-            return ['ok' => $tokOk && $f <= $u * 2.835 * 0.84, 'u' => $u, 'lines' => $ln, 'texts' => $tx];
+            return ['ok' => $tokOk && $f <= $u * 2.835 * 0.84, 'cut' => $cut, 'u' => $u, 'lines' => $ln, 'texts' => $tx];
         };
-        $lo = 4.6; $hi = 9.5;
-        $best = $try($lo);
-        if ($try($hi)['ok']) { $lo = $hi; $best = $try($hi); }
-        else {
-            for ($it = 0; $it < 8; $it++) {
+        // 1re passe : la plus grande taille pour laquelle aucun texte n'est raccourci ; sinon 2e passe en acceptant de raccourcir le nom.
+        $search = function ($strict) use ($try) {
+            $lo = 4.6; $hi = 9.5;
+            $good = function ($r) use ($strict) { return $r['ok'] && (!$strict || !$r['cut']); };
+            $best = $try($lo);
+            if ($strict && !$good($best)) return null;
+            $r = $try($hi);
+            if ($good($r)) return [$hi, $r];
+            for ($it = 0; $it < 9; $it++) {
                 $mid = ($lo + $hi) / 2;
                 $r = $try($mid);
-                if ($r['ok']) { $lo = $mid; $best = $r; } else { $hi = $mid; }
+                if ($good($r)) { $lo = $mid; $best = $r; } else { $hi = $mid; }
             }
-        }
+            return [$lo, $best];
+        };
+        $res = $search(true);
+        if (!$res) $res = $search(false);
+        list($lo, $best) = $res;
         $fpt = $lo; $u = $best['u']; $lines = $best['lines']; $texts = $best['texts']; $cap = $budget;
 
         $css = 'body{margin:0;padding:0;background-color:' . $t['bg'] . ';color:' . $t['ink'] . ';font-family:' . $t['font'] . ',sans-serif;}'
