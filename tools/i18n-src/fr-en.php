@@ -1649,7 +1649,7 @@ return array(
 	'note' => 'note',
 	'Livre : calendrier' => 'Book: calendar',
 	'Livre : calendrier des anniversaires' => 'Book: birthday calendar',
-	'Ajouter les conjoints des descendants' => 'Add the spouses of the descendants',
+	'Ajouter les conjoints des descendants (sans les ex-conjoints divorcés)' => 'Add the spouses of the descendants',
 	'Année du calendrier' => 'Calendar year',
 	'Blanc épuré, un chêne en filigrane, une couleur par saison' => 'Clean white, a faint oak tree, one colour per season',
 	'Bleu nuit et or : les branches d’un arbre de descendance, lignes nettes' => 'Midnight blue and gold: the branches of a descendants tree, crisp lines',

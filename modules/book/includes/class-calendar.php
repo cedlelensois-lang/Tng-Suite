@@ -620,7 +620,7 @@ if (defined('ABSPATH')) {
                 return '<label><input type="checkbox" name="' . self::OPT . '[' . $k . ']" value="1"' . checked(!empty($o[$k]), true, false) . '> ' . esc_html(tngs_t($label)) . '</label><br>';
             };
             self::row('Événements', 'ev', $chk('births', 'Naissances (avec l’âge atteint dans l’année)') . $chk('marriages', 'Mariages (avec les années de mariage)') . $chk('deaths', 'Décès (date anniversaire, en gris)'));
-            self::row('Personnes', 'pp', $chk('spouses', 'Ajouter les conjoints des descendants') . $chk('steps', 'Inclure les enfants des conjoints nés d’une autre union (beaux-enfants)') . $chk('dead', 'Inclure aussi les personnes décédées (anniversaire de naissance et de mariage, en italique)')
+            self::row('Personnes', 'pp', $chk('spouses', 'Ajouter les conjoints des descendants (sans les ex-conjoints divorcés)') . $chk('steps', 'Inclure les enfants des conjoints nés d’une autre union (beaux-enfants)') . $chk('dead', 'Inclure aussi les personnes décédées (anniversaire de naissance et de mariage, en italique)')
                 . ($forced ? '<label><input type="checkbox" disabled> ' . esc_html(tngs_t('Personnes vivantes (masquées : réglage « Toujours masquer » de TNG Suite)')) . '</label>'
                     : $chk('living', 'Personnes vivantes (noms et âges : à n’imprimer que pour la famille)')));
             $names = ['short' => 'Prénom usuel + NOM', 'full' => 'Tous les prénoms + NOM', 'first' => 'Prénom usuel seulement (plus lisible)'];
@@ -696,6 +696,7 @@ if (defined('ABSPATH')) {
 
             $spouseOf = [];   // famille => [descendant, conjoint]
             $spouses = [];
+            $current = [];    // conjoints avec au moins une union non dissoute par un divorce (les ex-conjoints ne sont jamais affichés)
             if (!empty($o['spouses']) || !empty($o['marriages'])) {
                 foreach ($desc as $p) {
                     foreach ($data->famsOf[$p] ?? [] as $fid) {
@@ -703,6 +704,8 @@ if (defined('ABSPATH')) {
                         if (!$f) continue;
                         $s = $f['husband'] === $p ? $f['wife'] : $f['husband'];
                         $spouseOf[$fid] = [$p, $s];
+                        $div = (!empty($f['divdatetr']) && $f['divdatetr'] !== '0000-00-00') || !empty($f['divdate']);
+                        if ($s !== '' && !$div) $current[$s] = true;
                         if ($s !== '' && !isset($data->desc[$s]) && !isset($data->listed[$s])) $spouses[] = $s;
                     }
                 }
@@ -718,6 +721,7 @@ if (defined('ABSPATH')) {
             $visible = function ($p) use ($showLiving) { return $showLiving || (!(int) $p['living'] && !(int) $p['private']); };
 
             $persons = $desc;
+            $spouses = array_values(array_filter($spouses, function ($s) use ($current) { return isset($current[$s]); }));   // sans les ex-conjoints
             if (!empty($o['spouses'])) $persons = array_values(array_unique(array_merge($persons, $spouses)));
             if (!empty($o['steps']) && $spouses) {   // enfants des conjoints nés d'une autre union (un seul niveau, sans leur descendance)
                 $data->loadFamiliesOf($spouses);

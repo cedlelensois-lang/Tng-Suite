@@ -4921,7 +4921,7 @@ msgstr ""
 msgid "Livre : calendrier des anniversaires"
 msgstr ""
 
-msgid "Ajouter les conjoints des descendants"
+msgid "Ajouter les conjoints des descendants (sans les ex-conjoints divorcés)"
 msgstr ""
 
 msgid "Année du calendrier"
