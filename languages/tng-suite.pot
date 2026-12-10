@@ -5083,6 +5083,9 @@ msgstr ""
 msgid "Nom d’un type d’événement TNG (colonne « Type/Description » ou « Affichage »), par exemple « Surnom ». Pour les personnes qui ont cet événement, sa valeur remplace le prénom dans le calendrier. Laissez vide pour désactiver."
 msgstr ""
 
+msgid "Ajouter les frères et sœurs de la personne (demi-frères et demi-sœurs compris) et leurs descendants"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

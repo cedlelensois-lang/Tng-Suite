@@ -541,7 +541,7 @@ if (defined('ABSPATH')) {
             return [
                 'personID' => (string) $b['personID'], 'tree' => (string) $b['tree'], 'year' => self::default_year(),
                 'down' => max(1, min(12, (int) ($b['gen_down'] ?: 6))), 'lang' => (string) $b['lang'], 'template' => 'racines', 'format' => TNGBook::mpdf_available() ? 'pdf' : 'html',
-                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'steps' => 0, 'subtitle' => 1, 'usual' => 'Surnom', 'legend' => 1, 'legend_texts' => [], 'size' => 'a3', 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
+                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'steps' => 0, 'siblings' => 0, 'subtitle' => 1, 'usual' => 'Surnom', 'legend' => 1, 'legend_texts' => [], 'size' => 'a3', 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
                 'palette' => 'site', 'colors' => [], 'logo' => 'site', 'logo_id' => 0,
             ];
         }
@@ -565,7 +565,7 @@ if (defined('ABSPATH')) {
                 $tx = function_exists('mb_substr') ? mb_substr($tx, 0, 200, 'UTF-8') : substr($tx, 0, 200);
                 if ($tx !== '') $o['legend_texts'][$lc] = $tx;
             }
-            foreach (['births', 'marriages', 'deaths', 'spouses', 'steps', 'subtitle', 'legend', 'dead', 'living'] as $k) $o[$k] = empty($in[$k]) ? 0 : 1;
+            foreach (['births', 'marriages', 'deaths', 'spouses', 'steps', 'siblings', 'subtitle', 'legend', 'dead', 'living'] as $k) $o[$k] = empty($in[$k]) ? 0 : 1;
             $o['names'] = in_array($in['names'] ?? '', ['full', 'short', 'first'], true) ? $in['names'] : 'short';
             $o['palette'] = in_array($in['palette'] ?? '', ['template', 'site', 'custom'], true) ? $in['palette'] : 'site';
             $o['colors'] = [];
@@ -736,7 +736,7 @@ if (defined('ABSPATH')) {
                 return '<label><input type="checkbox" name="' . self::OPT . '[' . $k . ']" value="1"' . checked(!empty($o[$k]), true, false) . '> ' . esc_html(tngs_t($label)) . '</label><br>';
             };
             self::row('Événements', 'ev', $chk('births', 'Naissances (avec l’âge atteint dans l’année)') . $chk('marriages', 'Mariages (avec les années de mariage)') . $chk('deaths', 'Décès (date anniversaire, en gris)'));
-            self::row('Personnes', 'pp', $chk('spouses', 'Ajouter les conjoints des descendants (sans les ex-conjoints divorcés)') . $chk('steps', 'Inclure les enfants des conjoints nés d’une autre union (beaux-enfants)') . $chk('dead', 'Inclure aussi les personnes décédées (anniversaire de naissance et de mariage, en italique)')
+            self::row('Personnes', 'pp', $chk('spouses', 'Ajouter les conjoints des descendants (sans les ex-conjoints divorcés)') . $chk('siblings', 'Ajouter les frères et sœurs de la personne (demi-frères et demi-sœurs compris) et leurs descendants') . $chk('steps', 'Inclure les enfants des conjoints nés d’une autre union (beaux-enfants)') . $chk('dead', 'Inclure aussi les personnes décédées (anniversaire de naissance et de mariage, en italique)')
                 . ($forced ? '<label><input type="checkbox" disabled> ' . esc_html(tngs_t('Personnes vivantes (masquées : réglage « Toujours masquer » de TNG Suite)')) . '</label>'
                     : $chk('living', 'Personnes vivantes (noms et âges : à n’imprimer que pour la famille)')));
             $names = ['short' => 'Prénom usuel + NOM', 'full' => 'Tous les prénoms + NOM', 'first' => 'Prénom usuel seulement (plus lisible)'];
@@ -817,6 +817,12 @@ if (defined('ABSPATH')) {
             wp_raise_memory_limit('admin');
             $data = new TNGBook_Data($db, $b['prefix'], $tree, 'include');
             $data->buildDescendants($pid, (int) $o['down']);
+            if (!empty($o['siblings'])) {   // frères et sœurs (demi-frères et demi-sœurs compris) et leurs descendants, sur le même nombre de générations
+                foreach ($data->siblingsOf($pid) as $sib) {
+                    if (isset($data->desc[$sib]) || isset($data->listed[$sib])) continue;
+                    $data->buildDescendants($sib, (int) $o['down']);
+                }
+            }
             $max = (int) $b['max_people'];
             $desc = array_values(array_unique(array_merge(array_keys($data->desc), array_keys($data->listed))));
             if ($max > 0 && count($desc) > $max) throw new Exception(tngs_t('Le calendrier dépasse') . ' ' . $max . ' ' . tngs_t('personnes : réduisez le nombre de générations, ou augmentez le nombre maximum de personnes dans les réglages.'));

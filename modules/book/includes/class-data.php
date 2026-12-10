@@ -131,6 +131,30 @@ class TNGBook_Data {
         $this->loadFams($f);
     }
 
+    /** Frères et sœurs d'une personne (enfants de son père ou de sa mère, demi-frères et demi-sœurs compris), sans elle-même. */
+    public function siblingsOf($pid) {
+        $this->loadParentFams([$pid]);
+        $fid = $this->parentFam[$pid] ?? null;
+        $f = $fid ? ($this->fams[$fid] ?? null) : null;
+        if (!$f) return [];
+        $par = array_values(array_filter([(string) $f['husband'], (string) $f['wife']]));
+        if (!$par) {
+            $kids = array_values(array_filter($this->kidsOf[$fid] ?? [], function ($k) use ($pid) { return $k !== $pid; }));
+            $this->loadPeople($kids);
+            return array_values(array_filter($kids, function ($k) { return isset($this->people[$k]) && !$this->dropped($k); }));
+        }
+        $this->loadFamiliesOf($par);
+        $out = [];
+        foreach ($par as $x) {
+            foreach ($this->famsOf[$x] ?? [] as $ff) {
+                foreach ($this->kidsOf[$ff] ?? [] as $k) if ($k !== $pid && $k !== '') $out[$k] = true;
+            }
+        }
+        $out = array_keys($out);
+        $this->loadPeople($out);
+        return array_values(array_filter($out, function ($k) { return isset($this->people[$k]) && !$this->dropped($k); }));
+    }
+
     /** Unions et enfants de chaque personne. */
     public function loadFamiliesOf(array $pids) {
         $todo = [];

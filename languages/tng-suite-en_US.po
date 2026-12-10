@@ -5083,6 +5083,9 @@ msgstr "Usual first name"
 msgid "Nom d’un type d’événement TNG (colonne « Type/Description » ou « Affichage »), par exemple « Surnom ». Pour les personnes qui ont cet événement, sa valeur remplace le prénom dans le calendrier. Laissez vide pour désactiver."
 msgstr "Name of a TNG event type (“Type/Description” or “Display” column), for example “Nickname”. For people who have this event, its value replaces the first name in the calendar. Leave empty to turn off."
 
+msgid "Ajouter les frères et sœurs de la personne (demi-frères et demi-sœurs compris) et leurs descendants"
+msgstr "Add the person’s brothers and sisters (including half-siblings) and their descendants"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "

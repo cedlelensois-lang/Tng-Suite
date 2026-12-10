@@ -1703,4 +1703,5 @@ return array(
 	'Texte de la légende selon la langue du document (laissez vide pour le texte par défaut) :' => 'Legend text for each document language (leave empty for the default text):',
 	'Prénom d’usage' => 'Usual first name',
 	'Nom d’un type d’événement TNG (colonne « Type/Description » ou « Affichage »), par exemple « Surnom ». Pour les personnes qui ont cet événement, sa valeur remplace le prénom dans le calendrier. Laissez vide pour désactiver.' => 'Name of a TNG event type (“Type/Description” or “Display” column), for example “Nickname”. For people who have this event, its value replaces the first name in the calendar. Leave empty to turn off.',
+	'Ajouter les frères et sœurs de la personne (demi-frères et demi-sœurs compris) et leurs descendants' => 'Add the person’s brothers and sisters (including half-siblings) and their descendants',
 );
