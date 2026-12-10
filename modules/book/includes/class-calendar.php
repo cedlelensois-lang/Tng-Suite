@@ -433,7 +433,7 @@ if (defined('ABSPATH')) {
             return [
                 'personID' => (string) $b['personID'], 'tree' => (string) $b['tree'], 'year' => self::default_year(),
                 'down' => max(1, min(12, (int) ($b['gen_down'] ?: 6))), 'lang' => (string) $b['lang'], 'template' => 'racines', 'format' => TNGBook::mpdf_available() ? 'pdf' : 'html',
-                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
+                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'steps' => 0, 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
                 'palette' => 'site', 'colors' => [], 'logo' => 'site', 'logo_id' => 0,
             ];
         }
@@ -449,7 +449,7 @@ if (defined('ABSPATH')) {
             $o['lang'] = isset(TNGBook::langs()[$in['lang'] ?? '']) ? $in['lang'] : $d['lang'];
             $o['template'] = isset(TNGBook_Calendar_View::templates()[$in['template'] ?? '']) ? $in['template'] : 'racines';
             $o['format'] = ($in['format'] ?? '') === 'html' ? 'html' : 'pdf';
-            foreach (['births', 'marriages', 'deaths', 'spouses', 'dead', 'living'] as $k) $o[$k] = empty($in[$k]) ? 0 : 1;
+            foreach (['births', 'marriages', 'deaths', 'spouses', 'steps', 'dead', 'living'] as $k) $o[$k] = empty($in[$k]) ? 0 : 1;
             $o['names'] = in_array($in['names'] ?? '', ['full', 'short', 'first'], true) ? $in['names'] : 'short';
             $o['palette'] = in_array($in['palette'] ?? '', ['template', 'site', 'custom'], true) ? $in['palette'] : 'site';
             $o['colors'] = [];
@@ -620,7 +620,7 @@ if (defined('ABSPATH')) {
                 return '<label><input type="checkbox" name="' . self::OPT . '[' . $k . ']" value="1"' . checked(!empty($o[$k]), true, false) . '> ' . esc_html(tngs_t($label)) . '</label><br>';
             };
             self::row('Événements', 'ev', $chk('births', 'Naissances (avec l’âge atteint dans l’année)') . $chk('marriages', 'Mariages (avec les années de mariage)') . $chk('deaths', 'Décès (date anniversaire, en gris)'));
-            self::row('Personnes', 'pp', $chk('spouses', 'Ajouter les conjoints des descendants') . $chk('dead', 'Inclure aussi les personnes décédées (anniversaire de naissance et de mariage, en italique)')
+            self::row('Personnes', 'pp', $chk('spouses', 'Ajouter les conjoints des descendants') . $chk('steps', 'Inclure les enfants des conjoints nés d’une autre union (beaux-enfants)') . $chk('dead', 'Inclure aussi les personnes décédées (anniversaire de naissance et de mariage, en italique)')
                 . ($forced ? '<label><input type="checkbox" disabled> ' . esc_html(tngs_t('Personnes vivantes (masquées : réglage « Toujours masquer » de TNG Suite)')) . '</label>'
                     : $chk('living', 'Personnes vivantes (noms et âges : à n’imprimer que pour la famille)')));
             $names = ['short' => 'Prénom usuel + NOM', 'full' => 'Tous les prénoms + NOM', 'first' => 'Prénom usuel seulement (plus lisible)'];
@@ -719,6 +719,19 @@ if (defined('ABSPATH')) {
 
             $persons = $desc;
             if (!empty($o['spouses'])) $persons = array_values(array_unique(array_merge($persons, $spouses)));
+            if (!empty($o['steps']) && $spouses) {   // enfants des conjoints nés d'une autre union (un seul niveau, sans leur descendance)
+                $data->loadFamiliesOf($spouses);
+                $step = [];
+                foreach (array_unique($spouses) as $sp) {
+                    foreach ($data->famsOf[$sp] ?? [] as $fid) {
+                        if (isset($spouseOf[$fid])) continue;           // l'union avec le descendant : ses enfants sont déjà des descendants
+                        foreach ($data->kidsOf[$fid] ?? [] as $kid) if (!isset($data->desc[$kid]) && !isset($data->listed[$kid])) $step[$kid] = true;
+                    }
+                }
+                $step = array_keys($step);
+                $data->loadPeople($step);
+                $persons = array_values(array_unique(array_merge($persons, $step)));
+            }
             $n = 0;
             foreach ($persons as $pid2) {
                 $p = $data->people[$pid2] ?? null;

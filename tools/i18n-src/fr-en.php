@@ -1693,4 +1693,5 @@ return array(
 	'Mes couleurs (ci-dessous)' => 'My colours (below)',
 	'Texte' => 'Text',
 	'Un logo de la médiathèque' => 'A logo from the media library',
+	'Inclure les enfants des conjoints nés d’une autre union (beaux-enfants)' => 'Include the children of spouses from another union (stepchildren)',
 );

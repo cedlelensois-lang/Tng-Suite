@@ -116,7 +116,7 @@ class TNGBook_Data {
     }
 
     /** Unions et enfants de chaque personne. */
-    private function loadFamiliesOf(array $pids) {
+    public function loadFamiliesOf(array $pids) {
         $todo = [];
         foreach ($pids as $p) {
             if (!isset($this->famsLoaded[$p])) $todo[] = $p;

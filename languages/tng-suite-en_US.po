@@ -5053,6 +5053,9 @@ msgstr "Text"
 msgid "Un logo de la médiathèque"
 msgstr "A logo from the media library"
 
+msgid "Inclure les enfants des conjoints nés d’une autre union (beaux-enfants)"
+msgstr "Include the children of spouses from another union (stepchildren)"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "
