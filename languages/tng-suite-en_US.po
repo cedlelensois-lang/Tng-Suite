@@ -5011,6 +5011,48 @@ msgstr "An A3 wall calendar (one page) with the births, marriages and, if you wi
 msgid "Vert forêt et crème : un arbre aux racines nues, comme un arbre généalogique"
 msgstr "Forest green and cream: a tree with bare roots, like a family tree"
 
+msgid "Affiché en haut à gauche sur un fond blanc. PNG, JPEG, GIF ou WebP (les SVG ne sont pas pris en charge : avec « Logo de mon site », l’icône du site est utilisée à la place)."
+msgstr "Shown at the top left on a white background. PNG, JPEG, GIF or WebP (SVG is not supported: with “My site’s logo”, the site icon is used instead)."
+
+msgid "Aucun logo"
+msgstr "No logo"
+
+msgid "Choisir le logo"
+msgstr "Choose the logo"
+
+msgid "Couleur principale (en-tête, mois)"
+msgstr "Main colour (header, months)"
+
+msgid "Couleurs de mon site (lues dans le thème)"
+msgstr "My site’s colours (read from the theme)"
+
+msgid "Couleurs du modèle"
+msgstr "Template colours"
+
+msgid "Fond"
+msgstr "Background"
+
+msgid "Les couleurs de votre site sont celles de son thème WordPress (couleur principale, accompagnement, fond et texte). Elles remplacent celles du modèle, qui garde son motif d’en-tête."
+msgstr "Your site’s colours are those of its WordPress theme (main colour, companion colour, background and text). They replace the template’s colours; the template keeps its header motif."
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Logo de mon site"
+msgstr "My site’s logo"
+
+msgid "Mariages"
+msgstr "Marriages"
+
+msgid "Mes couleurs (ci-dessous)"
+msgstr "My colours (below)"
+
+msgid "Texte"
+msgstr "Text"
+
+msgid "Un logo de la médiathèque"
+msgstr "A logo from the media library"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "

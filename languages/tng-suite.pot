@@ -5011,6 +5011,48 @@ msgstr ""
 msgid "Vert forêt et crème : un arbre aux racines nues, comme un arbre généalogique"
 msgstr ""
 
+msgid "Affiché en haut à gauche sur un fond blanc. PNG, JPEG, GIF ou WebP (les SVG ne sont pas pris en charge : avec « Logo de mon site », l’icône du site est utilisée à la place)."
+msgstr ""
+
+msgid "Aucun logo"
+msgstr ""
+
+msgid "Choisir le logo"
+msgstr ""
+
+msgid "Couleur principale (en-tête, mois)"
+msgstr ""
+
+msgid "Couleurs de mon site (lues dans le thème)"
+msgstr ""
+
+msgid "Couleurs du modèle"
+msgstr ""
+
+msgid "Fond"
+msgstr ""
+
+msgid "Les couleurs de votre site sont celles de son thème WordPress (couleur principale, accompagnement, fond et texte). Elles remplacent celles du modèle, qui garde son motif d’en-tête."
+msgstr ""
+
+msgid "Logo"
+msgstr ""
+
+msgid "Logo de mon site"
+msgstr ""
+
+msgid "Mariages"
+msgstr ""
+
+msgid "Mes couleurs (ci-dessous)"
+msgstr ""
+
+msgid "Texte"
+msgstr ""
+
+msgid "Un logo de la médiathèque"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

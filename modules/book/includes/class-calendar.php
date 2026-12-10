@@ -101,6 +101,82 @@ class TNGBook_Calendar_View {
         return (0.299 * $r + 0.587 * $g + 0.114 * $b) > 160 ? '#1b1b1b' : '#ffffff';
     }
 
+    /* ---------- Couleurs ---------- */
+
+    public static function hex($v, $def = '') {
+        $v = trim((string) $v);
+        if (preg_match('/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i', $v, $m)) return '#' . strtolower($m[1] . $m[1] . $m[2] . $m[2] . $m[3] . $m[3]);
+        return preg_match('/^#[0-9a-f]{6}$/i', $v) ? strtolower($v) : $def;
+    }
+
+    private static function rgbOf($hex) {
+        $hex = ltrim(self::hex($hex, '#808080'), '#');
+        return [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];
+    }
+
+    public static function lum($hex) {
+        list($r, $g, $b) = self::rgbOf($hex);
+        return 0.299 * $r + 0.587 * $g + 0.114 * $b;
+    }
+
+    /** Mélange : $t = 0 donne $a, $t = 1 donne $b. */
+    public static function mix($a, $b, $t) {
+        $x = self::rgbOf($a); $y = self::rgbOf($b);
+        $o = '#';
+        for ($i = 0; $i < 3; $i++) $o .= str_pad(dechex((int) round($x[$i] + ($y[$i] - $x[$i]) * $t)), 2, '0', STR_PAD_LEFT);
+        return $o;
+    }
+
+    /** Couleur de texte lisible sur $bg : on fonce (ou éclaircit) $c jusqu'à un contraste suffisant. */
+    public static function readable($c, $bg) {
+        $c = self::hex($c, '#333333');
+        $to = self::lum($bg) > 128 ? '#000000' : '#ffffff';
+        for ($i = 0; $i < 10 && abs(self::lum($c) - self::lum($bg)) < 95; $i++) $c = self::mix($c, $to, 0.2);
+        return $c;
+    }
+
+    /** Teinte tournée de $deg degrés (sert à trouver une couleur d'accompagnement quand le site n'en offre qu'une). */
+    public static function rotate($hex, $deg) {
+        list($r, $g, $b) = self::rgbOf($hex);
+        $r /= 255; $g /= 255; $b /= 255;
+        $mx = max($r, $g, $b); $mn = min($r, $g, $b); $l = ($mx + $mn) / 2; $d = $mx - $mn;
+        if ($d == 0) return self::hex($hex);
+        $sat = $l > 0.5 ? $d / (2 - $mx - $mn) : $d / ($mx + $mn);
+        if ($mx == $r) $h = fmod((($g - $b) / $d) + 6, 6); elseif ($mx == $g) $h = (($b - $r) / $d) + 2; else $h = (($r - $g) / $d) + 4;
+        $h = fmod(($h * 60 + $deg + 360), 360) / 360;
+        $q = $l < 0.5 ? $l * (1 + $sat) : $l + $sat - $l * $sat; $p = 2 * $l - $q;
+        $f = function ($t) use ($p, $q) {
+            if ($t < 0) $t += 1; if ($t > 1) $t -= 1;
+            if ($t < 1 / 6) return $p + ($q - $p) * 6 * $t;
+            if ($t < 1 / 2) return $q;
+            if ($t < 2 / 3) return $p + ($q - $p) * (2 / 3 - $t) * 6;
+            return $p;
+        };
+        return sprintf('#%02x%02x%02x', round($f($h + 1 / 3) * 255), round($f($h) * 255), round($f($h - 1 / 3) * 255));
+    }
+
+    /** Remplace les couleurs du modèle par celles de $p (head, bg, ink, b, m, d : toutes facultatives) et recalcule les dérivées. */
+    public static function apply_palette(array $t, array $p) {
+        $bg = self::hex(isset($p['bg']) ? $p['bg'] : '', $t['bg']);
+        $ink = self::hex(isset($p['ink']) ? $p['ink'] : '', $t['ink']);
+        $head = self::hex(isset($p['head']) ? $p['head'] : '', $t['head']);
+        $t['bg'] = $bg; $t['ink'] = $ink; $t['head'] = $head;
+        $t['headInk'] = self::lum($head) > 160 ? '#1b1b1b' : '#ffffff';
+        $t['sub'] = self::mix($head, $t['headInk'], 0.78);
+        $t['b'] = self::readable(self::hex(isset($p['b']) ? $p['b'] : '', $t['b']), $bg);
+        $t['m'] = self::readable(self::hex(isset($p['m']) ? $p['m'] : '', $t['m']), $bg);
+        $t['d'] = self::readable(self::hex(isset($p['d']) ? $p['d'] : '', self::mix($ink, $bg, 0.45)), $bg);
+        $t['line'] = self::mix($bg, $ink, 0.14);
+        $t['sat'] = self::mix($bg, $ink, 0.05);
+        $t['sun'] = self::mix($bg, $ink, 0.10);
+        $base = self::lum($head) > 200 ? $t['b'] : $head;
+        $t['months'] = [];
+        for ($i = 0; $i < 12; $i++) $t['months'][] = $i % 2 ? self::mix($base, '#000000', 0.12) : $base;
+        if (self::lum($head) < 150) { $t['art1'] = $t['headInk']; $t['art2'] = self::mix($t['headInk'], $head, 0.35); unset($t['rule']); }
+        else { $t['art1'] = $t['b']; $t['art2'] = $t['m']; $t['rule'] = $t['b']; }
+        return $t;
+    }
+
     /* ---------- Motifs de l'en-tête (GD, PNG transparent) ---------- */
 
     private static function rgb($im, $hex, $alpha = 0) {
@@ -213,6 +289,7 @@ class TNGBook_Calendar_View {
     public static function render(array $entries, array $o) {
         $tpls = self::templates();
         $t = isset($tpls[$o['template']]) ? $tpls[$o['template']] : $tpls['racines'];
+        if (!empty($o['palette']) && is_array($o['palette'])) $t = self::apply_palette($t, $o['palette']);
         $L = self::lang(isset($o['lang']) ? $o['lang'] : 'fr');
         $Y = (int) $o['year'];
         $leap = ($Y % 4 === 0 && $Y % 100 !== 0) || $Y % 400 === 0;
@@ -263,7 +340,7 @@ class TNGBook_Calendar_View {
             . 'table{border-collapse:collapse;}'
             . '.hd{width:' . $pageW . 'mm;background-color:' . $t['head'] . ';}'
             . '.hd td{vertical-align:middle;color:' . $t['headInk'] . ';padding:0 5mm;height:' . $headH . 'mm;}'
-            . '.ttl{font-size:26pt;font-weight:bold;line-height:1.05;}'
+            . '.ttl{font-size:' . (!empty($o['logo']['src']) ? '21' : '26') . 'pt;font-weight:bold;line-height:1.05;}'
             . '.sub{font-size:12pt;color:' . $t['sub'] . ';}'
             . '.yr{font-size:70pt;font-weight:bold;text-align:right;line-height:1;}'
             . '.g{width:' . $pageW . 'mm;}'
@@ -288,8 +365,15 @@ class TNGBook_Calendar_View {
         $sub = $L['desc_of'] . ' ' . (isset($o['root']) ? $o['root'] : '');
         $gens = (int) (isset($o['gens']) ? $o['gens'] : 0);
         $sub .= ' · ' . $gens . ' ' . ($gens > 1 ? $L['gens'] : $L['gen']) . ' · ' . (int) (isset($o['people']) ? $o['people'] : 0) . ' ' . $L['people'];
-        $hd = '<table class="hd"><tr>'
-            . '<td style="width:225mm"><div class="ttl">' . self::h($title) . '</div><div class="sub">' . self::h($sub) . '</div></td>'
+        $logo = '';
+        if (!empty($o['logo']['src'])) {
+            $lw = max(1, (int) $o['logo']['w']); $lh = max(1, (int) $o['logo']['h']);
+            $k = min(46.0 / $lw, 22.0 / $lh);
+            $logo = '<td style="width:54mm;text-align:center"><table style="margin:0 auto;background-color:#ffffff"><tr><td style="padding:2mm;height:auto;background-color:#ffffff;vertical-align:middle">'
+                . '<img src="' . $o['logo']['src'] . '" style="width:' . round($lw * $k, 2) . 'mm;height:' . round($lh * $k, 2) . 'mm"></td></tr></table></td>';
+        }
+        $hd = '<table class="hd"><tr>' . $logo
+            . '<td style="width:' . ($logo ? 171 : 225) . 'mm"><div class="ttl">' . self::h($title) . '</div><div class="sub">' . self::h($sub) . '</div></td>'
             . '<td style="width:85mm;text-align:center">' . ($art ? '<img src="' . $art . '" style="height:25mm">' : '') . '</td>'
             . '<td style="width:90mm"><div class="yr">' . $Y . '</div></td>'
             . '</tr></table>';
@@ -350,6 +434,7 @@ if (defined('ABSPATH')) {
                 'personID' => (string) $b['personID'], 'tree' => (string) $b['tree'], 'year' => self::default_year(),
                 'down' => max(1, min(12, (int) ($b['gen_down'] ?: 6))), 'lang' => (string) $b['lang'], 'template' => 'racines', 'format' => TNGBook::mpdf_available() ? 'pdf' : 'html',
                 'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
+                'palette' => 'site', 'colors' => [], 'logo' => 'site', 'logo_id' => 0,
             ];
         }
 
@@ -366,8 +451,119 @@ if (defined('ABSPATH')) {
             $o['format'] = ($in['format'] ?? '') === 'html' ? 'html' : 'pdf';
             foreach (['births', 'marriages', 'deaths', 'spouses', 'dead', 'living'] as $k) $o[$k] = empty($in[$k]) ? 0 : 1;
             $o['names'] = in_array($in['names'] ?? '', ['full', 'short', 'first'], true) ? $in['names'] : 'short';
+            $o['palette'] = in_array($in['palette'] ?? '', ['template', 'site', 'custom'], true) ? $in['palette'] : 'site';
+            $o['colors'] = [];
+            foreach (['head', 'bg', 'ink', 'b', 'm', 'd'] as $k) {
+                $c = TNGBook_Calendar_View::hex(isset($in['colors'][$k]) ? $in['colors'][$k] : '');
+                if ($c !== '') $o['colors'][$k] = $c;
+            }
+            $o['logo'] = in_array($in['logo'] ?? '', ['none', 'site', 'custom'], true) ? $in['logo'] : 'site';
+            $o['logo_id'] = absint($in['logo_id'] ?? 0);
             $o['title'] = function_exists('mb_substr') ? mb_substr(sanitize_text_field((string) ($in['title'] ?? '')), 0, 80, 'UTF-8') : substr(sanitize_text_field((string) ($in['title'] ?? '')), 0, 80);
             return $o;
+        }
+
+        /* ---------- Couleurs et logo du site ---------- */
+
+        private static function resolve_color($v, array $pal) {
+            $v = trim((string) $v);
+            if (preg_match('/var\(--wp--preset--color--([a-z0-9-]+)\)/i', $v, $m) || preg_match('/^var:preset\|color\|([a-z0-9-]+)$/i', $v, $m)) return isset($pal[$m[1]]) ? $pal[$m[1]] : '';
+            return TNGBook_Calendar_View::hex($v);
+        }
+
+        private static function saturated($hex) {
+            $h = ltrim(TNGBook_Calendar_View::hex($hex, '#808080'), '#');
+            $r = hexdec(substr($h, 0, 2)); $g = hexdec(substr($h, 2, 2)); $b = hexdec(substr($h, 4, 2));
+            return (max($r, $g, $b) - min($r, $g, $b)) > 60 && TNGBook_Calendar_View::lum($hex) > 30 && TNGBook_Calendar_View::lum($hex) < 225;
+        }
+
+        /**
+         * Couleurs du thème du site (palette de l'éditeur, couleurs globales, personnalisation) : fond, texte, couleur principale
+         * (boutons, liens, titres, palette) et couleur d'accompagnement. Toujours un résultat : des valeurs sobres si le thème n'en donne pas.
+         * @return array head, bg, ink, b, m
+         */
+        public static function site_palette() {
+            $pal = [];
+            if (function_exists('wp_get_global_settings')) {
+                $set = wp_get_global_settings(['color', 'palette']);
+                $lists = (is_array($set) && isset($set[0]['slug'])) ? [$set] : array_values((array) $set);
+                foreach (['custom', 'theme', 'default'] as $org) {
+                    $l = isset($set[$org]) && is_array($set[$org]) ? $set[$org] : [];
+                    foreach ($l as $c) if (!empty($c['slug']) && !empty($c['color'])) { $h = TNGBook_Calendar_View::hex($c['color']); if ($h !== '' && !isset($pal[$c['slug']])) $pal[$c['slug']] = $h; }
+                }
+                if (!$pal) foreach ($lists as $l) foreach ((array) $l as $c) if (is_array($c) && !empty($c['slug']) && !empty($c['color'])) { $h = TNGBook_Calendar_View::hex($c['color']); if ($h !== '') $pal[$c['slug']] = $h; }
+            }
+            if (!$pal && function_exists('get_theme_support')) {
+                $sup = get_theme_support('editor-color-palette');
+                foreach ((array) (isset($sup[0]) ? $sup[0] : []) as $c) if (is_array($c) && !empty($c['slug']) && !empty($c['color'])) { $h = TNGBook_Calendar_View::hex($c['color']); if ($h !== '') $pal[$c['slug']] = $h; }
+            }
+            $gs = function ($path) { return function_exists('wp_get_global_styles') ? wp_get_global_styles($path) : null; };
+            $bg = self::resolve_color($gs(['color', 'background']), $pal);
+            $tx = self::resolve_color($gs(['color', 'text']), $pal);
+            $cands = [
+                self::resolve_color($gs(['elements', 'button', 'color', 'background']), $pal),
+                self::resolve_color($gs(['elements', 'link', 'color', 'text']), $pal),
+                self::resolve_color($gs(['elements', 'heading', 'color', 'text']), $pal),
+            ];
+            if ($bg === '' && function_exists('get_background_color')) $bg = TNGBook_Calendar_View::hex('#' . ltrim((string) get_background_color(), '#'));
+            if (function_exists('get_theme_mod')) {
+                $cands[] = TNGBook_Calendar_View::hex('#' . ltrim((string) get_theme_mod('link_color', ''), '#'));
+                $cands[] = TNGBook_Calendar_View::hex('#' . ltrim((string) get_theme_mod('accent_color', ''), '#'));
+            }
+            foreach (['primary', 'accent', 'secondary', 'tertiary', 'vivid-cyan-blue', 'vivid-red'] as $slug) if (isset($pal[$slug])) $cands[] = $pal[$slug];
+            foreach ($pal as $c) $cands[] = $c;
+            $head = '';
+            foreach ($cands as $c) if ($c !== '' && self::saturated($c)) { $head = $c; break; }
+            if ($head === '') foreach ($cands as $c) if ($c !== '' && TNGBook_Calendar_View::lum($c) < 200) { $head = $c; break; }
+            if ($head === '') $head = '#2b4a6f';
+            $m = '';
+            foreach (array_merge(array_values($pal), $cands) as $c) {
+                if ($c === '' || !self::saturated($c)) continue;
+                list($r1, $g1, $b1) = [hexdec(substr($head, 1, 2)), hexdec(substr($head, 3, 2)), hexdec(substr($head, 5, 2))];
+                list($r2, $g2, $b2) = [hexdec(substr($c, 1, 2)), hexdec(substr($c, 3, 2)), hexdec(substr($c, 5, 2))];
+                if (abs($r1 - $r2) + abs($g1 - $g2) + abs($b1 - $b2) > 220) { $m = $c; break; }
+            }
+            if ($m === '') $m = TNGBook_Calendar_View::rotate($head, 150);
+            if ($bg === '' || TNGBook_Calendar_View::lum($bg) < 200) $bg = '#ffffff';      // un calendrier s'imprime sur fond clair
+            if ($tx === '' || TNGBook_Calendar_View::lum($tx) > 110) $tx = '#1f2933';
+            return ['head' => $head, 'bg' => $bg, 'ink' => $tx, 'b' => $head, 'm' => $m];
+        }
+
+        /** Numéros des images du site : logo du thème, puis icône du site. */
+        private static function site_logo_ids() {
+            $ids = [];
+            if (function_exists('get_theme_mod')) $ids[] = (int) get_theme_mod('custom_logo');
+            $ids[] = (int) get_option('site_icon');
+            return array_values(array_filter($ids));
+        }
+
+        /**
+         * Logo prêt pour le PDF : JPEG, PNG, GIF ou WebP de la médiathèque (dossier des téléversements), réduit à 700 px de large au plus.
+         * Les SVG ne sont pas pris en charge : avec « logo du site », on essaie l'icône du site à la place.
+         * @return array|null src (data:), w, h
+         */
+        public static function load_logo($mode, $id) {
+            if ($mode === 'none') return null;
+            $ids = $mode === 'custom' ? [(int) $id] : self::site_logo_ids();
+            $up = wp_upload_dir();
+            $root = realpath($up['basedir']);
+            foreach ($ids as $aid) {
+                $file = $aid ? get_attached_file($aid) : '';
+                $real = $file ? realpath($file) : false;
+                if (!$real || !$root || strpos($real, $root . DIRECTORY_SEPARATOR) !== 0 || !is_file($real) || filesize($real) > 6 * MB_IN_BYTES) continue;
+                $bin = file_get_contents($real);
+                $sz = $bin !== false ? @getimagesizefromstring($bin) : false;
+                if (!$sz || !in_array($sz['mime'], ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) continue;
+                if (!function_exists('imagecreatefromstring')) return ['src' => 'data:' . $sz['mime'] . ';base64,' . base64_encode($bin), 'w' => (int) $sz[0], 'h' => (int) $sz[1]];
+                $im = @imagecreatefromstring($bin);
+                if (!$im) continue;
+                $w = imagesx($im); $h = imagesy($im);
+                if ($w > 700) { $im2 = imagescale($im, 700); if ($im2) { imagedestroy($im); $im = $im2; $w = imagesx($im); $h = imagesy($im); } }
+                imagealphablending($im, false); imagesavealpha($im, true);
+                ob_start(); imagepng($im, null, 7); $png = ob_get_clean(); imagedestroy($im);
+                return ['src' => 'data:image/png;base64,' . base64_encode($png), 'w' => $w, 'h' => $h];
+            }
+            return null;
         }
 
         /* ---------- Formulaire ---------- */
@@ -396,6 +592,29 @@ if (defined('ABSPATH')) {
                 $tiles .= '<label style="display:block;margin:0 0 10px;padding:8px 10px;border:1px solid #c3c4c7;border-radius:4px;background:#fff;max-width:620px"><input type="radio" name="' . self::OPT . '[template]" value="' . esc_attr($k) . '"' . checked($o['template'], $k, false) . '> <strong>' . esc_html(tngs_t($t['label'])) . '</strong> — ' . esc_html(tngs_t($t['desc'])) . '<br><span style="display:inline-flex;margin-top:6px;border:1px solid #dcdcde">' . $sw . '</span></label>';
             }
             self::row('Modèle', 'template', $tiles);
+
+            $site = self::site_palette();
+            $sw = function ($cols) { $h = ''; foreach ($cols as $c) $h .= '<span style="display:inline-block;width:22px;height:22px;background:' . esc_attr($c) . ';border:1px solid #dcdcde"></span>'; return $h; };
+            $pk = [];
+            foreach (['head' => 'Couleur principale (en-tête, mois)', 'bg' => 'Fond', 'ink' => 'Texte', 'b' => 'Naissances', 'm' => 'Mariages', 'd' => 'Décès'] as $k => $l) {
+                $v = !empty($o['colors'][$k]) ? $o['colors'][$k] : (isset($site[$k]) ? $site[$k] : '#808080');
+                $pk[] = '<label style="display:inline-block;margin:0 14px 6px 0"><input type="color" name="' . self::OPT . '[colors][' . $k . ']" value="' . esc_attr($v) . '"> ' . esc_html(tngs_t($l)) . '</label>';
+            }
+            $ps = '<select name="' . self::OPT . '[palette]">';
+            foreach (['site' => 'Couleurs de mon site (lues dans le thème)', 'custom' => 'Mes couleurs (ci-dessous)', 'template' => 'Couleurs du modèle'] as $v => $l) $ps .= '<option value="' . esc_attr($v) . '"' . selected($o['palette'], $v, false) . '>' . esc_html(tngs_t($l)) . '</option>';
+            self::row('Couleurs', 'palette', $ps . '</select> <span style="vertical-align:middle">' . $sw([$site['head'], $site['m'], $site['bg'], $site['ink']]) . '</span>'
+                . '<p class="description">' . esc_html(tngs_t('Les couleurs de votre site sont celles de son thème WordPress (couleur principale, accompagnement, fond et texte). Elles remplacent celles du modèle, qui garde son motif d’en-tête.')) . '</p><p style="margin-top:8px">' . implode('', $pk) . '</p>');
+
+            wp_enqueue_media();
+            $lid = (int) $o['logo_id'];
+            $lsrc = $lid ? wp_get_attachment_image_url($lid, 'medium') : '';
+            $lg = '<select name="' . self::OPT . '[logo]">';
+            foreach (['site' => 'Logo de mon site', 'custom' => 'Un logo de la médiathèque', 'none' => 'Aucun logo'] as $v => $l) $lg .= '<option value="' . esc_attr($v) . '"' . selected($o['logo'], $v, false) . '>' . esc_html(tngs_t($l)) . '</option>';
+            $lg .= '</select> <input type="hidden" id="tngcal_logo_id" name="' . self::OPT . '[logo_id]" value="' . $lid . '"> <button type="button" class="button" id="tngcal_logo_pick">' . esc_html(tngs_t('Choisir le logo')) . '</button> '
+                . '<img id="tngcal_logo_prev" src="' . esc_url($lsrc) . '" alt="" style="max-height:40px;vertical-align:middle' . ($lsrc ? '' : ';display:none') . '">'
+                . '<p class="description">' . esc_html(tngs_t('Affiché en haut à gauche sur un fond blanc. PNG, JPEG, GIF ou WebP (les SVG ne sont pas pris en charge : avec « Logo de mon site », l’icône du site est utilisée à la place).')) . '</p>';
+            self::row('Logo', 'logo', $lg);
+            echo '<script>(function(){var b=document.getElementById("tngcal_logo_pick");if(!b||!window.wp||!wp.media)return;var f;b.addEventListener("click",function(e){e.preventDefault();if(!f){f=wp.media({title:' . wp_json_encode(tngs_t('Choisir le logo')) . ',library:{type:"image"},multiple:false});f.on("select",function(){var a=f.state().get("selection").first().toJSON();document.getElementById("tngcal_logo_id").value=a.id;var i=document.getElementById("tngcal_logo_prev");i.src=(a.sizes&&a.sizes.medium?a.sizes.medium.url:a.url);i.style.display="";var s=document.querySelector("select[name=\'' . self::OPT . '[logo]\']");if(s)s.value="custom";});}f.open();});})();</script>';
 
             $chk = function ($k, $label) use ($o) {
                 return '<label><input type="checkbox" name="' . self::OPT . '[' . $k . ']" value="1"' . checked(!empty($o[$k]), true, false) . '> ' . esc_html(tngs_t($label)) . '</label><br>';
@@ -575,7 +794,9 @@ if (defined('ABSPATH')) {
             update_option(self::OPT, $o, false);
             try {
                 list($entries, $info) = self::collect($o);
+                $palette = $o['palette'] === 'site' ? self::site_palette() : ($o['palette'] === 'custom' ? $o['colors'] : []);
                 $view = TNGBook_Calendar_View::render($entries, [
+                    'palette' => $palette, 'logo' => self::load_logo($o['logo'], $o['logo_id']),
                     'year' => $o['year'], 'template' => $o['template'], 'lang' => $o['lang'], 'title' => $o['title'],
                     'family' => $info['family'], 'root' => $info['root'], 'gens' => $info['gens'], 'people' => $info['people'], 'print' => $o['format'] === 'html',
                 ]);

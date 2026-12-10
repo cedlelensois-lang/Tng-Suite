@@ -85,7 +85,7 @@ Only the plugin's own settings, caches, scheduled task and the tables it created
 == Changelog ==
 
 = 3.3.0 =
-* Book: new “Book: calendar” section (Documents tab): an A3 landscape wall calendar of the births, marriages and (optionally) deaths of a person’s descendants, for the year you choose. One page, twelve month columns by 31 day rows with the weekdays of that year; rows and text size adapt to the number of people so nothing overflows. Four modern templates (Roots, Seasons, Pedigree, Helix), A3 PDF or printable page, age reached and years married, round anniversaries in bold. Living people have their own checkbox and the “Always hide” setting still excludes them.
+* Book: new “Book: calendar” section (Documents tab): an A3 landscape wall calendar of the births, marriages and (optionally) deaths of a person’s descendants, for the year you choose. One page, twelve month columns by 31 day rows with the weekdays of that year; rows and text size adapt to the number of people so nothing overflows. Four modern templates (Roots, Seasons, Pedigree, Helix), A3 PDF or printable page, age reached and years married, round anniversaries in bold. Colours default to your site’s theme colours (or your own, or the template’s) and a logo (the site’s or one from the media library) can be shown in the header. Living people have their own checkbox and the “Always hide” setting still excludes them.
 
 = 3.2.8 =
 * Data consistency: “duplicate media (same file)” now links to every media item of the group (10 at most), not just the first.
