@@ -94,6 +94,63 @@ class TNGBook_Calendar_View {
         return self::sub($s, $n - 1) . '…';
     }
 
+    /** Largeur estimée d'un texte, en em (polices DejaVu condensées) : les majuscules et les « m » pèsent plus que les « i ». */
+    public static function wid($s) {
+        $w = 0.0;
+        $chars = function_exists('mb_str_split') ? mb_str_split((string) $s, 1, 'UTF-8') : preg_split('//u', (string) $s, -1, PREG_SPLIT_NO_EMPTY);
+        foreach ($chars as $c) {
+            if (strpos("iljtf.,;:·'!|", $c) !== false) $w += 0.30;
+            elseif ($c === ' ') $w += 0.32;
+            elseif ($c === 'm' || $c === 'w') $w += 0.86;
+            elseif ($c === 'M' || $c === 'W') $w += 0.98;
+            elseif (preg_match('/^\p{Lu}$/u', $c)) $w += 0.68;
+            elseif (preg_match('/^\d$/', $c)) $w += 0.58;
+            elseif (preg_match('/^[\-–—&×†*]$/u', $c)) $w += 0.50;
+            else $w += 0.56;
+        }
+        return $w * 1.04;
+    }
+
+    /** Raccourcit à la largeur $b (mm) en gardant la fin (« · 75 », « · *1887 ») : c'est l'âge ou l'année qui compte. $mw mesure un texte en mm. */
+    private static function cutw($s, $b, $mw) {
+        if ($mw($s) <= $b) return $s;
+        $head = $s; $tail = '';
+        $p = strrpos($s, ' · ');
+        if ($p !== false) { $tail = substr($s, $p); $head = substr($s, 0, $p); }
+        $n = self::len($head);
+        while ($n > 1 && $mw(self::sub($head, $n) . '…' . $tail) > $b) $n--;
+        return self::sub($head, $n) . '…' . $tail;
+    }
+
+    /**
+     * Découpe un anniversaire en une ou deux lignes de largeur $b (mm) au plus, aux espaces : le symbole reste avec le prénom,
+     * l'âge ou l'année (« · 75 ») reste d'un seul bloc. Les noms de famille passent à la ligne avant d'être coupés ;
+     * au-delà de deux lignes, seule la fin est raccourcie (« … · 75 »). $mw : fonction qui mesure un texte en mm.
+     */
+    public static function wrap($s, $b, $mw) {
+        $s = (string) $s;
+        if ($mw($s) <= $b) return [$s];
+        $tail = '';
+        $p = strrpos($s, ' · ');
+        if ($p !== false) { $tail = substr($s, $p + 1); $s = substr($s, 0, $p); }
+        $w = preg_split('/ +/', trim($s));
+        if (count($w) > 1 && self::len($w[0]) <= 2) { $w[1] = $w[0] . ' ' . $w[1]; array_shift($w); }   // symbole + prénom
+        if ($tail !== '') $w[] = $tail;
+        $lines = []; $cur = '';
+        foreach ($w as $x) {
+            if ($cur === '') $cur = $x;
+            elseif ($mw($cur . ' ' . $x) <= $b) $cur .= ' ' . $x;
+            else { $lines[] = $cur; $cur = $x; }
+        }
+        if ($cur !== '') $lines[] = $cur;
+        if (count($lines) > 2) {
+            $rest = implode(' ', array_slice($lines, 1));
+            $lines = [$lines[0], self::cutw($rest, $b, $mw)];
+        }
+        foreach ($lines as $i => $l) $lines[$i] = self::cutw($l, $b, $mw);
+        return $lines;
+    }
+
     /** Texte noir ou blanc selon la clarté du fond. */
     private static function inkOn($hex) {
         $hex = ltrim($hex, '#');
@@ -311,30 +368,54 @@ class TNGBook_Calendar_View {
             $cell[$m][$d] = $list;
         }
 
-        // hauteur de chaque jour = plus grand nombre d'entrées de ce jour, tous mois confondus
-        $lines = [];
-        $total = 0;
-        for ($d = 1; $d <= 31; $d++) {
-            $mx = 1;
-            for ($m = 1; $m <= 12; $m++) if (!empty($cell[$m][$d])) $mx = max($mx, count($cell[$m][$d]));
-            $lines[$d] = $mx;
-            $total += $mx;
-        }
-
         $pageW = 400.0; $pageH = 277.0;
         $headH = 31.0; $footH = 7.0; $monthH = 7.5; $safety = 7.0;
         $avail = $pageH - $headH - $footH - $monthH - $safety;
-        $u = $avail / $total;                           // hauteur d'une ligne de texte, en mm
-        $dayW = 8.4; $colW = ($pageW - 0.0) / 12; $txtW = $colW - $dayW - 0.3;
+        $dayW = 9.0; $colW = ($pageW - 0.0) / 12; $txtW = $colW - $dayW - 0.3;
 
-        // longueur du texte le plus long (limitée) : la police est choisie pour qu'il tienne dans la colonne
-        $lens = [];
-        foreach ($entries as $e) $lens[] = self::len(isset($e['alt']) ? $e['alt'] : $e['text']) + 2;
-        sort($lens);
-        $maxLen = $lens ? max(12, $lens[(int) floor((count($lens) - 1) * 0.85)]) : 12;   // les 15 % de textes les plus longs sont raccourcis plutôt que de rapetisser tout le calendrier
-        $fpt = min(9.5, $u * 2.835 * 0.84, ($txtW - 1.2) / (0.54 * 0.3528 * $maxLen));
-        $fpt = max(4.6, $fpt);
-        $cap = (int) floor(($txtW - 1.2) / (0.54 * 0.3528 * $fpt));
+        // taille du texte : la plus grande pour laquelle tout tient. Un anniversaire occupe une ou deux lignes (jamais de prénom coupé) ;
+        // une ligne de jour a la hauteur du plus grand nombre de lignes de ce jour, tous mois confondus.
+        $syms = ['b' => '*', 'm' => '×', 'd' => '†'];
+        $measure = (isset($o['measure']) && is_callable($o['measure'])) ? $o['measure'] : null;
+        $mwFor = function ($f, $style) use ($measure, $t) {
+            if ($measure) return function ($x) use ($measure, $f, $style, $t) { return $measure($x, $f, $style, $t['font']); };
+            return function ($x) use ($f) { return self::wid($x) * 0.3528 * $f; };
+        };
+        $budget = $txtW - 1.6;   // marge de la cellule et de sécurité
+        $try = function ($f) use ($cell, $syms, $mwFor, $budget, $avail) {
+            $ln = []; $tx = []; $tot = 0; $tokOk = true;
+            for ($d = 1; $d <= 31; $d++) {
+                $mx = 1;
+                for ($m = 1; $m <= 12; $m++) {
+                    if (empty($cell[$m][$d])) continue;
+                    $sum = 0;
+                    foreach ($cell[$m][$d] as $k => $e) {
+                        $mw = $mwFor($f, !empty($e['mile']) ? 'B' : (!empty($e['dead']) ? 'I' : ''));
+                        $full = $syms[$e['t']] . ' ' . $e['text'];
+                        $wl = self::wrap($full, $budget, $mw);
+                        $tx[$m][$d][$k] = $wl;
+                        $sum += count($wl);
+                        $first = preg_split('/ /', $full);
+                        if ($mw($first[0] . ' ' . (isset($first[1]) ? $first[1] : '')) > $budget) $tokOk = false;   // un prénom ne tient pas sur une ligne
+                    }
+                    $mx = max($mx, $sum);
+                }
+                $ln[$d] = $mx; $tot += $mx;
+            }
+            $u = $avail / $tot;
+            return ['ok' => $tokOk && $f <= $u * 2.835 * 0.84, 'u' => $u, 'lines' => $ln, 'texts' => $tx];
+        };
+        $lo = 4.6; $hi = 9.5;
+        $best = $try($lo);
+        if ($try($hi)['ok']) { $lo = $hi; $best = $try($hi); }
+        else {
+            for ($it = 0; $it < 8; $it++) {
+                $mid = ($lo + $hi) / 2;
+                $r = $try($mid);
+                if ($r['ok']) { $lo = $mid; $best = $r; } else { $hi = $mid; }
+            }
+        }
+        $fpt = $lo; $u = $best['u']; $lines = $best['lines']; $texts = $best['texts']; $cap = $budget;
 
         $css = 'body{margin:0;padding:0;background-color:' . $t['bg'] . ';color:' . $t['ink'] . ';font-family:' . $t['font'] . ',sans-serif;}'
             . 'table{border-collapse:collapse;}'
@@ -346,13 +427,13 @@ class TNGBook_Calendar_View {
             . '.g{width:' . $pageW . 'mm;}'
             . '.g td{padding:0;border-bottom:0.2mm solid ' . $t['line'] . ';border-right:0.2mm solid ' . $t['line'] . ';vertical-align:top;}'
             . '.g td.mh{height:' . $monthH . 'mm;font-size:11pt;font-weight:bold;text-align:center;vertical-align:middle;border-right:0.4mm solid ' . $t['bg'] . ';}'
-            . '.g td.dl{width:' . $dayW . 'mm;font-size:' . round(min(7.5, max(4.5, $fpt)), 1) . 'pt;text-align:left;padding-left:0.8mm;color:' . $t['d'] . ';}'
+            . '.g td.dl{line-height:' . round($u, 3) . 'mm;width:' . $dayW . 'mm;white-space:nowrap;font-size:' . round(min(6.3, max(4.4, $fpt)), 1) . 'pt;text-align:left;padding-left:0.8mm;color:' . $t['d'] . ';}'
             . '.g td.dl b{color:' . $t['ink'] . ';}'
-            . '.g td.c{width:' . round($txtW, 2) . 'mm;padding-left:0.6mm;font-size:' . round($fpt, 2) . 'pt;}'
+            . '.g td.c{line-height:' . round($u, 3) . 'mm;width:' . round($txtW, 2) . 'mm;padding-left:0.6mm;font-size:' . round($fpt, 2) . 'pt;}'
             . '.g td.x{background-color:' . $t['sun'] . ';}'
             . '.g td.sa{background-color:' . $t['sat'] . ';}'
             . '.g td.su{background-color:' . $t['sun'] . ';}'
-            . '.e{height:' . round($u, 3) . 'mm;line-height:' . round($u, 3) . 'mm;}'
+            . '.e{line-height:' . round($u / ($fpt * 0.3528), 4) . ';white-space:nowrap;}'
             . '.eb{color:' . $t['b'] . ';}.em{color:' . $t['m'] . ';}.ed{color:' . $t['d'] . ';}'
             . '.dead{font-style:italic;}.mile{font-weight:bold;}'
             . '.ft{width:' . $pageW . 'mm;font-size:8pt;color:' . $t['d'] . ';}.ft td{height:' . $footH . 'mm;vertical-align:bottom;}';
@@ -393,12 +474,9 @@ class TNGBook_Calendar_View {
                 $wd = (int) gmdate('N', gmmktime(12, 0, 0, $m, $d, $Y));
                 $cls = $wd === 6 ? ' sa' : ($wd === 7 ? ' su' : '');
                 $g .= '<td class="dl' . $cls . '" style="height:' . $hmm . 'mm"><b>' . $d . '</b> ' . self::h($L['days'][$wd - 1]) . '</td><td class="c' . $cls . '">';
-                foreach (isset($cell[$m][$d]) ? $cell[$m][$d] : [] as $e) {
-                    $sym = $e['t'] === 'b' ? '*' : ($e['t'] === 'm' ? '×' : '†');
-                    $txt = $sym . ' ' . $e['text'];
-                    if (self::len($txt) > $cap && isset($e['alt'])) $txt = $sym . ' ' . $e['alt'];
-                    $txt = self::cut($txt, $cap);
-                    $g .= '<div class="e e' . $e['t'] . (!empty($e['mile']) ? ' mile' : '') . (!empty($e['dead']) ? ' dead' : '') . '">' . self::h($txt) . '</div>';
+                foreach (isset($cell[$m][$d]) ? $cell[$m][$d] : [] as $k => $e) {
+                    $wl = $texts[$m][$d][$k];
+                    $g .= '<div class="e e' . $e['t'] . (!empty($e['mile']) ? ' mile' : '') . (!empty($e['dead']) ? ' dead' : '') . '" style="height:' . round(count($wl) * $u, 3) . 'mm">' . implode('<br>', array_map(function ($x) { return self::h($x); }, $wl)) . '</div>';
                 }
                 $g .= '</td>';
             }
@@ -410,7 +488,7 @@ class TNGBook_Calendar_View {
             . '<td style="text-align:right">TNG Suite</td></tr></table>';
 
         $html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . self::h($title . ' ' . $Y) . '</title><style>' . $css . '</style></head><body>' . $hd . $g . $ft . '</body></html>';
-        return ['html' => $html, 'font' => $fpt, 'line' => $u, 'cap' => $cap, 'lines' => $total];
+        return ['html' => $html, 'font' => $fpt, 'line' => $u, 'cap' => round($cap, 1), 'lines' => array_sum($lines)];
     }
 }
 
@@ -809,26 +887,35 @@ if (defined('ABSPATH')) {
             $in = (isset($_POST[self::OPT]) && is_array($_POST[self::OPT])) ? wp_unslash($_POST[self::OPT]) : [];
             $o = self::sanitize($in);
             update_option(self::OPT, $o, false);
+            $mpdf = null;
+            $measure = null;
             try {
+                if ($o['format'] === 'pdf' && TNGBook::mpdf_available()) {
+                    $up = wp_upload_dir();
+                    $tmp = $up['basedir'] . '/tngbook-cache/mpdf';
+                    wp_mkdir_p($tmp);
+                    $mpdf = new \Mpdf\Mpdf(['mode' => 'utf-8', 'format' => 'A3-L', 'tempDir' => $tmp, 'default_font' => 'dejavusanscondensed',
+                        'margin_left' => 10, 'margin_right' => 10, 'margin_top' => 10, 'margin_bottom' => 10, 'margin_header' => 0, 'margin_footer' => 0]);
+                    // Largeur réelle des textes (mm) pour que les prénoms ne soient jamais coupés.
+                    $measure = function ($text, $pt, $style, $family) use ($mpdf) {
+                        $mpdf->SetFont($family, $style, $pt);
+                        return $mpdf->GetStringWidth($text);
+                    };
+                }
                 list($entries, $info) = self::collect($o);
                 $palette = $o['palette'] === 'site' ? self::site_palette() : ($o['palette'] === 'custom' ? $o['colors'] : []);
                 $view = TNGBook_Calendar_View::render($entries, [
                     'palette' => $palette, 'logo' => self::load_logo($o['logo'], $o['logo_id']),
                     'year' => $o['year'], 'template' => $o['template'], 'lang' => $o['lang'], 'title' => $o['title'],
-                    'family' => $info['family'], 'root' => $info['root'], 'gens' => $info['gens'], 'people' => $info['people'], 'print' => $o['format'] === 'html',
+                    'family' => $info['family'], 'root' => $info['root'], 'gens' => $info['gens'], 'people' => $info['people'], 'print' => $o['format'] === 'html', 'measure' => $measure,
                 ]);
             } catch (Throwable $e) {
                 wp_die(esc_html($e->getMessage()), esc_html(tngs_t('Erreur')), ['back_link' => true]);
             }
             nocache_headers();
             $name = 'calendrier-' . $o['year'] . '-' . preg_replace('/[^\w\-.]/', '_', $o['personID']) . '.pdf';
-            if ($o['format'] === 'pdf' && TNGBook::mpdf_available()) {
+            if ($mpdf) {
                 try {
-                    $up = wp_upload_dir();
-                    $tmp = $up['basedir'] . '/tngbook-cache/mpdf';
-                    wp_mkdir_p($tmp);
-                    $mpdf = new \Mpdf\Mpdf(['mode' => 'utf-8', 'format' => 'A3-L', 'tempDir' => $tmp, 'default_font' => 'dejavusanscondensed',
-                        'margin_left' => 10, 'margin_right' => 10, 'margin_top' => 10, 'margin_bottom' => 10, 'margin_header' => 0, 'margin_footer' => 0]);
                     $mpdf->SetCompression(true);
                     $mpdf->SetTitle($o['title'] !== '' ? $o['title'] : 'Calendrier ' . $o['year']);
                     $mpdf->SetAutoPageBreak(false);
