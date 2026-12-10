@@ -3,7 +3,7 @@ Tags: genealogy, family tree, tng, timeline, statistics
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.3.0
+Stable tag: 3.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,9 @@ Yes, per module, in TNG Suite > General > Modules. A warning and a confirmation 
 Only the plugin's own settings, caches, scheduled task and the tables it created in the WordPress database (`tngi_inbreeding` for the implex module; `tngs_coh_res` and `tngs_coh_key` for the data consistency check). Your TNG data is never touched.
 
 == Changelog ==
+
+= 3.3.1 =
+* Book calendar: divorced ex-spouses never appear (a spouse is added only if at least one union with a descendant was not ended by divorce; stepchildren only come through current spouses).
 
 = 3.3.0 =
 * Book: new “Book: calendar” section (Documents tab): an A3 landscape wall calendar of the births, marriages and (optionally) deaths of a person’s descendants, for the year you choose. One page, twelve month columns by 31 day rows with the weekdays of that year; rows and text size adapt to the number of people so nothing overflows. Four modern templates (Roots, Seasons, Pedigree, Helix), A3 PDF or printable page, age reached and years married, round anniversaries in bold. Colours default to your site’s theme colours (or your own, or the template’s) and a logo (the site’s or one from the media library) can be shown in the header. An option adds the children of the spouses born of another union (stepchildren). Living people have their own checkbox and the “Always hide” setting still excludes them.
