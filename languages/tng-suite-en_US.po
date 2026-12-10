@@ -4915,6 +4915,102 @@ msgstr "Open the note for editing in TNG"
 msgid "note"
 msgstr "note"
 
+msgid "Livre : calendrier"
+msgstr "Book: calendar"
+
+msgid "Livre : calendrier des anniversaires"
+msgstr "Book: birthday calendar"
+
+msgid "Ajouter les conjoints des descendants"
+msgstr "Add the spouses of the descendants"
+
+msgid "Année du calendrier"
+msgstr "Calendar year"
+
+msgid "Blanc épuré, un chêne en filigrane, une couleur par saison"
+msgstr "Clean white, a faint oak tree, one colour per season"
+
+msgid "Bleu nuit et or : les branches d’un arbre de descendance, lignes nettes"
+msgstr "Midnight blue and gold: the branches of a descendants tree, crisp lines"
+
+msgid "Double hélice d’ADN et un dégradé de couleurs sur les douze mois"
+msgstr "DNA double helix and a colour gradient across the twelve months"
+
+msgid "Décès (date anniversaire, en gris)"
+msgstr "Deaths (anniversary date, in grey)"
+
+msgid "Facultatif : laissez vide pour l’arbre par défaut."
+msgstr "Optional: leave empty for the default tree."
+
+msgid "Facultatif. Par défaut : « Anniversaires de la famille NOM »."
+msgstr "Optional. Default: “Family birthdays SURNAME”."
+
+msgid "Générer le calendrier"
+msgstr "Generate the calendar"
+
+msgid "Hélice"
+msgstr "Helix"
+
+msgid "Inclure aussi les personnes décédées (anniversaire de naissance et de mariage, en italique)"
+msgstr "Also include deceased people (birth and wedding anniversaries, in italics)"
+
+msgid "La souche : ses descendants figurent au calendrier. Ex. I1239."
+msgstr "The founder: their descendants appear in the calendar. E.g. I1239."
+
+msgid "Langue"
+msgstr "Language"
+
+msgid "Le calendrier dépasse"
+msgstr "The calendar exceeds"
+
+msgid "Les jours de la semaine (lundi, mardi…) et les années bissextiles suivent cette année."
+msgstr "The weekdays (Monday, Tuesday…) and leap years follow this year."
+
+msgid "Mariages (avec les années de mariage)"
+msgstr "Marriages (with the years of marriage)"
+
+msgid "Naissances (avec l’âge atteint dans l’année)"
+msgstr "Births (with the age reached during the year)"
+
+msgid "Noms"
+msgstr "Names"
+
+msgid "PDF A3 paysage (téléchargement)"
+msgstr "A3 landscape PDF (download)"
+
+msgid "Page imprimable A3 (Imprimer → Enregistrer en PDF)"
+msgstr "Printable A3 page (Print → Save as PDF)"
+
+msgid "Pedigree"
+msgstr "Pedigree"
+
+msgid "Personnes vivantes (masquées : réglage « Toujours masquer » de TNG Suite)"
+msgstr "Living people (hidden: TNG Suite “Always hide” setting)"
+
+msgid "Personnes vivantes (noms et âges : à n’imprimer que pour la famille)"
+msgstr "Living people (names and ages: only print for the family)"
+
+msgid "Prénom usuel + NOM"
+msgstr "Usual first name + SURNAME"
+
+msgid "Prénom usuel seulement (plus lisible)"
+msgstr "Usual first name only (easier to read)"
+
+msgid "Racines"
+msgstr "Roots"
+
+msgid "Saisons"
+msgstr "Seasons"
+
+msgid "Tous les prénoms + NOM"
+msgstr "All first names + SURNAME"
+
+msgid "Un calendrier mural A3 (une page) avec les naissances, les mariages et, si vous le souhaitez, les décès des descendants d’une personne, pour l’année choisie."
+msgstr "An A3 wall calendar (one page) with the births, marriages and, if you wish, the deaths of a person’s descendants, for the chosen year."
+
+msgid "Vert forêt et crème : un arbre aux racines nues, comme un arbre généalogique"
+msgstr "Forest green and cream: a tree with bare roots, like a family tree"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "

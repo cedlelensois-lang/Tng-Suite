@@ -17,7 +17,7 @@ Menu: **TNG Suite > Documents > Family book**.
 
 ## How to use
 
-The page (**Documents** tab) has three sections: **Book: generate a book**, **Book: settings** and **Book: overview of profiles**. When profiles exist, the “Generate a book” section first shows only the profile picker: load a profile or click **New book** to display the form (with no profile, the form is shown directly). Photos, the public form and the automatic generation settings are in the **Settings** section.
+The page (**Documents** tab) has four sections: **Book: generate a book**, **Book: settings**, **Book: overview of profiles** and **Book: calendar**. When profiles exist, the “Generate a book” section first shows only the profile picker: load a profile or click **New book** to display the form (with no profile, the form is shown directly). Photos, the public form and the automatic generation settings are in the **Settings** section.
 
 1. Enter the person ID, the tree and the number of generations.
 2. Tick the wanted content, order the parts, pick colours and a layout template.
@@ -50,6 +50,16 @@ The page (**Documents** tab) has three sections: **Book: generate a book**, **Bo
 - Each part starts on a new page.
 - The [tng_book] shortcode opens the generator to logged-in visitors if enabled.
 - Living/private people: the choice (show in full, anonymise or exclude) is set for each book and saved in the profiles. “Always hide” for the module (TNG Suite > General > Modules) always takes priority. Showing living people in full is your responsibility (GDPR): do not share the book without their consent.
+
+## Birthday calendar
+
+Section **Book: calendar** (**Documents** tab). It produces a wall calendar on **one A3 landscape page** with the births, marriages and, optionally, the deaths of a person’s descendants.
+
+1. Enter the person’s ID (the founder), the number of generations and the calendar **year**: the weekdays and 29 February follow that year (in a non-leap year, 29 February is shown on the 28th, prefixed “29/2”). From November, the next year is suggested.
+2. Pick a **template**: *Roots* (forest green and cream, a tree with bare roots), *Seasons* (clean white, one colour per season), *Pedigree* (midnight blue and gold, branches of a descendants tree) or *Helix* (DNA double helix, a gradient across the twelve months).
+3. Tick the events (births with the age reached, marriages with the years married, deaths with the year), adding spouses, including deceased people (in italics, with their birth year), the name format and the language, then generate: A3 PDF download, or a printable A3 page.
+
+The twelve months are columns and the days are rows. A row grows when several people share a day, and the text size adapts so that everything fits on the page; long texts are shortened while keeping the age or year. Round anniversaries (10, 20, 30 years… ; 5, 10, 15 years married…) are in bold. Marriages ended by divorce and dates with no day or month are left out. **Privacy:** living people have their own checkbox, unticked when the book does not include them; the TNG Suite “Always hide” setting always excludes them. Only print a calendar with living people for the family.
 
 ## Automatic generation
 

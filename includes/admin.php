@@ -235,6 +235,7 @@ function tngs_page_modules() {
         'tngbook'                 => 'book',
         'tngbook-settings'        => 'book',
         'tngbook-overview'        => 'book',
+        'tngbook-calendar'        => 'book',
         'tngfg-generate'          => 'fiche',
         'tngfg'                   => 'fiche',
     );

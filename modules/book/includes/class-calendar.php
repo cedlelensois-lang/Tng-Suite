@@ -1,0 +1,609 @@
+<?php
+/**
+ * Calendrier mural des anniversaires (A3 paysage) : naissances, mariages et décès des descendants d'une personne, pour l'année choisie.
+ * Une seule page : douze colonnes (les mois) sur trente et une lignes (les jours), avec le jour de la semaine de l'année choisie.
+ * Les lignes s'adaptent au nombre de personnes qui fêtent le même jour, la taille du texte aussi : rien ne déborde.
+ *
+ * Deux parties : TNGBook_Calendar_View (mise en page pure, sans WordPress : testable seule) et TNGBook_Calendar (formulaire, données TNG, téléchargement).
+ */
+if (!defined('ABSPATH') && !defined('TNGBOOK_CAL_TEST')) exit;
+
+class TNGBook_Calendar_View {
+    /** Modèles : couleurs et motif de l'en-tête. 'tint' = fond des samedis / dimanches ; 'months' = couleur de l'en-tête de chaque mois. */
+    public static function templates() {
+        return [
+            'racines' => [
+                'label' => 'Racines', 'desc' => 'Vert forêt et crème : un arbre aux racines nues, comme un arbre généalogique',
+                'bg' => '#f6f0e4', 'ink' => '#2b2a24', 'head' => '#23402c', 'headInk' => '#f3ead4', 'sub' => '#cdd6bd',
+                'b' => '#2f6b3a', 'm' => '#a8571a', 'd' => '#7a7468', 'line' => '#d8cdb4', 'sat' => '#efe6d2', 'sun' => '#e4d6b6',
+                'months' => ['#2f5d3a', '#356641', '#3b6f46', '#4a7a45', '#5f8442', '#7a8a3c', '#8e8a36', '#9a7d32', '#9a6a2e', '#8b5a2b', '#74502c', '#5a4a30'],
+                'art' => 'roots', 'art1' => '#e9dfc3', 'art2' => '#e9dfc3', 'font' => 'dejavuserifcondensed',
+            ],
+            'saisons' => [
+                'label' => 'Saisons', 'desc' => 'Blanc épuré, un chêne en filigrane, une couleur par saison',
+                'bg' => '#ffffff', 'ink' => '#1f2933', 'head' => '#ffffff', 'headInk' => '#1f2933', 'sub' => '#52606d',
+                'b' => '#1d7a5c', 'm' => '#c2410c', 'd' => '#6b7280', 'line' => '#e3e7ea', 'sat' => '#f4f6f7', 'sun' => '#e9edef',
+                'months' => ['#3b6ea5', '#3b6ea5', '#4f9d69', '#4f9d69', '#4f9d69', '#d99a12', '#d99a12', '#d99a12', '#c8642b', '#c8642b', '#c8642b', '#3b6ea5'],
+                'art' => 'oak', 'art1' => '#1d7a5c', 'art2' => '#1d7a5c', 'font' => 'dejavusanscondensed', 'rule' => '#1d7a5c',
+            ],
+            'pedigree' => [
+                'label' => 'Pedigree', 'desc' => 'Bleu nuit et or : les branches d’un arbre de descendance, lignes nettes',
+                'bg' => '#f4f6fa', 'ink' => '#14213d', 'head' => '#14213d', 'headInk' => '#ffffff', 'sub' => '#c9d3ea',
+                'b' => '#1d4ed8', 'm' => '#9a6a00', 'd' => '#64748b', 'line' => '#cfd6e4', 'sat' => '#e8ecf5', 'sun' => '#dbe2f0',
+                'months' => ['#14213d', '#1b2a4a', '#14213d', '#1b2a4a', '#14213d', '#1b2a4a', '#14213d', '#1b2a4a', '#14213d', '#1b2a4a', '#14213d', '#1b2a4a'],
+                'art' => 'pedigree', 'art1' => '#c9a227', 'art2' => '#e8d9a0', 'font' => 'dejavusanscondensed', 'rule' => '#c9a227',
+            ],
+            'helice' => [
+                'label' => 'Hélice', 'desc' => 'Double hélice d’ADN et un dégradé de couleurs sur les douze mois',
+                'bg' => '#fbfbfd', 'ink' => '#1b1530', 'head' => '#2b1b4d', 'headInk' => '#ffffff', 'sub' => '#d6cdf0',
+                'b' => '#0b8a79', 'm' => '#c2255c', 'd' => '#7c7a8c', 'line' => '#e1def0', 'sat' => '#f1effa', 'sun' => '#e6e2f6',
+                'months' => ['#d6334f', '#dd5a30', '#d98a1c', '#b99a00', '#7fa81f', '#2f9e50', '#12988a', '#1c82b8', '#3463c9', '#6050c9', '#8f45b8', '#b53c98'],
+                'art' => 'helix', 'art1' => '#2fd0b8', 'art2' => '#ff6fa3', 'font' => 'dejavusanscondensed',
+            ],
+        ];
+    }
+
+    /** Textes du document (le calendrier est dans la langue du livre). */
+    public static function lang($l) {
+        $t = [
+            'fr' => [
+                'months' => ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
+                'days' => ['lu', 'ma', 'me', 'je', 've', 'sa', 'di'],
+                'title' => 'Anniversaires de la famille', 'desc_of' => 'Descendants de', 'gens' => 'générations', 'gen' => 'génération', 'people' => 'personnes',
+                'b' => 'naissance (âge atteint)', 'm' => 'mariage (années de mariage)', 'd' => 'décès (année)', 'born' => 'né(e) en', 'mile' => 'en gras : anniversaires ronds',
+            ],
+            'en' => [
+                'months' => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+                'days' => ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'],
+                'title' => 'Family birthdays', 'desc_of' => 'Descendants of', 'gens' => 'generations', 'gen' => 'generation', 'people' => 'people',
+                'b' => 'birth (age reached)', 'm' => 'marriage (years married)', 'd' => 'death (year)', 'born' => 'born', 'mile' => 'in bold: milestone anniversaries',
+            ],
+            'es' => [
+                'months' => ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+                'days' => ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'],
+                'title' => 'Cumpleaños de la familia', 'desc_of' => 'Descendientes de', 'gens' => 'generaciones', 'gen' => 'generación', 'people' => 'personas',
+                'b' => 'nacimiento (edad cumplida)', 'm' => 'matrimonio (años de casados)', 'd' => 'defunción (año)', 'born' => 'nacido/a en', 'mile' => 'en negrita: aniversarios redondos',
+            ],
+            'ca' => [
+                'months' => ['Gener', 'Febrer', 'Març', 'Abril', 'Maig', 'Juny', 'Juliol', 'Agost', 'Setembre', 'Octubre', 'Novembre', 'Desembre'],
+                'days' => ['dl', 'dm', 'dc', 'dj', 'dv', 'ds', 'dg'],
+                'title' => 'Aniversaris de la família', 'desc_of' => 'Descendents de', 'gens' => 'generacions', 'gen' => 'generació', 'people' => 'persones',
+                'b' => 'naixement (edat assolida)', 'm' => 'matrimoni (anys de casats)', 'd' => 'defunció (any)', 'born' => 'nascut/da el', 'mile' => 'en negreta: aniversaris rodons',
+            ],
+        ];
+        return isset($t[$l]) ? $t[$l] : $t['fr'];
+    }
+
+    private static function h($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
+
+    private static function len($s) { return function_exists('mb_strlen') ? mb_strlen($s, 'UTF-8') : strlen($s); }
+
+    private static function sub($s, $n) {
+        return function_exists('mb_substr') ? mb_substr($s, 0, max(1, $n), 'UTF-8') : substr($s, 0, max(1, $n));
+    }
+
+    /** Raccourcit à $n caractères en gardant la fin (« · 75 », « · *1887 ») : c'est l'âge ou l'année qui compte. */
+    private static function cut($s, $n) {
+        if (self::len($s) <= $n) return $s;
+        $p = strrpos($s, ' · ');
+        if ($p !== false) {
+            $tail = substr($s, $p);
+            $tl = self::len($tail);
+            if ($tl < $n - 3) return self::sub(substr($s, 0, $p), $n - $tl - 1) . '…' . $tail;
+        }
+        return self::sub($s, $n - 1) . '…';
+    }
+
+    /** Texte noir ou blanc selon la clarté du fond. */
+    private static function inkOn($hex) {
+        $hex = ltrim($hex, '#');
+        $r = hexdec(substr($hex, 0, 2)); $g = hexdec(substr($hex, 2, 2)); $b = hexdec(substr($hex, 4, 2));
+        return (0.299 * $r + 0.587 * $g + 0.114 * $b) > 160 ? '#1b1b1b' : '#ffffff';
+    }
+
+    /* ---------- Motifs de l'en-tête (GD, PNG transparent) ---------- */
+
+    private static function rgb($im, $hex, $alpha = 0) {
+        $hex = ltrim((string) $hex, '#');
+        if (!preg_match('/^[0-9a-f]{6}$/i', $hex)) $hex = '888888';
+        return imagecolorallocatealpha($im, hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2)), $alpha);
+    }
+
+    private static function canvas($w, $h) {
+        $im = imagecreatetruecolor($w, $h);
+        imagealphablending($im, false);
+        imagesavealpha($im, true);
+        imagefill($im, 0, 0, imagecolorallocatealpha($im, 255, 255, 255, 127));
+        imagealphablending($im, true);
+        return $im;
+    }
+
+    private static function png($im, $w, $h) {
+        $out = self::canvas($w, $h);
+        imagealphablending($out, false);
+        imagecopyresampled($out, $im, 0, 0, 0, 0, $w, $h, imagesx($im), imagesy($im));
+        imagesavealpha($out, true);
+        imagedestroy($im);
+        ob_start();
+        imagepng($out, null, 7);
+        $b = ob_get_clean();
+        imagedestroy($out);
+        return $b;
+    }
+
+    /** Branches d'un arbre de descendance : un fondateur à gauche, deux enfants, quatre petits-enfants, huit arrière-petits-enfants. */
+    private static function pedigree($c1, $c2, $w = 520, $h = 260) {
+        $S = 3; $W = $w * $S; $H = $h * $S;
+        $im = self::canvas($W, $H);
+        $a = self::rgb($im, $c1); $b = self::rgb($im, $c2);
+        imagesetthickness($im, 3 * $S);
+        $cols = 4; $gap = $W / ($cols + 0.35);
+        $ys = [[$H / 2]];
+        for ($l = 1; $l < $cols; $l++) {
+            $n = 1 << $l; $row = [];
+            for ($i = 0; $i < $n; $i++) $row[] = $H * (($i + 0.5) / $n);
+            $ys[] = $row;
+        }
+        for ($l = 0; $l < $cols - 1; $l++) {
+            $x0 = $gap * ($l + 0.35); $x1 = $gap * ($l + 1.35); $xm = ($x0 + $x1) / 2;
+            foreach ($ys[$l] as $i => $y) {
+                $ya = $ys[$l + 1][2 * $i]; $yb = $ys[$l + 1][2 * $i + 1];
+                $col = $l % 2 ? $b : $a;
+                imageline($im, (int) $x0, (int) $y, (int) $xm, (int) $y, $col);
+                imageline($im, (int) $xm, (int) $ya, (int) $xm, (int) $yb, $col);
+                imageline($im, (int) $xm, (int) $ya, (int) $x1, (int) $ya, $col);
+                imageline($im, (int) $xm, (int) $yb, (int) $x1, (int) $yb, $col);
+            }
+        }
+        for ($l = 0; $l < $cols; $l++) {
+            $x = $gap * ($l + 0.35) + ($l === 0 ? 0 : 0);
+            $r = (13 - 2 * $l) * $S;
+            foreach ($ys[$l] as $y) {
+                imagefilledellipse($im, (int) $x, (int) $y, $r * 2, $r * 2, $l % 2 ? $b : $a);
+            }
+        }
+        return self::png($im, $w, $h);
+    }
+
+    /** Double hélice d'ADN : deux brins qui se croisent et des barreaux. */
+    private static function helix($c1, $c2, $w = 560, $h = 250) {
+        $S = 3; $W = $w * $S; $H = $h * $S;
+        $im = self::canvas($W, $H);
+        $a = self::rgb($im, $c1); $b = self::rgb($im, $c2); $r = self::rgb($im, $c2, 70);
+        $mid = $H / 2; $amp = $H * 0.36; $turns = 2.5; $n = 360;
+        imagesetthickness($im, 2 * $S);
+        for ($i = 0; $i <= $n; $i += 9) {
+            $x = $W * 0.04 + ($W * 0.92) * $i / $n; $ph = 2 * M_PI * $turns * $i / $n;
+            imageline($im, (int) $x, (int) ($mid + sin($ph) * $amp), (int) $x, (int) ($mid - sin($ph) * $amp), $r);
+        }
+        imagesetthickness($im, 5 * $S);
+        $px = [null, null];
+        for ($i = 0; $i <= $n; $i++) {
+            $x = $W * 0.04 + ($W * 0.92) * $i / $n; $ph = 2 * M_PI * $turns * $i / $n;
+            $y1 = $mid + sin($ph) * $amp; $y2 = $mid - sin($ph) * $amp;
+            if ($px[0] !== null) {
+                imageline($im, (int) $px[0][0], (int) $px[0][1], (int) $x, (int) $y1, $a);
+                imageline($im, (int) $px[1][0], (int) $px[1][1], (int) $x, (int) $y2, $b);
+            }
+            $px = [[$x, $y1], [$x, $y2]];
+        }
+        return self::png($im, $w, $h);
+    }
+
+    private static function art($t) {
+        if (!function_exists('imagecreatetruecolor')) return '';
+        try {
+            if ($t['art'] === 'pedigree') $bin = self::pedigree($t['art1'], $t['art2']);
+            elseif ($t['art'] === 'helix') $bin = self::helix($t['art1'], $t['art2']);
+            elseif (class_exists('TNGBook_Art')) $bin = TNGBook_Art::tree($t['art1'], 420, 350, $t['art']);
+            else return '';
+        } catch (Throwable $e) {
+            return '';
+        }
+        return $bin ? 'data:image/png;base64,' . base64_encode($bin) : '';
+    }
+
+    /* ---------- Mise en page ---------- */
+
+    /**
+     * @param array $entries [ ['m' => 1..12, 'd' => 1..31, 't' => b|m|d, 'text' => …, 'mile' => bool, 'dead' => bool], … ]
+     * @param array $o       year, template, lang, title (facultatif), family, root, gens, people, print (bool : @page pour le navigateur)
+     * @return array ['html' => …, 'font' => pt, 'line' => mm] ; le document tient toujours sur une page
+     */
+    public static function render(array $entries, array $o) {
+        $tpls = self::templates();
+        $t = isset($tpls[$o['template']]) ? $tpls[$o['template']] : $tpls['racines'];
+        $L = self::lang(isset($o['lang']) ? $o['lang'] : 'fr');
+        $Y = (int) $o['year'];
+        $leap = ($Y % 4 === 0 && $Y % 100 !== 0) || $Y % 400 === 0;
+        $dim = [31, $leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+        // cellules : [mois][jour] => entrées triées
+        $cell = [];
+        $order = ['b' => 0, 'm' => 1, 'd' => 2];
+        foreach ($entries as $e) {
+            $m = (int) $e['m']; $d = (int) $e['d'];
+            if ($m < 1 || $m > 12 || $d < 1 || $d > $dim[$m - 1]) continue;
+            $cell[$m][$d][] = $e;
+        }
+        foreach ($cell as $m => $days) foreach ($days as $d => $list) {
+            usort($list, function ($x, $y) use ($order) {
+                $c = $order[$x['t']] - $order[$y['t']];
+                return $c ?: strcmp((string) $x['text'], (string) $y['text']);
+            });
+            $cell[$m][$d] = $list;
+        }
+
+        // hauteur de chaque jour = plus grand nombre d'entrées de ce jour, tous mois confondus
+        $lines = [];
+        $total = 0;
+        for ($d = 1; $d <= 31; $d++) {
+            $mx = 1;
+            for ($m = 1; $m <= 12; $m++) if (!empty($cell[$m][$d])) $mx = max($mx, count($cell[$m][$d]));
+            $lines[$d] = $mx;
+            $total += $mx;
+        }
+
+        $pageW = 400.0; $pageH = 277.0;
+        $headH = 31.0; $footH = 7.0; $monthH = 7.5; $safety = 7.0;
+        $avail = $pageH - $headH - $footH - $monthH - $safety;
+        $u = $avail / $total;                           // hauteur d'une ligne de texte, en mm
+        $dayW = 8.4; $colW = ($pageW - 0.0) / 12; $txtW = $colW - $dayW - 0.3;
+
+        // longueur du texte le plus long (limitée) : la police est choisie pour qu'il tienne dans la colonne
+        $lens = [];
+        foreach ($entries as $e) $lens[] = self::len(isset($e['alt']) ? $e['alt'] : $e['text']) + 2;
+        sort($lens);
+        $maxLen = $lens ? max(12, $lens[(int) floor((count($lens) - 1) * 0.85)]) : 12;   // les 15 % de textes les plus longs sont raccourcis plutôt que de rapetisser tout le calendrier
+        $fpt = min(9.5, $u * 2.835 * 0.84, ($txtW - 1.2) / (0.54 * 0.3528 * $maxLen));
+        $fpt = max(4.6, $fpt);
+        $cap = (int) floor(($txtW - 1.2) / (0.54 * 0.3528 * $fpt));
+
+        $css = 'body{margin:0;padding:0;background-color:' . $t['bg'] . ';color:' . $t['ink'] . ';font-family:' . $t['font'] . ',sans-serif;}'
+            . 'table{border-collapse:collapse;}'
+            . '.hd{width:' . $pageW . 'mm;background-color:' . $t['head'] . ';}'
+            . '.hd td{vertical-align:middle;color:' . $t['headInk'] . ';padding:0 5mm;height:' . $headH . 'mm;}'
+            . '.ttl{font-size:26pt;font-weight:bold;line-height:1.05;}'
+            . '.sub{font-size:12pt;color:' . $t['sub'] . ';}'
+            . '.yr{font-size:70pt;font-weight:bold;text-align:right;line-height:1;}'
+            . '.g{width:' . $pageW . 'mm;}'
+            . '.g td{padding:0;border-bottom:0.2mm solid ' . $t['line'] . ';border-right:0.2mm solid ' . $t['line'] . ';vertical-align:top;}'
+            . '.g td.mh{height:' . $monthH . 'mm;font-size:11pt;font-weight:bold;text-align:center;vertical-align:middle;border-right:0.4mm solid ' . $t['bg'] . ';}'
+            . '.g td.dl{width:' . $dayW . 'mm;font-size:' . round(min(7.5, max(4.5, $fpt)), 1) . 'pt;text-align:left;padding-left:0.8mm;color:' . $t['d'] . ';}'
+            . '.g td.dl b{color:' . $t['ink'] . ';}'
+            . '.g td.c{width:' . round($txtW, 2) . 'mm;padding-left:0.6mm;font-size:' . round($fpt, 2) . 'pt;}'
+            . '.g td.x{background-color:' . $t['sun'] . ';}'
+            . '.g td.sa{background-color:' . $t['sat'] . ';}'
+            . '.g td.su{background-color:' . $t['sun'] . ';}'
+            . '.e{height:' . round($u, 3) . 'mm;line-height:' . round($u, 3) . 'mm;}'
+            . '.eb{color:' . $t['b'] . ';}.em{color:' . $t['m'] . ';}.ed{color:' . $t['d'] . ';}'
+            . '.dead{font-style:italic;}.mile{font-weight:bold;}'
+            . '.ft{width:' . $pageW . 'mm;font-size:8pt;color:' . $t['d'] . ';}.ft td{height:' . $footH . 'mm;vertical-align:bottom;}';
+        if (!empty($t['rule'])) $css .= '.hd{border-bottom:1.2mm solid ' . $t['rule'] . ';}';
+        if (!empty($o['print'])) $css = '@page{size:A3 landscape;margin:10mm;}html{background:#fff}body{width:' . $pageW . 'mm;}' . $css;
+
+        // en-tête
+        $art = self::art($t);
+        $title = isset($o['title']) && $o['title'] !== '' ? $o['title'] : $L['title'] . (!empty($o['family']) ? ' ' . $o['family'] : '');
+        $sub = $L['desc_of'] . ' ' . (isset($o['root']) ? $o['root'] : '');
+        $gens = (int) (isset($o['gens']) ? $o['gens'] : 0);
+        $sub .= ' · ' . $gens . ' ' . ($gens > 1 ? $L['gens'] : $L['gen']) . ' · ' . (int) (isset($o['people']) ? $o['people'] : 0) . ' ' . $L['people'];
+        $hd = '<table class="hd"><tr>'
+            . '<td style="width:225mm"><div class="ttl">' . self::h($title) . '</div><div class="sub">' . self::h($sub) . '</div></td>'
+            . '<td style="width:85mm;text-align:center">' . ($art ? '<img src="' . $art . '" style="height:25mm">' : '') . '</td>'
+            . '<td style="width:90mm"><div class="yr">' . $Y . '</div></td>'
+            . '</tr></table>';
+
+        // grille
+        $g = '<table class="g"><tr>';
+        for ($m = 1; $m <= 12; $m++) {
+            $bg = $t['months'][$m - 1];
+            $g .= '<td class="mh" colspan="2" style="background-color:' . $bg . ';color:' . self::inkOn($bg) . '">' . self::h($L['months'][$m - 1]) . '</td>';
+        }
+        $g .= '</tr>';
+        for ($d = 1; $d <= 31; $d++) {
+            $hmm = round($lines[$d] * $u, 3);
+            $g .= '<tr style="height:' . $hmm . 'mm">';
+            for ($m = 1; $m <= 12; $m++) {
+                if ($d > $dim[$m - 1]) { $g .= '<td class="x" colspan="2" style="height:' . $hmm . 'mm"></td>'; continue; }
+                $wd = (int) gmdate('N', gmmktime(12, 0, 0, $m, $d, $Y));
+                $cls = $wd === 6 ? ' sa' : ($wd === 7 ? ' su' : '');
+                $g .= '<td class="dl' . $cls . '" style="height:' . $hmm . 'mm"><b>' . $d . '</b> ' . self::h($L['days'][$wd - 1]) . '</td><td class="c' . $cls . '">';
+                foreach (isset($cell[$m][$d]) ? $cell[$m][$d] : [] as $e) {
+                    $sym = $e['t'] === 'b' ? '*' : ($e['t'] === 'm' ? '×' : '†');
+                    $txt = $sym . ' ' . $e['text'];
+                    if (self::len($txt) > $cap && isset($e['alt'])) $txt = $sym . ' ' . $e['alt'];
+                    $txt = self::cut($txt, $cap);
+                    $g .= '<div class="e e' . $e['t'] . (!empty($e['mile']) ? ' mile' : '') . (!empty($e['dead']) ? ' dead' : '') . '">' . self::h($txt) . '</div>';
+                }
+                $g .= '</td>';
+            }
+            $g .= '</tr>';
+        }
+        $g .= '</table>';
+
+        $ft = '<table class="ft"><tr><td>* ' . self::h($L['b']) . ' &nbsp; × ' . self::h($L['m']) . ' &nbsp; † ' . self::h($L['d']) . ' &nbsp; — &nbsp; ' . self::h($L['mile']) . '</td>'
+            . '<td style="text-align:right">TNG Suite</td></tr></table>';
+
+        $html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . self::h($title . ' ' . $Y) . '</title><style>' . $css . '</style></head><body>' . $hd . $g . $ft . '</body></html>';
+        return ['html' => $html, 'font' => $fpt, 'line' => $u, 'cap' => $cap, 'lines' => $total];
+    }
+}
+
+if (defined('ABSPATH')) {
+    class TNGBook_Calendar {
+        const OPT = 'tngbook_calendar';
+
+        public static function init() {
+            add_action('admin_post_tngbook_calendar', [__CLASS__, 'generate']);
+        }
+
+        /** Année proposée : l'année prochaine à partir de novembre, sinon l'année en cours. */
+        public static function default_year() {
+            $y = (int) wp_date('Y');
+            return (int) wp_date('n') >= 11 ? $y + 1 : $y;
+        }
+
+        public static function defaults() {
+            $b = TNGBook::opts();
+            return [
+                'personID' => (string) $b['personID'], 'tree' => (string) $b['tree'], 'year' => self::default_year(),
+                'down' => max(1, min(12, (int) ($b['gen_down'] ?: 6))), 'lang' => (string) $b['lang'], 'template' => 'racines', 'format' => TNGBook::mpdf_available() ? 'pdf' : 'html',
+                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
+            ];
+        }
+
+        public static function sanitize(array $in) {
+            $d = self::defaults();
+            $o = [];
+            $o['personID'] = preg_replace('/[^\w\-.]/u', '', (string) ($in['personID'] ?? ''));
+            $o['tree'] = preg_replace('/[^\w\-.]/u', '', (string) ($in['tree'] ?? ''));
+            $y = (int) ($in['year'] ?? $d['year']);
+            $o['year'] = ($y >= 1583 && $y <= 2200) ? $y : $d['year'];
+            $o['down'] = max(1, min(15, (int) ($in['down'] ?? $d['down'])));
+            $o['lang'] = isset(TNGBook::langs()[$in['lang'] ?? '']) ? $in['lang'] : $d['lang'];
+            $o['template'] = isset(TNGBook_Calendar_View::templates()[$in['template'] ?? '']) ? $in['template'] : 'racines';
+            $o['format'] = ($in['format'] ?? '') === 'html' ? 'html' : 'pdf';
+            foreach (['births', 'marriages', 'deaths', 'spouses', 'dead', 'living'] as $k) $o[$k] = empty($in[$k]) ? 0 : 1;
+            $o['names'] = in_array($in['names'] ?? '', ['full', 'short', 'first'], true) ? $in['names'] : 'short';
+            $o['title'] = function_exists('mb_substr') ? mb_substr(sanitize_text_field((string) ($in['title'] ?? '')), 0, 80, 'UTF-8') : substr(sanitize_text_field((string) ($in['title'] ?? '')), 0, 80);
+            return $o;
+        }
+
+        /* ---------- Formulaire ---------- */
+
+        public static function page() {
+            if (!current_user_can('manage_options')) return;
+            $saved = get_option(self::OPT, []);
+            $o = wp_parse_args(is_array($saved) ? $saved : [], self::defaults());
+            if ($o['personID'] === '') $o['personID'] = (string) TNGBook::opts()['personID'];
+            tngs_admin_header('Livre : calendrier des anniversaires', ['module' => 'book']);
+            $forced = tngs_privacy_mode('book') === 'hide';
+            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" target="_blank" style="max-width:980px">';
+            echo '<input type="hidden" name="action" value="tngbook_calendar">';
+            wp_nonce_field('tngbook_calendar', 'tngbook_cal_nonce');
+            echo '<p>' . esc_html(tngs_t('Un calendrier mural A3 (une page) avec les naissances, les mariages et, si vous le souhaitez, les décès des descendants d’une personne, pour l’année choisie.')) . '</p>';
+            echo '<table class="form-table">';
+            self::row('Identifiant de la personne', 'personID', '<input id="tngcal_personID" name="' . self::OPT . '[personID]" value="' . esc_attr($o['personID']) . '" class="regular-text" placeholder="I1"><p class="description">' . esc_html(tngs_t('La souche : ses descendants figurent au calendrier. Ex. I1239.')) . '</p>');
+            self::row('Arbre', 'tree', '<input id="tngcal_tree" name="' . self::OPT . '[tree]" value="' . esc_attr($o['tree']) . '" class="regular-text"><p class="description">' . esc_html(tngs_t('Facultatif : laissez vide pour l’arbre par défaut.')) . '</p>');
+            self::row('Année du calendrier', 'year', '<input id="tngcal_year" type="number" min="1583" max="2200" step="1" name="' . self::OPT . '[year]" value="' . (int) $o['year'] . '" style="width:7em"><p class="description">' . esc_html(tngs_t('Les jours de la semaine (lundi, mardi…) et les années bissextiles suivent cette année.')) . '</p>');
+            self::row('Générations de descendants', 'down', '<input id="tngcal_down" type="number" min="1" max="15" name="' . self::OPT . '[down]" value="' . (int) $o['down'] . '" style="width:5em">');
+
+            $tiles = '';
+            foreach (TNGBook_Calendar_View::templates() as $k => $t) {
+                $sw = '';
+                foreach (array_unique([$t['head'], $t['months'][0], $t['months'][5], $t['months'][9], $t['b'], $t['m']]) as $c) $sw .= '<span style="display:inline-block;width:26px;height:26px;background:' . esc_attr($c) . '"></span>';
+                $tiles .= '<label style="display:block;margin:0 0 10px;padding:8px 10px;border:1px solid #c3c4c7;border-radius:4px;background:#fff;max-width:620px"><input type="radio" name="' . self::OPT . '[template]" value="' . esc_attr($k) . '"' . checked($o['template'], $k, false) . '> <strong>' . esc_html(tngs_t($t['label'])) . '</strong> — ' . esc_html(tngs_t($t['desc'])) . '<br><span style="display:inline-flex;margin-top:6px;border:1px solid #dcdcde">' . $sw . '</span></label>';
+            }
+            self::row('Modèle', 'template', $tiles);
+
+            $chk = function ($k, $label) use ($o) {
+                return '<label><input type="checkbox" name="' . self::OPT . '[' . $k . ']" value="1"' . checked(!empty($o[$k]), true, false) . '> ' . esc_html(tngs_t($label)) . '</label><br>';
+            };
+            self::row('Événements', 'ev', $chk('births', 'Naissances (avec l’âge atteint dans l’année)') . $chk('marriages', 'Mariages (avec les années de mariage)') . $chk('deaths', 'Décès (date anniversaire, en gris)'));
+            self::row('Personnes', 'pp', $chk('spouses', 'Ajouter les conjoints des descendants') . $chk('dead', 'Inclure aussi les personnes décédées (anniversaire de naissance et de mariage, en italique)')
+                . ($forced ? '<label><input type="checkbox" disabled> ' . esc_html(tngs_t('Personnes vivantes (masquées : réglage « Toujours masquer » de TNG Suite)')) . '</label>'
+                    : $chk('living', 'Personnes vivantes (noms et âges : à n’imprimer que pour la famille)')));
+            $names = ['short' => 'Prénom usuel + NOM', 'full' => 'Tous les prénoms + NOM', 'first' => 'Prénom usuel seulement (plus lisible)'];
+            $sel = '<select name="' . self::OPT . '[names]">';
+            foreach ($names as $v => $l) $sel .= '<option value="' . esc_attr($v) . '"' . selected($o['names'], $v, false) . '>' . esc_html(tngs_t($l)) . '</option>';
+            self::row('Noms', 'names', $sel . '</select>');
+            $lg = '<select name="' . self::OPT . '[lang]">';
+            foreach (TNGBook::langs() as $v => $l) $lg .= '<option value="' . esc_attr($v) . '"' . selected($o['lang'], $v, false) . '>' . esc_html($l) . '</option>';
+            self::row('Langue', 'lang', $lg . '</select>');
+            self::row('Titre', 'title', '<input name="' . self::OPT . '[title]" value="' . esc_attr($o['title']) . '" class="regular-text" maxlength="80"><p class="description">' . esc_html(tngs_t('Facultatif. Par défaut : « Anniversaires de la famille NOM ».')) . '</p>');
+            $fm = '<select name="' . self::OPT . '[format]">';
+            if (TNGBook::mpdf_available()) $fm .= '<option value="pdf"' . selected($o['format'], 'pdf', false) . '>' . esc_html(tngs_t('PDF A3 paysage (téléchargement)')) . '</option>';
+            $fm .= '<option value="html"' . selected($o['format'], 'html', false) . '>' . esc_html(tngs_t('Page imprimable A3 (Imprimer → Enregistrer en PDF)')) . '</option></select>';
+            self::row('Format', 'format', $fm);
+            echo '</table><p class="submit"><button type="submit" class="button button-primary">' . esc_html(tngs_t('Générer le calendrier')) . '</button></p></form></div>';
+        }
+
+        private static function row($label, $id, $html) {
+            echo '<tr><th scope="row">' . esc_html(tngs_t($label)) . '</th><td>' . $html . '</td></tr>';
+        }
+
+        /* ---------- Données ---------- */
+
+        private static function ymd($tr) {
+            if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string) $tr, $m)) return null;
+            $mo = (int) $m[2]; $d = (int) $m[3];
+            if ($mo < 1 || $mo > 12 || $d < 1 || !checkdate($mo, $d, 2000)) return null;   // 2000 est bissextile : le 29 février est accepté
+            return [(int) $m[1], $mo, $d];
+        }
+
+        private static function name($p, $mode) {
+            $fn = trim((string) $p['firstname']);
+            $first = $fn;
+            if ($mode !== 'full') {
+                $parts = preg_split('/\s+/u', $fn);
+                $first = (string) ($parts[0] ?? '');
+                if ($first === '' && trim((string) $p['nickname']) !== '') $first = trim((string) $p['nickname']);
+            }
+            if ($mode === 'first') return $first !== '' ? $first : trim((string) $p['lastname']);
+            $last = trim(trim((string) $p['lnprefix']) . ' ' . trim((string) $p['lastname']));
+            $last = function_exists('mb_strtoupper') ? mb_strtoupper($last, 'UTF-8') : strtoupper($last);
+            return trim($first . ' ' . $last);
+        }
+
+        /** Place l'événement dans l'année $Y ; un 29 février est affiché le 28 en année non bissextile. Retourne [mois, jour, préfixe]. */
+        private static function place($mo, $d, $Y) {
+            $leap = ($Y % 4 === 0 && $Y % 100 !== 0) || $Y % 400 === 0;
+            if ($mo === 2 && $d === 29 && !$leap) return [2, 28, '29/2 '];
+            return [$mo, $d, ''];
+        }
+
+        /** @return array [entrées, infos] ; lève une Exception lisible en cas de problème. */
+        public static function collect(array $o) {
+            $b = TNGBook::opts();
+            $db = TNGBook::db();
+            if (is_wp_error($db)) throw new Exception($db->get_error_message());
+            $pid = $o['personID'];
+            if ($pid === '') throw new Exception(tngs_t('Identifiant de personne manquant.'));
+            $tree = $o['tree'] !== '' ? $o['tree'] : tngs_gedcom();
+            if ($tree === '') {
+                $found = TNGBook_Data::trees($db, $b['prefix'], $pid);
+                if (count($found) === 1) $tree = $found[0];
+                elseif (!$found) throw new Exception(tngs_t('Identifiant') . ' "' . $pid . '" ' . tngs_t('introuvable.'));
+                else throw new Exception(tngs_t('Cet identifiant existe dans plusieurs arbres') . ' (' . implode(', ', $found) . ') : ' . tngs_t('précisez l’arbre.'));
+            }
+            @set_time_limit(120);
+            wp_raise_memory_limit('admin');
+            $data = new TNGBook_Data($db, $b['prefix'], $tree, 'include');
+            $data->buildDescendants($pid, (int) $o['down']);
+            $max = (int) $b['max_people'];
+            $desc = array_values(array_unique(array_merge(array_keys($data->desc), array_keys($data->listed))));
+            if ($max > 0 && count($desc) > $max) throw new Exception(tngs_t('Le calendrier dépasse') . ' ' . $max . ' ' . tngs_t('personnes : réduisez le nombre de générations, ou augmentez le nombre maximum de personnes dans les réglages.'));
+
+            $spouseOf = [];   // famille => [descendant, conjoint]
+            $spouses = [];
+            if (!empty($o['spouses']) || !empty($o['marriages'])) {
+                foreach ($desc as $p) {
+                    foreach ($data->famsOf[$p] ?? [] as $fid) {
+                        $f = $data->fams[$fid] ?? null;
+                        if (!$f) continue;
+                        $s = $f['husband'] === $p ? $f['wife'] : $f['husband'];
+                        $spouseOf[$fid] = [$p, $s];
+                        if ($s !== '' && !isset($data->desc[$s]) && !isset($data->listed[$s])) $spouses[] = $s;
+                    }
+                }
+                $data->loadPeople($spouses);
+            }
+
+            $Y = (int) $o['year'];
+            $showLiving = !empty($o['living']) && tngs_privacy_mode('book') !== 'hide';
+            $incDead = !empty($o['dead']);
+            $mode = $o['names'];
+            $entries = [];
+            $alive = function ($p) { $dd = self::ymd($p['deathdatetr'] ?? ''); return (int) $p['living'] === 1 && $dd === null && trim((string) ($p['deathdate'] ?? '')) === ''; };
+            $visible = function ($p) use ($showLiving) { return $showLiving || (!(int) $p['living'] && !(int) $p['private']); };
+
+            $persons = $desc;
+            if (!empty($o['spouses'])) $persons = array_values(array_unique(array_merge($persons, $spouses)));
+            $n = 0;
+            foreach ($persons as $pid2) {
+                $p = $data->people[$pid2] ?? null;
+                if (!$p || !$visible($p)) continue;
+                $n++;
+                $live = $alive($p);
+                $nm = self::name($p, $mode);
+                if ($nm === '') continue;
+                $nf = self::name($p, 'first');
+                $bd = self::ymd($p['birthdatetr'] ?? '');
+                if (!empty($o['births']) && $bd && ($live || $incDead)) {
+                    list($by, $bm, $bday) = $bd;
+                    if ($by === 0 || $by <= $Y) {
+                        list($m, $d, $pre) = self::place($bm, $bday, $Y);
+                        $age = $by > 0 ? $Y - $by : null;
+                        $tail = $live ? ($age !== null ? ' · ' . $age : '') : ($by > 0 ? ' · *' . $by : '');
+                        $entries[] = ['m' => $m, 'd' => $d, 't' => 'b', 'text' => $pre . $nm . $tail, 'alt' => $pre . $nf . $tail, 'mile' => $live && $age !== null && $age > 0 && $age % 10 === 0, 'dead' => !$live];
+                    }
+                }
+                $dd = self::ymd($p['deathdatetr'] ?? '');
+                if (!empty($o['deaths']) && $dd) {
+                    list($dy, $dm, $dday) = $dd;
+                    list($m, $d, $pre) = self::place($dm, $dday, $Y);
+                    $entries[] = ['m' => $m, 'd' => $d, 't' => 'd', 'text' => $pre . $nm . ($dy > 0 ? ' · ' . $dy : ''), 'alt' => $pre . $nf . ($dy > 0 ? ' · ' . $dy : ''), 'mile' => false, 'dead' => true];
+                }
+            }
+            if (!empty($o['marriages'])) {
+                foreach ($spouseOf as $fid => $pair) {
+                    $f = $data->fams[$fid];
+                    $md = self::ymd($f['marrdatetr'] ?? '');
+                    if (!$md) continue;
+                    if (!empty($f['divdatetr']) && $f['divdatetr'] !== '0000-00-00') continue;
+                    if (!empty($f['divdate'])) continue;
+                    $h = $data->people[$f['husband']] ?? null; $w = $data->people[$f['wife']] ?? null;
+                    if (!$h || !$w) continue;
+                    if (!$showLiving && ((int) ($f['living'] ?? 0) || (int) ($f['private'] ?? 0))) continue;
+                    if (!$visible($h) || !$visible($w)) continue;
+                    $liv = $alive($h) || $alive($w);
+                    if (!$liv && !$incDead) continue;
+                    list($my, $mm, $mday) = $md;
+                    if ($my > 0 && $my > $Y) continue;
+                    list($m, $d, $pre) = self::place($mm, $mday, $Y);
+                    $years = $my > 0 ? $Y - $my : null;
+                    $hn = self::name($h, $mode); $wn = self::name($w, $mode);
+                    if ($mode !== 'first' && trim((string) $h['lastname']) !== '' && strcasecmp(trim((string) $h['lastname']), trim((string) $w['lastname'])) === 0) {
+                        $hf = trim(preg_split('/\s+/u', trim((string) $h['firstname']))[0] ?? '');
+                        $wf = self::name($w, $mode);
+                        $couple = ($hf !== '' ? $hf : $hn) . ' & ' . $wf;
+                        if ($mode === 'full') $couple = trim((string) $h['firstname']) . ' & ' . $wf;
+                    } else {
+                        $couple = $hn . ' & ' . $wn;
+                    }
+                    $yt = $years !== null && $years > 0 ? ' · ' . $years : '';
+                    $entries[] = ['m' => $m, 'd' => $d, 't' => 'm', 'text' => $pre . $couple . $yt, 'alt' => $pre . self::name($h, 'first') . ' & ' . self::name($w, 'first') . $yt, 'mile' => $liv && $years !== null && $years > 0 && $years % 5 === 0, 'dead' => !$liv];
+                }
+            }
+            $root = $data->people[$pid] ?? null;
+            if (!$root) throw new Exception(tngs_t('Personne introuvable.'));
+            $info = [
+                'family' => trim((string) $root['lastname']) !== '' ? (function_exists('mb_strtoupper') ? mb_strtoupper(trim((string) $root['lastname']), 'UTF-8') : strtoupper(trim((string) $root['lastname']))) : '',
+                'root' => trim(self::name($root, 'full')), 'people' => $n, 'gens' => ($data->desc ? max(array_column($data->desc, 'gen')) : 1) + ($data->listed ? 1 : 0),
+            ];
+            return [$entries, $info];
+        }
+
+        /* ---------- Téléchargement ---------- */
+
+        public static function generate() {
+            if (!current_user_can('manage_options')) wp_die(esc_html(tngs_t('Accès refusé.')), 403);
+            if (!isset($_POST['tngbook_cal_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['tngbook_cal_nonce'])), 'tngbook_calendar')) wp_die(esc_html(tngs_t('Jeton de sécurité invalide.')), 403);
+            $in = (isset($_POST[self::OPT]) && is_array($_POST[self::OPT])) ? wp_unslash($_POST[self::OPT]) : [];
+            $o = self::sanitize($in);
+            update_option(self::OPT, $o, false);
+            try {
+                list($entries, $info) = self::collect($o);
+                $view = TNGBook_Calendar_View::render($entries, [
+                    'year' => $o['year'], 'template' => $o['template'], 'lang' => $o['lang'], 'title' => $o['title'],
+                    'family' => $info['family'], 'root' => $info['root'], 'gens' => $info['gens'], 'people' => $info['people'], 'print' => $o['format'] === 'html',
+                ]);
+            } catch (Throwable $e) {
+                wp_die(esc_html($e->getMessage()), esc_html(tngs_t('Erreur')), ['back_link' => true]);
+            }
+            nocache_headers();
+            $name = 'calendrier-' . $o['year'] . '-' . preg_replace('/[^\w\-.]/', '_', $o['personID']) . '.pdf';
+            if ($o['format'] === 'pdf' && TNGBook::mpdf_available()) {
+                try {
+                    $up = wp_upload_dir();
+                    $tmp = $up['basedir'] . '/tngbook-cache/mpdf';
+                    wp_mkdir_p($tmp);
+                    $mpdf = new \Mpdf\Mpdf(['mode' => 'utf-8', 'format' => 'A3-L', 'tempDir' => $tmp, 'default_font' => 'dejavusanscondensed',
+                        'margin_left' => 10, 'margin_right' => 10, 'margin_top' => 10, 'margin_bottom' => 10, 'margin_header' => 0, 'margin_footer' => 0]);
+                    $mpdf->SetCompression(true);
+                    $mpdf->SetTitle($o['title'] !== '' ? $o['title'] : 'Calendrier ' . $o['year']);
+                    $mpdf->SetAutoPageBreak(false);
+                    $mpdf->WriteHTML($view['html']);
+                    $mpdf->Output($name, 'D');
+                } catch (Throwable $e) {
+                    wp_die(esc_html(tngs_t('La création du PDF a échoué :') . ' ' . $e->getMessage()), esc_html(tngs_t('Erreur')), ['back_link' => true]);
+                }
+                exit;
+            }
+            header('Content-Type: text/html; charset=utf-8');
+            echo $view['html'];   // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- document complet construit avec des valeurs échappées.
+            exit;
+        }
+    }
+}

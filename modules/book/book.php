@@ -25,6 +25,7 @@ require_once TNGBOOK_DIR . 'includes/trait-stats-view.php';
 require_once TNGBOOK_DIR . 'includes/class-renderer.php';
 require_once TNGBOOK_DIR . 'includes/class-auto.php';
 require_once TNGBOOK_DIR . 'includes/class-bg.php';
+require_once TNGBOOK_DIR . 'includes/class-calendar.php';
 
 final class TNGBook {
     const OPT = 'tngbook_options';
@@ -300,6 +301,7 @@ final class TNGBook {
         tngs_add_subpage('Livre généalogique TNG', 'Livre : générer un livre', 'tngbook', [__CLASS__, 'page']);
         tngs_add_subpage('Livre : réglages', 'Livre : réglages', 'tngbook-settings', [__CLASS__, 'page_settings']);
         tngs_add_subpage('Livre : vue d’ensemble des profils', 'Livre : vue d’ensemble des profils', 'tngbook-overview', [__CLASS__, 'page_overview']);
+        tngs_add_subpage('Livre : calendrier des anniversaires', 'Livre : calendrier', 'tngbook-calendar', ['TNGBook_Calendar', 'page']);
     }
 
     public static function register() {
@@ -1219,3 +1221,4 @@ final class TNGBook {
 TNGBook::init();
 TNGBook_Auto::init();
 TNGBook_Bg::init();
+TNGBook_Calendar::init();

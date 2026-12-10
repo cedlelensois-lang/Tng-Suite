@@ -17,7 +17,7 @@ Menu **TNG Suite > Documents > Livre généalogique**.
 
 ## Utilisation
 
-La page (onglet **Documents**) comporte trois sections : **Livre : générer un livre**, **Livre : réglages** et **Livre : vue d’ensemble des profils**. Quand des profils existent, la section « Générer un livre » n’affiche d’abord que le choix du profil : chargez un profil ou cliquez sur **Nouveau livre** pour afficher le formulaire (sans profil, il s’affiche directement). Les photos, le formulaire public et les réglages de la génération automatique sont dans la section **Réglages**.
+La page (onglet **Documents**) comporte quatre sections : **Livre : générer un livre**, **Livre : réglages**, **Livre : vue d’ensemble des profils** et **Livre : calendrier**. Quand des profils existent, la section « Générer un livre » n’affiche d’abord que le choix du profil : chargez un profil ou cliquez sur **Nouveau livre** pour afficher le formulaire (sans profil, il s’affiche directement). Les photos, le formulaire public et les réglages de la génération automatique sont dans la section **Réglages**.
 
 1. Saisissez l’identifiant de la personne, l’arbre et le nombre de générations.
 2. Cochez le contenu voulu, ordonnez les parties, choisissez couleurs et modèle de mise en page.
@@ -50,6 +50,16 @@ La page (onglet **Documents**) comporte trois sections : **Livre : générer un 
 - Chaque partie commence sur une nouvelle page.
 - Le shortcode [tng_book] ouvre le générateur aux visiteurs connectés si l’option est activée.
 - Personnes vivantes/privées : le choix (afficher en entier, anonymiser ou exclure) se règle pour chaque livre et est enregistré dans les profils. Le réglage « Toujours masquer » du module (TNG Suite > Général > Modules) l’emporte toujours. Les personnes vivantes affichées en entier engagent votre responsabilité (RGPD) : ne diffusez pas ce livre sans accord.
+
+## Calendrier des anniversaires
+
+Section **Livre : calendrier** (onglet **Documents**). Elle produit un calendrier mural **A3 paysage sur une seule page** avec les naissances, les mariages et, en option, les décès des descendants d’une personne.
+
+1. Saisissez l’identifiant de la personne (la souche), le nombre de générations et **l’année** du calendrier : les jours de la semaine et le 29 février suivent cette année (hors année bissextile, le 29 février est inscrit le 28, précédé de « 29/2 »). À partir de novembre, l’année suivante est proposée.
+2. Choisissez un **modèle** : *Racines* (vert forêt et crème, arbre aux racines nues), *Saisons* (blanc épuré, une couleur par saison), *Pedigree* (bleu nuit et or, branches d’un arbre de descendance) ou *Hélice* (double hélice d’ADN, un dégradé sur les douze mois).
+3. Cochez les événements (naissances avec l’âge atteint, mariages avec les années de mariage, décès avec l’année), l’ajout des conjoints, l’inclusion des personnes décédées (en italique, avec leur année de naissance), la forme des noms et la langue, puis générez : PDF A3 en téléchargement, ou page imprimable A3.
+
+Les douze mois sont des colonnes, les jours des lignes. Une ligne s’agrandit quand plusieurs personnes fêtent le même jour, et la taille du texte s’adapte pour que tout tienne sur la page ; les textes trop longs sont raccourcis en gardant l’âge ou l’année. Les anniversaires ronds (10, 20, 30 ans… ; 5, 10, 15 ans de mariage…) sont en gras. Les mariages dissous par divorce et les dates sans jour ou sans mois ne figurent pas. **Vie privée :** les personnes vivantes sont une case à cocher distincte, décochée si le livre ne les inclut pas ; le réglage « Toujours masquer » de TNG Suite les exclut toujours. N’imprimez un calendrier avec des vivants que pour la famille.
 
 ## Génération automatique
 

@@ -4915,6 +4915,102 @@ msgstr ""
 msgid "note"
 msgstr ""
 
+msgid "Livre : calendrier"
+msgstr ""
+
+msgid "Livre : calendrier des anniversaires"
+msgstr ""
+
+msgid "Ajouter les conjoints des descendants"
+msgstr ""
+
+msgid "Année du calendrier"
+msgstr ""
+
+msgid "Blanc épuré, un chêne en filigrane, une couleur par saison"
+msgstr ""
+
+msgid "Bleu nuit et or : les branches d’un arbre de descendance, lignes nettes"
+msgstr ""
+
+msgid "Double hélice d’ADN et un dégradé de couleurs sur les douze mois"
+msgstr ""
+
+msgid "Décès (date anniversaire, en gris)"
+msgstr ""
+
+msgid "Facultatif : laissez vide pour l’arbre par défaut."
+msgstr ""
+
+msgid "Facultatif. Par défaut : « Anniversaires de la famille NOM »."
+msgstr ""
+
+msgid "Générer le calendrier"
+msgstr ""
+
+msgid "Hélice"
+msgstr ""
+
+msgid "Inclure aussi les personnes décédées (anniversaire de naissance et de mariage, en italique)"
+msgstr ""
+
+msgid "La souche : ses descendants figurent au calendrier. Ex. I1239."
+msgstr ""
+
+msgid "Langue"
+msgstr ""
+
+msgid "Le calendrier dépasse"
+msgstr ""
+
+msgid "Les jours de la semaine (lundi, mardi…) et les années bissextiles suivent cette année."
+msgstr ""
+
+msgid "Mariages (avec les années de mariage)"
+msgstr ""
+
+msgid "Naissances (avec l’âge atteint dans l’année)"
+msgstr ""
+
+msgid "Noms"
+msgstr ""
+
+msgid "PDF A3 paysage (téléchargement)"
+msgstr ""
+
+msgid "Page imprimable A3 (Imprimer → Enregistrer en PDF)"
+msgstr ""
+
+msgid "Pedigree"
+msgstr ""
+
+msgid "Personnes vivantes (masquées : réglage « Toujours masquer » de TNG Suite)"
+msgstr ""
+
+msgid "Personnes vivantes (noms et âges : à n’imprimer que pour la famille)"
+msgstr ""
+
+msgid "Prénom usuel + NOM"
+msgstr ""
+
+msgid "Prénom usuel seulement (plus lisible)"
+msgstr ""
+
+msgid "Racines"
+msgstr ""
+
+msgid "Saisons"
+msgstr ""
+
+msgid "Tous les prénoms + NOM"
+msgstr ""
+
+msgid "Un calendrier mural A3 (une page) avec les naissances, les mariages et, si vous le souhaitez, les décès des descendants d’une personne, pour l’année choisie."
+msgstr ""
+
+msgid "Vert forêt et crème : un arbre aux racines nues, comme un arbre généalogique"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""
