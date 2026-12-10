@@ -1699,4 +1699,6 @@ return array(
 	'Papier' => 'Paper',
 	'A3 (420 × 297 mm)' => 'A3 (420 × 297 mm)',
 	'A2 (594 × 420 mm, grande affiche)' => 'A2 (594 × 420 mm, large poster)',
+	'Afficher la légende en bas de page' => 'Show the legend at the bottom of the page',
+	'Texte de la légende selon la langue du document (laissez vide pour le texte par défaut) :' => 'Legend text for each document language (leave empty for the default text):',
 );

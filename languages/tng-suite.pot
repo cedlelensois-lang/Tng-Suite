@@ -5071,6 +5071,12 @@ msgstr ""
 msgid "A2 (594 × 420 mm, grande affiche)"
 msgstr ""
 
+msgid "Afficher la légende en bas de page"
+msgstr ""
+
+msgid "Texte de la légende selon la langue du document (laissez vide pour le texte par défaut) :"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

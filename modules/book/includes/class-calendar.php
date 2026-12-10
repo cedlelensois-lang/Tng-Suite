@@ -44,6 +44,12 @@ class TNGBook_Calendar_View {
     }
 
     /** Textes du document (le calendrier est dans la langue du livre). */
+    /** Texte par défaut de la légende (sans mise en forme), dans la langue donnée. */
+    public static function legend_default($l) {
+        $L = self::lang($l);
+        return '* ' . $L['b'] . '   × ' . $L['m'] . '   † ' . $L['d'] . '   —   ' . $L['mile'];
+    }
+
     public static function lang($l) {
         $t = [
             'fr' => [
@@ -493,8 +499,10 @@ class TNGBook_Calendar_View {
         }
         $g .= '</table>';
 
-        $ft = '<table class="ft"><tr><td>* ' . self::h($L['b']) . ' &nbsp; × ' . self::h($L['m']) . ' &nbsp; † ' . self::h($L['d']) . ' &nbsp; — &nbsp; <span class="mile eb">&nbsp;' . self::h(preg_replace('/:.*$/u', '', $L['mile'])) . '&nbsp;</span> : ' . self::h(preg_replace('/^[^:]*:\\s*/u', '', $L['mile'])) . '</td>'
-            . '<td style="text-align:right">TNG Suite</td></tr></table>';
+        if (isset($o['legend']) && !$o['legend']) $lg = '';
+        elseif (isset($o['legend_text']) && trim((string) $o['legend_text']) !== '') $lg = self::h($o['legend_text']);
+        else $lg = '* ' . self::h($L['b']) . ' &nbsp; × ' . self::h($L['m']) . ' &nbsp; † ' . self::h($L['d']) . ' &nbsp; — &nbsp; <span class="mile eb">&nbsp;' . self::h(preg_replace('/:.*$/u', '', $L['mile'])) . '&nbsp;</span> : ' . self::h(preg_replace('/^[^:]*:\\s*/u', '', $L['mile']));
+        $ft = '<table class="ft"><tr><td>' . $lg . '</td><td style="text-align:right">TNG Suite</td></tr></table>';
 
         // format A2 : tout est calculé en A3 puis agrandi d'un bloc (la mise en page et les retours à la ligne restent identiques)
         $S = (isset($o['size']) && $o['size'] === 'a2') ? 574.0 / 400.0 : 1.0;
@@ -533,7 +541,7 @@ if (defined('ABSPATH')) {
             return [
                 'personID' => (string) $b['personID'], 'tree' => (string) $b['tree'], 'year' => self::default_year(),
                 'down' => max(1, min(12, (int) ($b['gen_down'] ?: 6))), 'lang' => (string) $b['lang'], 'template' => 'racines', 'format' => TNGBook::mpdf_available() ? 'pdf' : 'html',
-                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'steps' => 0, 'subtitle' => 1, 'size' => 'a3', 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
+                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'steps' => 0, 'subtitle' => 1, 'legend' => 1, 'legend_texts' => [], 'size' => 'a3', 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
                 'palette' => 'site', 'colors' => [], 'logo' => 'site', 'logo_id' => 0,
             ];
         }
@@ -550,7 +558,13 @@ if (defined('ABSPATH')) {
             $o['template'] = isset(TNGBook_Calendar_View::templates()[$in['template'] ?? '']) ? $in['template'] : 'racines';
             $o['format'] = ($in['format'] ?? '') === 'html' ? 'html' : 'pdf';
             $o['size'] = ($in['size'] ?? '') === 'a2' ? 'a2' : 'a3';
-            foreach (['births', 'marriages', 'deaths', 'spouses', 'steps', 'subtitle', 'dead', 'living'] as $k) $o[$k] = empty($in[$k]) ? 0 : 1;
+            $o['legend_texts'] = [];
+            foreach (array_keys(TNGBook::langs()) as $lc) {
+                $tx = isset($in['legend_texts'][$lc]) && is_string($in['legend_texts'][$lc]) ? sanitize_text_field($in['legend_texts'][$lc]) : '';
+                $tx = function_exists('mb_substr') ? mb_substr($tx, 0, 200, 'UTF-8') : substr($tx, 0, 200);
+                if ($tx !== '') $o['legend_texts'][$lc] = $tx;
+            }
+            foreach (['births', 'marriages', 'deaths', 'spouses', 'steps', 'subtitle', 'legend', 'dead', 'living'] as $k) $o[$k] = empty($in[$k]) ? 0 : 1;
             $o['names'] = in_array($in['names'] ?? '', ['full', 'short', 'first'], true) ? $in['names'] : 'short';
             $o['palette'] = in_array($in['palette'] ?? '', ['template', 'site', 'custom'], true) ? $in['palette'] : 'site';
             $o['colors'] = [];
@@ -738,6 +752,11 @@ if (defined('ABSPATH')) {
             $sz = '<select name="' . self::OPT . '[size]">';
             foreach (['a3' => 'A3 (420 × 297 mm)', 'a2' => 'A2 (594 × 420 mm, grande affiche)'] as $v => $l) $sz .= '<option value="' . esc_attr($v) . '"' . selected($o['size'], $v, false) . '>' . esc_html(tngs_t($l)) . '</option>';
             self::row('Papier', 'size', $sz . '</select>');
+            $lgf = $chk('legend', 'Afficher la légende en bas de page') . '<p class="description">' . esc_html(tngs_t('Texte de la légende selon la langue du document (laissez vide pour le texte par défaut) :')) . '</p>';
+            foreach (TNGBook::langs() as $lc => $ln) {
+                $lgf .= '<p style="margin:2px 0"><label><span style="display:inline-block;min-width:90px">' . esc_html($ln) . '</span><input type="text" class="large-text" style="max-width:560px" maxlength="200" name="' . self::OPT . '[legend_texts][' . esc_attr($lc) . ']" value="' . esc_attr(isset($o['legend_texts'][$lc]) ? $o['legend_texts'][$lc] : '') . '" placeholder="' . esc_attr(TNGBook_Calendar_View::legend_default($lc)) . '"></label></p>';
+            }
+            self::row('Légende', 'legend', $lgf);
             self::row('Format', 'format', $fm);
             echo '</table><p class="submit"><button type="submit" class="button button-primary">' . esc_html(tngs_t('Générer le calendrier')) . '</button></p></form></div>';
         }
@@ -932,7 +951,7 @@ if (defined('ABSPATH')) {
                 $palette = $o['palette'] === 'site' ? self::site_palette() : ($o['palette'] === 'custom' ? $o['colors'] : []);
                 $view = TNGBook_Calendar_View::render($entries, [
                     'palette' => $palette, 'logo' => self::load_logo($o['logo'], $o['logo_id']),
-                    'year' => $o['year'], 'template' => $o['template'], 'lang' => $o['lang'], 'title' => $o['title'], 'subtitle' => $o['subtitle'], 'size' => $o['size'],
+                    'year' => $o['year'], 'template' => $o['template'], 'lang' => $o['lang'], 'title' => $o['title'], 'subtitle' => $o['subtitle'], 'size' => $o['size'], 'legend' => $o['legend'], 'legend_text' => isset($o['legend_texts'][$o['lang']]) ? $o['legend_texts'][$o['lang']] : '',
                     'family' => $info['family'], 'root' => $info['root'], 'gens' => $info['gens'], 'people' => $info['people'], 'print' => $o['format'] === 'html', 'measure' => $measure,
                 ]);
             } catch (Throwable $e) {
