@@ -85,6 +85,22 @@ class TNGBook_Data {
         }
     }
 
+    /**
+     * Prénom d'usage : valeur (champ « info ») du premier événement individuel dont le type (Type/Description ou Affichage dans TNG)
+     * porte le libellé donné, par exemple « Surnom ». Renseigne $this->people[id]['usual'].
+     */
+    public function loadUsualNames($label) {
+        $label = trim((string) $label);
+        if ($label === '' || !$this->people) return;
+        foreach ($this->chunks(array_keys($this->people)) as $ch) {
+            $sql = $this->db->prepare("SELECT e.persfamID, e.info FROM {$this->t('events')} e INNER JOIN {$this->t('eventtypes')} t ON t.eventtypeID = e.eventtypeID WHERE t.type = 'I' AND (t.description = %s OR t.display = %s) AND e.info <> '' AND e.gedcom = %s AND e.persfamID IN (", $label, $label, $this->tree) . $this->in($ch) . ') ORDER BY e.eventID';
+            foreach ($this->rows($sql) as $r) {
+                $v = trim(preg_replace('/\s+/u', ' ', (string) $r['info']));
+                if ($v !== '' && isset($this->people[$r['persfamID']]) && !isset($this->people[$r['persfamID']]['usual'])) $this->people[$r['persfamID']]['usual'] = $v;
+            }
+        }
+    }
+
     private function loadFams(array $fids) {
         $need = array_diff(array_unique(array_filter($fids)), array_keys($this->fams));
         foreach ($this->chunks($need) as $ch) {

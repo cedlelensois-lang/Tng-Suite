@@ -1701,4 +1701,6 @@ return array(
 	'A2 (594 × 420 mm, grande affiche)' => 'A2 (594 × 420 mm, large poster)',
 	'Afficher la légende en bas de page' => 'Show the legend at the bottom of the page',
 	'Texte de la légende selon la langue du document (laissez vide pour le texte par défaut) :' => 'Legend text for each document language (leave empty for the default text):',
+	'Prénom d’usage' => 'Usual first name',
+	'Nom d’un type d’événement TNG (colonne « Type/Description » ou « Affichage »), par exemple « Surnom ». Pour les personnes qui ont cet événement, sa valeur remplace le prénom dans le calendrier. Laissez vide pour désactiver.' => 'Name of a TNG event type (“Type/Description” or “Display” column), for example “Nickname”. For people who have this event, its value replaces the first name in the calendar. Leave empty to turn off.',
 );

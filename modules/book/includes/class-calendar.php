@@ -541,7 +541,7 @@ if (defined('ABSPATH')) {
             return [
                 'personID' => (string) $b['personID'], 'tree' => (string) $b['tree'], 'year' => self::default_year(),
                 'down' => max(1, min(12, (int) ($b['gen_down'] ?: 6))), 'lang' => (string) $b['lang'], 'template' => 'racines', 'format' => TNGBook::mpdf_available() ? 'pdf' : 'html',
-                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'steps' => 0, 'subtitle' => 1, 'legend' => 1, 'legend_texts' => [], 'size' => 'a3', 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
+                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'steps' => 0, 'subtitle' => 1, 'usual' => 'Surnom', 'legend' => 1, 'legend_texts' => [], 'size' => 'a3', 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
                 'palette' => 'site', 'colors' => [], 'logo' => 'site', 'logo_id' => 0,
             ];
         }
@@ -558,6 +558,7 @@ if (defined('ABSPATH')) {
             $o['template'] = isset(TNGBook_Calendar_View::templates()[$in['template'] ?? '']) ? $in['template'] : 'racines';
             $o['format'] = ($in['format'] ?? '') === 'html' ? 'html' : 'pdf';
             $o['size'] = ($in['size'] ?? '') === 'a2' ? 'a2' : 'a3';
+            $o['usual'] = function_exists('mb_substr') ? mb_substr(sanitize_text_field((string) ($in['usual'] ?? '')), 0, 80, 'UTF-8') : substr(sanitize_text_field((string) ($in['usual'] ?? '')), 0, 80);
             $o['legend_texts'] = [];
             foreach (array_keys(TNGBook::langs()) as $lc) {
                 $tx = isset($in['legend_texts'][$lc]) && is_string($in['legend_texts'][$lc]) ? sanitize_text_field($in['legend_texts'][$lc]) : '';
@@ -742,6 +743,7 @@ if (defined('ABSPATH')) {
             $sel = '<select name="' . self::OPT . '[names]">';
             foreach ($names as $v => $l) $sel .= '<option value="' . esc_attr($v) . '"' . selected($o['names'], $v, false) . '>' . esc_html(tngs_t($l)) . '</option>';
             self::row('Noms', 'names', $sel . '</select>');
+            self::row('Prénom d’usage', 'usual', '<input name="' . self::OPT . '[usual]" value="' . esc_attr($o['usual']) . '" class="regular-text" maxlength="80"><p class="description">' . esc_html(tngs_t('Nom d’un type d’événement TNG (colonne « Type/Description » ou « Affichage »), par exemple « Surnom ». Pour les personnes qui ont cet événement, sa valeur remplace le prénom dans le calendrier. Laissez vide pour désactiver.')) . '</p>');
             $lg = '<select name="' . self::OPT . '[lang]">';
             foreach (TNGBook::langs() as $v => $l) $lg .= '<option value="' . esc_attr($v) . '"' . selected($o['lang'], $v, false) . '>' . esc_html($l) . '</option>';
             self::row('Langue', 'lang', $lg . '</select>');
@@ -777,11 +779,13 @@ if (defined('ABSPATH')) {
         private static function name($p, $mode) {
             $fn = trim((string) $p['firstname']);
             $first = $fn;
+            $usual = trim((string) ($p['usual'] ?? ''));
             if ($mode !== 'full') {
                 $parts = preg_split('/\s+/u', $fn);
                 $first = (string) ($parts[0] ?? '');
                 if ($first === '' && trim((string) $p['nickname']) !== '') $first = trim((string) $p['nickname']);
             }
+            if ($usual !== '') $first = $usual;
             if ($mode === 'first') return $first !== '' ? $first : trim((string) $p['lastname']);
             $last = trim(trim((string) $p['lnprefix']) . ' ' . trim((string) $p['lastname']));
             $last = function_exists('mb_strtoupper') ? mb_strtoupper($last, 'UTF-8') : strtoupper($last);
@@ -859,6 +863,7 @@ if (defined('ABSPATH')) {
                 $data->loadPeople($step);
                 $persons = array_values(array_unique(array_merge($persons, $step)));
             }
+            $data->loadUsualNames($o['usual']);   // événement « Surnom » : ce prénom remplace le prénom de l'état civil
             $n = 0;
             foreach ($persons as $pid2) {
                 $p = $data->people[$pid2] ?? null;
@@ -919,7 +924,7 @@ if (defined('ABSPATH')) {
             if (!$root) throw new Exception(tngs_t('Personne introuvable.'));
             $info = [
                 'family' => trim((string) $root['lastname']) !== '' ? (function_exists('mb_strtoupper') ? mb_strtoupper(trim((string) $root['lastname']), 'UTF-8') : strtoupper(trim((string) $root['lastname']))) : '',
-                'root' => trim(self::name($root, 'full')), 'people' => $n, 'gens' => ($data->desc ? max(array_column($data->desc, 'gen')) : 1) + ($data->listed ? 1 : 0),
+                'root' => trim(self::name(array_diff_key($root, ['usual' => 1]), 'full')), 'people' => $n, 'gens' => ($data->desc ? max(array_column($data->desc, 'gen')) : 1) + ($data->listed ? 1 : 0),
             ];
             return [$entries, $info];
         }

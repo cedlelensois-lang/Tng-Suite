@@ -5077,6 +5077,12 @@ msgstr ""
 msgid "Texte de la légende selon la langue du document (laissez vide pour le texte par défaut) :"
 msgstr ""
 
+msgid "Prénom d’usage"
+msgstr ""
+
+msgid "Nom d’un type d’événement TNG (colonne « Type/Description » ou « Affichage »), par exemple « Surnom ». Pour les personnes qui ont cet événement, sa valeur remplace le prénom dans le calendrier. Laissez vide pour désactiver."
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""
