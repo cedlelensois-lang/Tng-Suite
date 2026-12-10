@@ -463,7 +463,7 @@ class TNGBook_Calendar_View {
                 . '<img src="' . $o['logo']['src'] . '" style="width:' . round($lw * $k, 2) . 'mm;height:' . round($lh * $k, 2) . 'mm"></td></tr></table></td>';
         }
         $hd = '<table class="hd"><tr>' . $logo
-            . '<td style="width:' . ($logo ? 171 : 225) . 'mm"><div class="ttl">' . self::h($title) . '</div><div class="sub">' . self::h($sub) . '</div></td>'
+            . '<td style="width:' . ($logo ? 171 : 225) . 'mm"><div class="ttl">' . self::h($title) . '</div>'  . (($o['subtitle'] ?? 1) ? '<div class="sub">' . self::h($sub) . '</div>' : '') . '</td>'
             . '<td style="width:85mm;text-align:center">' . ($art ? '<img src="' . $art . '" style="height:25mm">' : '') . '</td>'
             . '<td style="width:90mm"><div class="yr">' . $Y . '</div></td>'
             . '</tr></table>';
@@ -520,7 +520,7 @@ if (defined('ABSPATH')) {
             return [
                 'personID' => (string) $b['personID'], 'tree' => (string) $b['tree'], 'year' => self::default_year(),
                 'down' => max(1, min(12, (int) ($b['gen_down'] ?: 6))), 'lang' => (string) $b['lang'], 'template' => 'racines', 'format' => TNGBook::mpdf_available() ? 'pdf' : 'html',
-                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'steps' => 0, 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
+                'births' => 1, 'marriages' => 1, 'deaths' => 0, 'spouses' => 1, 'steps' => 0, 'subtitle' => 1, 'dead' => 1, 'living' => $b['living'] === 'include' ? 1 : 0, 'names' => 'short', 'title' => '',
                 'palette' => 'site', 'colors' => [], 'logo' => 'site', 'logo_id' => 0,
             ];
         }
@@ -536,7 +536,7 @@ if (defined('ABSPATH')) {
             $o['lang'] = isset(TNGBook::langs()[$in['lang'] ?? '']) ? $in['lang'] : $d['lang'];
             $o['template'] = isset(TNGBook_Calendar_View::templates()[$in['template'] ?? '']) ? $in['template'] : 'racines';
             $o['format'] = ($in['format'] ?? '') === 'html' ? 'html' : 'pdf';
-            foreach (['births', 'marriages', 'deaths', 'spouses', 'steps', 'dead', 'living'] as $k) $o[$k] = empty($in[$k]) ? 0 : 1;
+            foreach (['births', 'marriages', 'deaths', 'spouses', 'steps', 'subtitle', 'dead', 'living'] as $k) $o[$k] = empty($in[$k]) ? 0 : 1;
             $o['names'] = in_array($in['names'] ?? '', ['full', 'short', 'first'], true) ? $in['names'] : 'short';
             $o['palette'] = in_array($in['palette'] ?? '', ['template', 'site', 'custom'], true) ? $in['palette'] : 'site';
             $o['colors'] = [];
@@ -717,7 +717,7 @@ if (defined('ABSPATH')) {
             $lg = '<select name="' . self::OPT . '[lang]">';
             foreach (TNGBook::langs() as $v => $l) $lg .= '<option value="' . esc_attr($v) . '"' . selected($o['lang'], $v, false) . '>' . esc_html($l) . '</option>';
             self::row('Langue', 'lang', $lg . '</select>');
-            self::row('Titre', 'title', '<input name="' . self::OPT . '[title]" value="' . esc_attr($o['title']) . '" class="regular-text" maxlength="80"><p class="description">' . esc_html(tngs_t('Facultatif. Par défaut : « Anniversaires de la famille NOM ».')) . '</p>');
+            self::row('Titre', 'title', '<input name="' . self::OPT . '[title]" value="' . esc_attr($o['title']) . '" class="regular-text" maxlength="80"><p class="description">' . esc_html(tngs_t('Facultatif. Par défaut : « Anniversaires de la famille NOM ».')) . '</p>' . $chk('subtitle', 'Afficher la ligne sous le titre (« Descendants de … · générations · personnes »)'));
             $fm = '<select name="' . self::OPT . '[format]">';
             if (TNGBook::mpdf_available()) $fm .= '<option value="pdf"' . selected($o['format'], 'pdf', false) . '>' . esc_html(tngs_t('PDF A3 paysage (téléchargement)')) . '</option>';
             $fm .= '<option value="html"' . selected($o['format'], 'html', false) . '>' . esc_html(tngs_t('Page imprimable A3 (Imprimer → Enregistrer en PDF)')) . '</option></select>';
@@ -915,7 +915,7 @@ if (defined('ABSPATH')) {
                 $palette = $o['palette'] === 'site' ? self::site_palette() : ($o['palette'] === 'custom' ? $o['colors'] : []);
                 $view = TNGBook_Calendar_View::render($entries, [
                     'palette' => $palette, 'logo' => self::load_logo($o['logo'], $o['logo_id']),
-                    'year' => $o['year'], 'template' => $o['template'], 'lang' => $o['lang'], 'title' => $o['title'],
+                    'year' => $o['year'], 'template' => $o['template'], 'lang' => $o['lang'], 'title' => $o['title'], 'subtitle' => $o['subtitle'],
                     'family' => $info['family'], 'root' => $info['root'], 'gens' => $info['gens'], 'people' => $info['people'], 'print' => $o['format'] === 'html', 'measure' => $measure,
                 ]);
             } catch (Throwable $e) {

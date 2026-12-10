@@ -5056,6 +5056,9 @@ msgstr ""
 msgid "Inclure les enfants des conjoints nés d’une autre union (beaux-enfants)"
 msgstr ""
 
+msgid "Afficher la ligne sous le titre (« Descendants de … · générations · personnes »)"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

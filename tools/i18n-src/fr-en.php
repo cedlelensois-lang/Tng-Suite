@@ -1694,4 +1694,5 @@ return array(
 	'Texte' => 'Text',
 	'Un logo de la médiathèque' => 'A logo from the media library',
 	'Inclure les enfants des conjoints nés d’une autre union (beaux-enfants)' => 'Include the children of spouses from another union (stepchildren)',
+	'Afficher la ligne sous le titre (« Descendants de … · générations · personnes »)' => 'Show the line under the title (“Descendants of … · generations · people”)',
 );
