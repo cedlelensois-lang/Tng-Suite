@@ -3,7 +3,7 @@ Tags: genealogy, family tree, tng, timeline, statistics
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.4.0
+Stable tag: 3.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,9 @@ Yes, per module, in TNG Suite > General > Modules. A warning and a confirmation 
 Only the plugin's own settings, caches, scheduled task and the tables it created in the WordPress database (`tngi_inbreeding` for the implex module; `tngs_coh_res` and `tngs_coh_key` for the data consistency check). Your TNG data is never touched.
 
 == Changelog ==
+
+= 3.4.1 =
+* Book: the "Life timeline" page can now be set in portrait or landscape (landscape gives a wider timeline on an A4 landscape page).
 
 = 3.4.0 =
 * Book: new optional page "Life timeline" about the starting person: a timeline of their life (birth, marriages, children's births, deaths of parents, spouses and children, with their age), life bars of the close family (parents, spouses, children, brothers and sisters) and the historical periods of their lifetime. Option to add the other events (occupation, residence, custom events…). Texts in French, English, Spanish and Catalan.

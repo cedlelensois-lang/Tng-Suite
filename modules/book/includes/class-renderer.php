@@ -2119,6 +2119,8 @@ class TNGBook_Renderer {
         $rp = $d->people[$root] ?? null;
         if (!$rp || $d->hidden($root) || $d->dropped($root)) return '';
         $other = !empty($o['life_other']);
+        $land = !empty($o['life_land']) && in_array($this->mode, ['pdf', 'html'], true);
+        $W = $land ? 790 : 500;
         $c = $this->colors();
         $d->loadParentFams([$root]);
         $d->loadFamiliesOf([$root]);
@@ -2276,12 +2278,12 @@ class TNGBook_Renderer {
         if ($line2) $meta[] = implode(' · ', $line2);
 
         $title = str_replace('{name}', $this->plain($root), $L['lf_title']);
-        $h = '<div class="part life">' . $this->part('p-life', $title);
+        $h = '<div class="' . ($land && $this->mode === 'pdf' ? '' : 'part ') . 'life' . ($land ? ' land' : '') . '">' . $this->part('p-life', $title);
         foreach ($meta as $m) $h .= '<p class="lfmeta">' . $this->e($m) . '</p>';
-        list($svg, $placed) = TNGBook_Charts::lifeline($ev, $y0, $y1, $btr !== '' ? $by : null, $c, $this->mode, $title, $L['lf_ans']);
+        list($svg, $placed) = TNGBook_Charts::lifeline($ev, $y0, $y1, $btr !== '' ? $by : null, $c, $this->mode, $title, $L['lf_ans'], $W);
         $h .= '<div class="chart">' . $svg . '</div>';
-        if (count($rows) > 1) $h .= '<h3 class="lfh">' . $this->e($L['lf_close']) . '</h3><div class="chart">' . TNGBook_Charts::lifebars($rows, $y0, $y1, $c, $this->mode, $L['lf_close']) . '</div>';
-        if ($per) $h .= '<h3 class="lfh">' . $this->e($L['lf_hist']) . '</h3><div class="chart">' . TNGBook_Charts::lifehist($per, $y0, $y1, $c, $this->mode, $L['lf_hist']) . '</div>';
+        if (count($rows) > 1) $h .= '<h3 class="lfh">' . $this->e($L['lf_close']) . '</h3><div class="chart">' . TNGBook_Charts::lifebars($rows, $y0, $y1, $c, $this->mode, $L['lf_close'], $W) . '</div>';
+        if ($per) $h .= '<h3 class="lfh">' . $this->e($L['lf_hist']) . '</h3><div class="chart">' . TNGBook_Charts::lifehist($per, $y0, $y1, $c, $this->mode, $L['lf_hist'], $W) . '</div>';
         $h .= '<p class="lfmeta lfend">' . $this->e(str_replace('{n}', (string) $placed, $L['lf_events'])) . '</p></div>';
         return $h;
     }
@@ -2694,8 +2696,17 @@ CSS;
         if (!empty($o['life'])) $run('life', function () { return $this->lfPart(); });
         $order = TNGBook::clean_order($o['order'] ?? null);
         $body = ''; $this->toc = $tocPre;
+        $landPdf = $this->mode === 'pdf' && !empty($o['life']) && !empty($o['life_land']) && isset($parts['life']) && $parts['life'] !== '';
+        $afterLand = false;
         foreach ($order as $k) {
             if (!isset($parts[$k])) continue;
+            if ($afterLand && $parts[$k] !== '') {   // retour au portrait : la page paysage a son propre saut de page
+                $body .= '<pagebreak page-selector="norm" />' . preg_replace('/<div class="part(?=[" ])/', '<div class="partx', $parts[$k], 1);   // la page de ce qui suit commence déjà avec le saut « norm »
+                $afterLand = false;
+                foreach ($tocs[$k] as $t) $this->toc[] = $t;
+                continue;
+            }
+            if ($landPdf && $k === 'life') { $body .= '<pagebreak page-selector="lscape" />'; $afterLand = true; }
             $body .= $parts[$k];
             foreach ($tocs[$k] as $t) $this->toc[] = $t;
         }
@@ -2707,7 +2718,7 @@ CSS;
         $toc .= '</div>';
         if ($this->mode === 'pdf') {   // table des matières native de mPDF, avec numéros de page
             $toc = '<tocpagebreak links="on" toc-preHTML="' . htmlspecialchars('<h2 class="part-title">' . $this->e($L['toc']) . '</h2>', ENT_QUOTES, 'UTF-8') . '" />';
-            $body = (string) preg_replace('/<div class="part(?=[" ])/', '<div class="part nopb', $body, 1);   // mPDF saute déjà une page après sa table des matières : sans cela, une page blanche
+            if (!$landPdf || ($order[0] ?? '') !== 'life') $body = (string) preg_replace('/<div class="part(?=[" ])/', '<div class="part nopb', $body, 1);   // mPDF saute déjà une page après sa table des matières : sans cela, une page blanche
         }
 
         $bar = '';
@@ -2725,6 +2736,7 @@ CSS;
 
         $fr = (string) ($this->o['frame'] ?? 'none');
         if (!in_array($fr, ['single', 'double', 'ornate', 'floral', 'leaves'], true)) $fr = 'none';
+        $landCss = $this->mode === 'html' && !empty($o['life']) && !empty($o['life_land']) ? '@page lscape { size: A4 landscape; margin: 1.8cm 2cm 2cm 2cm; } .life.land { page: lscape; }' : '';
         $mark = $pageCover ? '<meta name="tng-cover" content="' . $this->colors()['head'] . ($art === 'page' ? '' : ' ' . $art) . '">' : '';
         $frameDiv = '';
         $frameCss = '';
@@ -2739,7 +2751,7 @@ CSS;
             $frameDiv = '<div class="pageframe"></div>';
         }
         return '<!DOCTYPE html><html lang="' . esc_attr($this->lang) . '"><head><meta charset="utf-8"><title>' . $this->e($title)
-            . '</title><meta name="viewport" content="width=device-width, initial-scale=1">' . $mark . '<style>' . $this->css() . $frameCss . '</style></head><body>' . $frameDiv
+            . '</title><meta name="viewport" content="width=device-width, initial-scale=1">' . $mark . '<style>' . $this->css() . $frameCss . $landCss . '</style></head><body>' . $frameDiv
             . $bar . $front . $notice . $toc . $body . '</body></html>';
     }
 }

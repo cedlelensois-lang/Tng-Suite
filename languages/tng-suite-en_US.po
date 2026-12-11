@@ -5098,6 +5098,12 @@ msgstr "births, marriages and deaths only"
 msgid "avec les autres événements (métier, résidence…)"
 msgstr "with the other events (occupation, residence…)"
 
+msgid "page en portrait"
+msgstr "portrait page"
+
+msgid "page en paysage"
+msgstr "landscape page"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "

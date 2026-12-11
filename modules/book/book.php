@@ -90,7 +90,7 @@ final class TNGBook {
             'personID' => '', 'tree' => '', 'lang' => tngs_lang(),
             'gen_up' => 6, 'gen_down' => 4, 'max_people' => self::MAX_PEOPLE, 'living' => 'anonymize', 'place_parts' => 1,
             // réglages d'un nouveau livre (2.12.0) : contenu complet, modèle Élégant, PDF, contexte historique
-            'photos' => 1, 'spphotos' => 1, 'spfiche' => 1, 'generic' => 1, 'avatar' => 'portrait', 'sources' => 0, 'index' => 1, 'idxn' => 1, 'idxp' => 1, 'notes' => 1, 'military' => 1, 'mpf' => 1, 'mini' => 1, 'imgq' => 0, 'trees' => 1, 'life' => 0, 'life_other' => 0, 'stats' => 1, 'stats_first' => 1, 'stats_last' => 1, 'tlgen' => 1, 'desclist' => 1, 'chrono' => 1, 'kids' => 1, 'histfiche' => 1, 'map' => 1, 'bapt' => 1, 'burial' => 1, 'verbose' => 1, 'country' => 1, 'regions' => 1, 'asclist' => 1, 'resi' => 1, 'sibs' => 0, 'marrage' => 1, 'cous' => 1, 'allunions' => 1, 'order' => ['asc', 'desc', 'stats', 'chrono', 'map', 'idxn', 'idxp', 'src', 'alist', 'dlist'],
+            'photos' => 1, 'spphotos' => 1, 'spfiche' => 1, 'generic' => 1, 'avatar' => 'portrait', 'sources' => 0, 'index' => 1, 'idxn' => 1, 'idxp' => 1, 'notes' => 1, 'military' => 1, 'mpf' => 1, 'mini' => 1, 'imgq' => 0, 'trees' => 1, 'life' => 0, 'life_other' => 0, 'life_land' => 0, 'stats' => 1, 'stats_first' => 1, 'stats_last' => 1, 'tlgen' => 1, 'desclist' => 1, 'chrono' => 1, 'kids' => 1, 'histfiche' => 1, 'map' => 1, 'bapt' => 1, 'burial' => 1, 'verbose' => 1, 'country' => 1, 'regions' => 1, 'asclist' => 1, 'resi' => 1, 'sibs' => 0, 'marrage' => 1, 'cous' => 1, 'allunions' => 1, 'order' => ['asc', 'desc', 'stats', 'chrono', 'map', 'idxn', 'idxp', 'src', 'alist', 'dlist'],
             'title' => '', 'author' => '', 'preface' => '', 'surname' => '', 'surname_title' => '', 'format' => self::mpdf_available() ? 'pdf' : 'html', 'template' => 'elegant', 'frame' => 'single', 'cover_art' => 'color', 'history' => 1, 'history_lists' => [tngs_lang() === 'fr' ? 'tpl-FR' : 'tpl-GB'], 'history_default' => '', 'history_scope' => 'all',
             'colors' => TNGBook_Renderer::defaultColors(),
         ];
@@ -349,7 +349,7 @@ final class TNGBook {
         $out['living_v'] = 1;
         $out['place_parts'] = max(0, min(5, (int) ($in['place_parts'] ?? 2)));
         $out['avatar'] = (($in['avatar'] ?? '') === 'round') ? 'round' : 'portrait';
-        foreach (['life', 'life_other', 'photos', 'spphotos', 'spfiche', 'generic', 'sources', 'idxn', 'idxp', 'notes', 'military', 'mpf', 'mini', 'imgq', 'trees', 'stats', 'stats_first', 'stats_last', 'tlgen', 'desclist', 'kids', 'histfiche', 'chrono', 'history', 'map', 'bapt', 'burial', 'asclist', 'sibs', 'cous', 'allunions'] as $k) {
+        foreach (['life', 'life_other', 'life_land', 'photos', 'spphotos', 'spfiche', 'generic', 'sources', 'idxn', 'idxp', 'notes', 'military', 'mpf', 'mini', 'imgq', 'trees', 'stats', 'stats_first', 'stats_last', 'tlgen', 'desclist', 'kids', 'histfiche', 'chrono', 'history', 'map', 'bapt', 'burial', 'asclist', 'sibs', 'cous', 'allunions'] as $k) {
             $out[$k] = empty($in[$k]) ? 0 : 1;
         }
         if (!array_key_exists('idxn', $in)) $out['idxn'] = $out['idxp'] = empty($in['index']) ? 0 : 1;   // profil d'avant la 2.19.0 : l'ancienne case commande les deux index
@@ -502,7 +502,7 @@ final class TNGBook {
             } else {
                 $row .= '<label style="flex:1;display:flex;align-items:center;gap:8px;white-space:nowrap"><input type="checkbox" name="' . esc_attr(self::OPT . '[' . $name[$k] . ']') . '" value="1"' . checked($on[$k], true, false) . '><span class="tngbook-pl">' . esc_html(tngs_t($lab[$k])) . '</span></label>';
                 if ($k === 'life') {
-                    $row .= '<select name="' . esc_attr(self::OPT) . '[life_other]"><option value="0"' . selected(empty($o['life_other']), true, false) . '>' . esc_html(tngs_t('naissances, mariages et décès seulement')) . '</option><option value="1"' . selected(!empty($o['life_other']), true, false) . '>' . esc_html(tngs_t('avec les autres événements (métier, résidence…)')) . '</option></select>';
+                    $row .= '<select name="' . esc_attr(self::OPT) . '[life_other]"><option value="0"' . selected(empty($o['life_other']), true, false) . '>' . esc_html(tngs_t('naissances, mariages et décès seulement')) . '</option><option value="1"' . selected(!empty($o['life_other']), true, false) . '>' . esc_html(tngs_t('avec les autres événements (métier, résidence…)')) . '</option></select> <select name="' . esc_attr(self::OPT) . '[life_land]"><option value="0"' . selected(empty($o['life_land']), true, false) . '>' . esc_html(tngs_t('page en portrait')) . '</option><option value="1"' . selected(!empty($o['life_land']), true, false) . '>' . esc_html(tngs_t('page en paysage')) . '</option></select>';
                 } elseif ($k === 'chrono') {
                     $row .= '<select name="' . esc_attr(self::OPT) . '[chrono_mode]"><option value="chrono"' . selected(empty($o['history']), true, false) . '>' . esc_html(tngs_t('sans contexte historique')) . '</option><option value="history"' . selected(!empty($o['history']), true, false) . '>' . esc_html(tngs_t('avec contexte historique')) . '</option></select>';
                 } elseif ($tip[$k] !== '') {
@@ -904,7 +904,7 @@ final class TNGBook {
             'root' => $pid, 'up' => $up, 'down' => $down,
             'photos' => (bool) $o['photos'], 'spphotos' => (bool) $o['spphotos'], 'spfiche' => !empty($o['spfiche']), 'generic' => (bool) $o['generic'], 'avatar' => ($o['avatar'] ?? '') === 'round' ? 'round' : 'portrait',
             'sources' => (bool) $o['sources'], 'index' => !empty($o['idxn']) || !empty($o['idxp']), 'idxn' => !empty($o['idxn']), 'idxp' => !empty($o['idxp']),
-            'notes' => (bool) $o['notes'], 'military' => (bool) $o['military'], 'mpf' => !empty($o['mpf']), 'mini' => !empty($o['mini']), 'imgq' => !empty($o['imgq']), 'trees' => !empty($o['trees']), 'life' => !empty($o['life']), 'life_other' => !empty($o['life_other']), 'stats' => !empty($o['stats']), 'stats_first' => !empty($o['stats_first']), 'stats_last' => !empty($o['stats_last']), 'tlgen' => !empty($o['tlgen']), 'desclist' => !empty($o['desclist']), 'chrono' => !empty($o['chrono']), 'map' => !empty($o['map']), 'bapt' => !empty($o['bapt']), 'burial' => !empty($o['burial']), 'verbose' => true, 'country' => true, 'regions' => true, 'asclist' => !empty($o['asclist']), 'resi' => true, 'sibs' => !empty($o['sibs']), 'cous' => !empty($o['cous']), 'allunions' => !empty($o['allunions']), 'marrage' => true,
+            'notes' => (bool) $o['notes'], 'military' => (bool) $o['military'], 'mpf' => !empty($o['mpf']), 'mini' => !empty($o['mini']), 'imgq' => !empty($o['imgq']), 'trees' => !empty($o['trees']), 'life' => !empty($o['life']), 'life_other' => !empty($o['life_other']), 'life_land' => !empty($o['life_land']), 'stats' => !empty($o['stats']), 'stats_first' => !empty($o['stats_first']), 'stats_last' => !empty($o['stats_last']), 'tlgen' => !empty($o['tlgen']), 'desclist' => !empty($o['desclist']), 'chrono' => !empty($o['chrono']), 'map' => !empty($o['map']), 'bapt' => !empty($o['bapt']), 'burial' => !empty($o['burial']), 'verbose' => true, 'country' => true, 'regions' => true, 'asclist' => !empty($o['asclist']), 'resi' => true, 'sibs' => !empty($o['sibs']), 'cous' => !empty($o['cous']), 'allunions' => !empty($o['allunions']), 'marrage' => true,
             'debug' => $debug, 'place_parts' => (int) $o['place_parts'],
             'title' => $o['title'], 'author' => $o['author'], 'preface' => $o['preface'], 'surname' => (string) ($o['surname'] ?? ''), 'surname_title' => (string) ($o['surname_title'] ?? ''), 'colors' => $o['colors'] ?? [],
             'template' => $o['template'] ?? 'classic', 'frame' => in_array($o['frame'] ?? '', ['single', 'double', 'ornate', 'floral', 'leaves'], true) ? $o['frame'] : 'none', 'cover_art' => in_array($o['cover_art'] ?? 'tree', TNGBook_Art::cover_choices(), true) ? $o['cover_art'] : 'tree', 'kids' => !empty($o['kids']), 'histfiche' => !empty($o['histfiche']), 'history' => !empty($o['history']), 'history_lists' => (array) ($o['history_lists'] ?? []), 'history_default' => (string) ($o['history_default'] ?? ''), 'history_scope' => (string) ($o['history_scope'] ?? 'all'), 'order' => self::clean_order($o['order'] ?? null),
@@ -986,10 +986,30 @@ final class TNGBook {
         if (!function_exists('imagecreatetruecolor')) return $html;
         $png = TNGBook_Art::frame($m[1], $m[2]);
         $mpdf->imageVars['tngframe'] = $png;
+        if (strpos($html, 'page-selector="lscape"') !== false) $mpdf->imageVars['tngframeL'] = TNGBook_Art::frame($m[1], $m[2], false, true);   // page de la frise de vie en paysage
         // une règle @page fait perdre à mPDF son pied de page : la numérotation est donc redéclarée par ces règles (à l'intérieur du cadre)
         $ft = 'odd-footer-name: html_tngpf; even-footer-name: html_tngpf; margin-footer: 14mm;';
         $html = str_replace('</style>', '@page { background: url(var:tngframe) no-repeat 0 0; background-image-resize: 6; ' . $ft . ' } @page :first { background: none; ' . $ft . ' }</style>', $html);
         return preg_replace('/<body[^>]*>/', '$0<htmlpagefooter name="tngpf"><div style="text-align:center;font-size:9pt;color:#666666">{PAGENO}</div></htmlpagefooter>', $html, 1);
+    }
+
+    /**
+     * Frise de vie en paysage : des pages nommées (« lscape » pour la page paysage, « norm » pour le retour au portrait) portent leur format,
+     * leurs marges, le cadre éventuel et la numérotation ; les repères <pagebreak page-selector> sont posés par le rendu du livre.
+     */
+    public static function pdf_land(\Mpdf\Mpdf $mpdf, $html) {
+        if (strpos($html, 'page-selector="lscape"') === false) return $html;
+        $ft = 'odd-footer-name: html_tngpf; even-footer-name: html_tngpf; margin-footer: 12mm;';
+        $bgP = isset($mpdf->imageVars['tngframe']) ? 'background: url(var:tngframe) no-repeat 0 0; background-image-resize: 6;' : '';
+        $bgL = isset($mpdf->imageVars['tngframeL']) ? 'background: url(var:tngframeL) no-repeat 0 0; background-image-resize: 6;' : '';
+        $css = '@page lscape { sheet-size: A4-L; margin: 18mm 20mm 20mm 20mm; ' . $bgL . ' ' . $ft . ' } @page norm { sheet-size: A4; margin: 20mm 20mm 22mm 20mm; ' . $bgP . ' ' . $ft . ' }';
+        $pos = strripos($html, '</style>');
+        if ($pos === false) return $html;
+        $html = substr($html, 0, $pos) . $css . substr($html, $pos);
+        if (strpos($html, '<htmlpagefooter name="tngpf">') === false) {
+            $html = preg_replace('/<body[^>]*>/', '$0<htmlpagefooter name="tngpf"><div style="text-align:center;font-size:9pt;color:#666666">{PAGENO}</div></htmlpagefooter>', $html, 1);
+        }
+        return $html;
     }
 
     /** Pochette pleine page : image JPEG posée en fond de la première page seulement (repère <meta name="tng-cover">, retiré avant mPDF). */
@@ -1029,10 +1049,10 @@ final class TNGBook {
         self::pdf_prepare();
         $mpdf = self::pdf_make();
         self::beat('images');
-        $html = self::pdf_images($mpdf, self::pdf_cover($mpdf, self::pdf_frame($mpdf, self::pdf_anchors(self::pdf_smallcaps((string) $html)))));
+        $html = self::pdf_images($mpdf, self::pdf_land($mpdf, self::pdf_cover($mpdf, self::pdf_frame($mpdf, self::pdf_anchors(self::pdf_smallcaps((string) $html))))));
         self::pdf_write($mpdf, $html);
         $html = '';
-        $mpdf->imageVars = array_intersect_key($mpdf->imageVars, ['tngframe' => 1, 'tngcover' => 1]);   // les images sont désormais dans le PDF : mémoire libérée avant l'écriture du fichier
+        $mpdf->imageVars = array_intersect_key($mpdf->imageVars, ['tngframe' => 1, 'tngframeL' => 1, 'tngcover' => 1]);   // les images sont désormais dans le PDF : mémoire libérée avant l'écriture du fichier
         self::beat('output');
         $mpdf->Output($name, $dest);
     }
@@ -1044,7 +1064,7 @@ final class TNGBook {
     public static function pdf_stage_init(&$html) {
         $mpdf = self::pdf_make();
         self::beat('images');
-        $html = self::pdf_images($mpdf, self::pdf_cover($mpdf, self::pdf_frame($mpdf, self::pdf_anchors(self::pdf_smallcaps((string) $html)))));
+        $html = self::pdf_images($mpdf, self::pdf_land($mpdf, self::pdf_cover($mpdf, self::pdf_frame($mpdf, self::pdf_anchors(self::pdf_smallcaps((string) $html))))));
         $pieces = self::pdf_pieces($mpdf, $html);
         $html = '';
         if ($pieces === null) throw new Exception(tngs_t('Le livre n’a pas pu être découpé pour le PDF.'));

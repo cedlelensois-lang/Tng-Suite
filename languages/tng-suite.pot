@@ -5098,6 +5098,12 @@ msgstr ""
 msgid "avec les autres événements (métier, résidence…)"
 msgstr ""
 
+msgid "page en portrait"
+msgstr ""
+
+msgid "page en paysage"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

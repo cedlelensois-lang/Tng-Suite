@@ -168,8 +168,8 @@ class TNGBook_Charts {
     }
 
     /** Échelle commune des trois dessins : année → abscisse. */
-    public static function lx($y, $y0, $y1) {
-        return 104 + 390 * ($y - $y0) / max(1, $y1 - $y0);
+    public static function lx($y, $y0, $y1, $W = 500) {
+        return 104 + ($W - 110) * ($y - $y0) / max(1, $y1 - $y0);
     }
 
     /** Pas des graduations (années). */
@@ -183,12 +183,12 @@ class TNGBook_Charts {
      * $ev : [['y' => année décimale, 'label' => texte, 'k' => b|m|c|d|x|o], …] triés ; $b : année de naissance (graduation des âges) ou null.
      * Retourne [svg, nombre d'événements placés].
      */
-    public static function lifeline(array $ev, $y0, $y1, $b, array $c, $mode, $alt, $ageLbl = 'ans') {
+    public static function lifeline(array $ev, $y0, $y1, $b, array $c, $mode, $alt, $ageLbl = 'ans', $W = 500) {
         $fs = 6.9; $th = 10.2; $maxT = 8;
         $col = ['b' => $c['head'], 'd' => $c['head'], 'm' => '#d58a1d', 'c' => '#5b9a3c', 'x' => '#6f6f6f', 'o' => '#3b78b8'];
         // Placement chronologique : les légendes s'étagent en escalier (les plus récentes plus haut). Si un événement essentiel ne trouve pas de place, on retente sans les « autres événements ».
         usort($ev, function ($p, $q) { return $p['y'] <=> $q['y']; });
-        $run = function (array $list) use ($fs, $maxT, $y0, $y1) {
+        $run = function (array $list) use ($fs, $maxT, $y0, $y1, $W) {
             $items = ['u' => [], 'l' => []];
             $place = [];
             $ok = function ($side, $t, $x0, $x1, $cx) use (&$items) {
@@ -201,12 +201,12 @@ class TNGBook_Charts {
             };
             $turn = 0; $lost = [];
             foreach ($list as $e) {
-                $cx = self::lx($e['y'], $y0, $y1);
+                $cx = self::lx($e['y'], $y0, $y1, $W);
                 $w = self::tw($e['label'], $fs);
                 $opts = [];
                 if ($cx - 2 - $w >= 2) $opts[] = [$cx - 2 - $w, $cx - 2, 'end', $cx - 2];
-                if ($cx + 2 + $w <= 498) $opts[] = [$cx + 2, $cx + 2 + $w, 'start', $cx + 2];
-                if (!$opts) $opts[] = [498 - $w, 498, 'end', 498];
+                if ($cx + 2 + $w <= $W - 2) $opts[] = [$cx + 2, $cx + 2 + $w, 'start', $cx + 2];
+                if (!$opts) $opts[] = [$W - 2 - $w, $W - 2, 'end', $W - 2];
                 $best = null;
                 foreach ([array_slice($opts, 0, 1), $opts] as $try) {   // d'abord la légende à gauche du point, puis (en dernier recours) à droite
                     for ($t = 1; $t <= $maxT && !$best; $t++) {
@@ -236,17 +236,17 @@ class TNGBook_Charts {
         foreach ($place as $p) { if ($p[1] === 'u') $tu = max($tu, $p[2]); else $tl = max($tl, $p[2]); }
         $yA = 6 + max(1, $tu) * $th + 8;
         $H = $yA + 34 + max(1, $tl) * $th + 6;
-        $s = '<rect x="104" y="' . ($yA - 2) . '" width="390" height="4" rx="2" fill="' . self::tint($c['head'], 0.72) . '"/>';
+        $s = '<rect x="104" y="' . ($yA - 2) . '" width="' . ($W - 110) . '" height="4" rx="2" fill="' . self::tint($c['head'], 0.72) . '"/>';
         $step = self::lstep($y0, $y1);
         for ($y = (int) ceil($y0 / $step) * $step; $y <= $y1; $y += $step) {
-            $x = self::lx($y, $y0, $y1);
+            $x = self::lx($y, $y0, $y1, $W);
             $s .= '<line x1="' . round($x, 1) . '" y1="' . ($yA + 2) . '" x2="' . round($x, 1) . '" y2="' . ($yA + 5) . '" stroke="' . $c['meta'] . '" stroke-width="0.6"/>'
                 . '<text x="' . round($x, 1) . '" y="' . ($yA + 13) . '" font-size="6.6" text-anchor="middle" fill="' . $c['meta'] . '">' . $y . '</text>';
         }
         if ($b) {
             $as = ($y1 - $y0) > 40 ? 20 : 10;
             for ($a = $as; $b + $a <= $y1; $a += $as) {
-                $x = self::lx($b + $a, $y0, $y1);
+                $x = self::lx($b + $a, $y0, $y1, $W);
                 $s .= '<text x="' . round($x, 1) . '" y="' . ($yA + 23) . '" font-size="6.2" text-anchor="middle" fill="' . self::tint($c['meta'], 0.35) . '">' . $a . ' ' . self::e($ageLbl) . '</text>';
             }
         }
@@ -258,50 +258,50 @@ class TNGBook_Charts {
                 . '<text x="' . round($tx, 1) . '" y="' . round($ty, 1) . '" font-size="' . $fs . '" text-anchor="' . $anchor . '" fill="' . $c['text'] . '"' . ($e['k'] === 'b' || $e['k'] === 'd' ? ' font-weight="bold"' : '') . '>' . self::e($e['label']) . '</text>';
         }
         foreach ($place as $p) $s .= '<circle cx="' . round($p[3], 1) . '" cy="' . $yA . '" r="3" fill="' . ($col[$p[0]['k']] ?? $c['head']) . '" stroke="#ffffff" stroke-width="0.8"/>';
-        return [self::wrap($s, 500, (int) $H, $mode, $alt), count($place), $dropped];
+        return [self::wrap($s, $W, (int) $H, $mode, $alt, $W * 0.032), count($place), $dropped];
     }
 
     /**
      * Barres de vie de la famille proche. $rows : [['label', 'b' => année, 'd' => année|null (vivant ou inconnu), 'k' => par|self|sp|kid|sib, 'txt' => texte dans la barre], …].
      */
-    public static function lifebars(array $rows, $y0, $y1, array $c, $mode, $alt) {
-        $rh = 11; $top = 4; $fs = 6.8;
+    public static function lifebars(array $rows, $y0, $y1, array $c, $mode, $alt, $W = 500) {
+        $rh = $W > 500 ? 9.4 : 11; $top = 4; $fs = 6.8; $bh = $rh - 2.6;
         $fill = ['par' => ['#8c7b6f', '#ffffff'], 'self' => [self::tint($c['head'], 0.45), '#1f2a24'], 'sp' => ['#c9962b', '#ffffff'], 'kid' => [self::tint($c['head'], 0.62), '#1f2a24'], 'sib' => ['#6f8f3a', '#ffffff']];
         $H = $top + count($rows) * $rh + 4;
         $s = '';
         $step = self::lstep($y0, $y1);
         for ($y = (int) ceil($y0 / $step) * $step; $y <= $y1; $y += $step) {
-            $x = self::lx($y, $y0, $y1);
+            $x = self::lx($y, $y0, $y1, $W);
             $s .= '<line x1="' . round($x, 1) . '" y1="1" x2="' . round($x, 1) . '" y2="' . ($H - 2) . '" stroke="' . self::tint($c['tree'], 0.7) . '" stroke-width="0.5"/>';
         }
         foreach ($rows as $i => $r) {
             $y = $top + $i * $rh;
             list($bg, $fg) = $fill[$r['k']] ?? $fill['kid'];
-            $xa = self::lx(max($r['b'], $y0), $y0, $y1);
-            $xb = self::lx($r['d'] !== null ? min($r['d'], $y1) : $y1, $y0, $y1);
+            $xa = self::lx(max($r['b'], $y0), $y0, $y1, $W);
+            $xb = self::lx($r['d'] !== null ? min($r['d'], $y1) : $y1, $y0, $y1, $W);
             $xb = max($xb, $xa + 3);
-            $s .= '<text x="100" y="' . ($y + 7.6) . '" font-size="' . $fs . '" text-anchor="end" fill="' . $c['text'] . '"' . ($r['k'] === 'self' ? ' font-weight="bold"' : '') . '>' . self::e(self::cut($r['label'], $fs, 98)) . '</text>'
-                . '<rect x="' . round($xa, 1) . '" y="' . ($y + 1) . '" width="' . round($xb - $xa, 1) . '" height="8.4" rx="1.4" fill="' . $bg . '"/>';
+            $s .= '<text x="100" y="' . ($y + $rh / 2 + 2.6) . '" font-size="' . $fs . '" text-anchor="end" fill="' . $c['text'] . '"' . ($r['k'] === 'self' ? ' font-weight="bold"' : '') . '>' . self::e(self::cut($r['label'], $fs, 98)) . '</text>'
+                . '<rect x="' . round($xa, 1) . '" y="' . ($y + 1) . '" width="' . round($xb - $xa, 1) . '" height="' . $bh . '" rx="1.4" fill="' . $bg . '"/>';
             $tw = self::tw($r['txt'], 6.3);
-            if ($tw + 5 <= $xb - $xa) $s .= '<text x="' . round($xa + 3, 1) . '" y="' . ($y + 7) . '" font-size="6.3" font-weight="bold" fill="' . $fg . '">' . self::e($r['txt']) . '</text>';
-            elseif ($xb + 3 + $tw <= 498) $s .= '<text x="' . round($xb + 3, 1) . '" y="' . ($y + 7) . '" font-size="6.3" fill="' . $c['meta'] . '">' . self::e($r['txt']) . '</text>';
+            if ($tw + 5 <= $xb - $xa) $s .= '<text x="' . round($xa + 3, 1) . '" y="' . ($y + $rh / 2 + 2.1) . '" font-size="6.3" font-weight="bold" fill="' . $fg . '">' . self::e($r['txt']) . '</text>';
+            elseif ($xb + 3 + $tw <= $W - 2) $s .= '<text x="' . round($xb + 3, 1) . '" y="' . ($y + $rh / 2 + 2.1) . '" font-size="6.3" fill="' . $c['meta'] . '">' . self::e($r['txt']) . '</text>';
         }
-        return self::wrap($s, 500, (int) $H, $mode, $alt);
+        return self::wrap($s, $W, (int) $H, $mode, $alt, $W * 0.032);
     }
 
     /** Périodes historiques : [['label' => texte, 'a' => année début, 'b' => année fin], …]. */
-    public static function lifehist(array $per, $y0, $y1, array $c, $mode, $alt) {
+    public static function lifehist(array $per, $y0, $y1, array $c, $mode, $alt, $W = 500) {
         $rh = 10.5; $fs = 6.8;
         $H = 4 + count($per) * $rh + 3;
         $s = '';
         foreach ($per as $i => $r) {
             $y = 4 + $i * $rh;
-            $xa = self::lx(max($r['a'], $y0), $y0, $y1); $xb = max(self::lx(min($r['b'], $y1), $y0, $y1), $xa + 3);
+            $xa = self::lx(max($r['a'], $y0), $y0, $y1, $W); $xb = max(self::lx(min($r['b'], $y1), $y0, $y1, $W), $xa + 3);
             $s .= '<rect x="' . round($xa, 1) . '" y="' . ($y + 1) . '" width="' . round($xb - $xa, 1) . '" height="7" rx="1.4" fill="#ecd9a8"/>';
             $tw = self::tw($r['label'], $fs);
-            if ($xb + 4 + $tw <= 498) $s .= '<text x="' . round($xb + 4, 1) . '" y="' . ($y + 7) . '" font-size="' . $fs . '" fill="' . $c['text'] . '">' . self::e($r['label']) . '</text>';
+            if ($xb + 4 + $tw <= $W - 2) $s .= '<text x="' . round($xb + 4, 1) . '" y="' . ($y + 7) . '" font-size="' . $fs . '" fill="' . $c['text'] . '">' . self::e($r['label']) . '</text>';
             else $s .= '<text x="' . round(max($xa - 4, 4 + $tw) , 1) . '" y="' . ($y + 7) . '" font-size="' . $fs . '" text-anchor="end" fill="' . $c['text'] . '">' . self::e($r['label']) . '</text>';
         }
-        return self::wrap($s, 500, (int) $H, $mode, $alt);
+        return self::wrap($s, $W, (int) $H, $mode, $alt, $W * 0.032);
     }
 }

@@ -785,10 +785,11 @@ class TNGBook_Art {
      * Cadre de page : PNG transparent. $style : single | double | ornate. $box = false : page A4 entière (filet à 12 mm du bord) ;
      * $box = true : seulement le rectangle du cadre (pour la page imprimable).
      */
-    public static function frame($style, $hex, $box = false) {
+    public static function frame($style, $hex, $box = false, $land = false) {
         $dpi = 200;
         $mm = function ($v) use ($dpi) { return (int) round($v / 25.4 * $dpi); };
         $pw = $box ? 186 : 210; $ph = $box ? 273 : 297;
+        if ($land) { $t = $pw; $pw = $ph; $ph = $t; }
         $w = $mm($pw); $h = $mm($ph);
         $im = self::canvas($w, $h);
         $col = self::rgb($im, $hex);

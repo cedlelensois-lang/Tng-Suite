@@ -1708,4 +1708,6 @@ return array(
 	'Une page sur la personne de départ : frise de sa vie (naissance, mariages, naissances des enfants, décès des proches), barres de vie de la famille proche et contexte historique' => 'A page about the starting person: timeline of their life (birth, marriages, children\'s births, deaths of relatives), life bars of the close family and historical context',
 	'naissances, mariages et décès seulement' => 'births, marriages and deaths only',
 	'avec les autres événements (métier, résidence…)' => 'with the other events (occupation, residence…)',
+	'page en portrait' => 'portrait page',
+	'page en paysage' => 'landscape page',
 );
