@@ -203,6 +203,24 @@ class TNGBook_History {
         return array_merge($out, $com);
     }
 
+    /**
+     * Listes qui concernent vraiment un lieu (frise de vie) : celles dont un mot-clé est un élément du lieu, plus celles sans mot-clé.
+     * Contrairement à pick(), aucune liste d'un autre pays n'est choisie par défaut : lieu inconnu ou sans liste correspondante = rien.
+     */
+    public static function pick_place(array $sets, $place) {
+        $norm = [];
+        foreach (array_map('trim', explode(',', (string) $place)) as $part) {
+            $n = self::norm($part);
+            if ($n !== '') $norm[] = $n;
+        }
+        $out = [];
+        foreach ($sets as $s) {
+            if (!$s['match']) { $out[] = $s; continue; }
+            foreach ($norm as $n) if (in_array($n, $s['match'], true)) { $out[] = $s; break; }
+        }
+        return $out;
+    }
+
     /** Événements d'un pays : liste de [année, mois, jour, texte français, texte anglais] (mois / jour 0 = inconnu). */
     public static function events($code) {
         static $all = null;

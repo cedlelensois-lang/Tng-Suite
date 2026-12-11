@@ -291,7 +291,7 @@ class TNGBook_Charts {
 
     /** Périodes historiques : [['label' => texte, 'a' => année début, 'b' => année fin], …]. */
     public static function lifehist(array $per, $y0, $y1, array $c, $mode, $alt, $W = 500) {
-        $rh = 10.5; $fs = 6.8;
+        $rh = $W > 500 ? 8.6 : 10.5; $fs = 6.8;
         $H = 4 + count($per) * $rh + 3;
         $s = '';
         foreach ($per as $i => $r) {

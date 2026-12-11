@@ -2237,7 +2237,7 @@ class TNGBook_Renderer {
         $per = [];
         {   // toujours affichés (listes de faits cochées dans les réglages historiques), sans dépendre des autres options de contexte
             $merged = []; $pts = [];
-            foreach (TNGBook_History::pick($this->histSets(), $bpl, (string) ($o['history_default'] ?? ''), (string) ($o['history_scope'] ?? 'all')) as $set) {
+            foreach (TNGBook_History::pick_place($this->histSets(), $bpl) as $set) {   // faits du pays de naissance de la personne, dans la langue du livre (listes fournies)
                 $merged = array_merge($merged, $set['periods']);
                 foreach ((array) ($set['events'] ?? []) as $ev1) {
                     $ey = (int) $ev1[0];
@@ -2250,9 +2250,12 @@ class TNGBook_Renderer {
                 $per[] = ['label' => self::cap($pp[2]) . ' (' . ($a === $b2 ? $a : $a . '-' . $b2) . ')', 'a' => $a, 'b' => $b2 + 1];
             }
             usort($per, function ($a, $b) { return $a['a'] <=> $b['a']; });
-            $per = array_slice($per, 0, 9);
             usort($pts, function ($a, $b) { return $a['k'] <=> $b['k']; });
-            $per = array_merge($per, array_slice($pts, 0, 14));   // puis les faits datés de la vie de la personne
+            // tout doit tenir sur la page : budget de lignes (barres de la famille comprises), périodes d'abord puis faits datés
+            $budget = max(3, (int) floor($land ? (4.8 - 0.30 * count($rows)) / 0.275 : (12.5 - 0.35 * count($rows)) / 0.336));   // hauteur restante (cm) / hauteur d'une ligne
+            $nPer = min(count($per), max(2, (int) floor($budget / 3)));
+            $per = array_slice($per, 0, $nPer);
+            $per = array_merge($per, array_slice($pts, 0, max(0, $budget - $nPer)));
         }
 
         // lignes de résumé
