@@ -2128,14 +2128,14 @@ class TNGBook_Renderer {
         $father = $mother = '';
         if ($pf && isset($d->fams[$pf])) { $father = (string) $d->fams[$pf]['husband']; $mother = (string) $d->fams[$pf]['wife']; }
         $unions = [];
-        $kids = [];
+        $kids = []; $kidSp = [];
         foreach ($d->famsOf[$root] ?? [] as $fid) {
             $f = $d->fams[$fid] ?? null;
             if (!$f) continue;
             $sp = (string) ($f['husband'] === $root ? $f['wife'] : $f['husband']);
             $div = (self::pd($f['divdatetr'] ?? '') !== null) || trim((string) ($f['divdate'] ?? '')) !== '';
             $unions[] = ['fid' => $fid, 'sp' => $sp, 'f' => $f, 'div' => $div, 'tr' => (string) ($f['marrdatetr'] ?? '')];
-            foreach ($d->kidsOf[$fid] ?? [] as $k) if ($k !== '' && $k !== $root && !in_array($k, $kids, true)) $kids[] = $k;
+            foreach ($d->kidsOf[$fid] ?? [] as $k) if ($k !== '' && $k !== $root && !in_array($k, $kids, true)) { $kids[] = $k; $kidSp[$k] = $sp; }   // l'autre parent de chaque enfant (remariages)
         }
         usort($unions, function ($a, $b) { return ($a['tr'] === '' || strpos($a['tr'], '0000') === 0 ? '9999' : $a['tr']) <=> ($b['tr'] === '' || strpos($b['tr'], '0000') === 0 ? '9999' : $b['tr']); });
         $sibs = $d->siblingsOf($root);
@@ -2165,7 +2165,8 @@ class TNGBook_Renderer {
         foreach ($kids as $k) {
             if (!$ok($k)) continue;
             list($ktr) = $this->lfBirth($k);
-            if ($ktr !== '') $add($ktr, str_replace('{n}', $this->lfFirst($k), $L['lf_kid']), 'c');
+            $with = count($unions) > 1 && !empty($kidSp[$k]) && $ok($kidSp[$k]) ? $this->lfFirst($kidSp[$k]) : '';   // plusieurs unions : avec qui
+            if ($ktr !== '') $add($ktr, $with !== '' ? str_replace(['{n}', '{p}'], [$this->lfFirst($k), $with], $L['lf_kid_with']) : str_replace('{n}', $this->lfFirst($k), $L['lf_kid']), 'c');
         }
         if ($dtr !== '') { list(, $dpl) = $this->lfDeath($root); $add($dtr, $L['lf_died'] . $at($dpl), 'd'); }
         $relDeath = function ($pid, $word) use ($ok, $add, $L, $pre, $fullName) {
@@ -2224,10 +2225,17 @@ class TNGBook_Renderer {
             $rows[] = ['label' => $this->lfRowName($pid), 'b' => $b, 'd' => $e, 'k' => $kind, 'txt' => $txt];
         };
         $row($father, 'par'); $row($mother, 'par'); $row($root, 'self');
-        foreach ($unions as $u) $row($u['sp'], 'sp');
-        $kk = $kids;
-        usort($kk, function ($a, $b) { return strcmp($this->lfBirth($a)[0] ?: '9999', $this->lfBirth($b)[0] ?: '9999'); });
-        foreach ($kk as $k) $row($k, 'kid');
+        $byBirth = function (array $l) { usort($l, function ($a, $b) { return strcmp($this->lfBirth($a)[0] ?: '9999', $this->lfBirth($b)[0] ?: '9999'); }); return $l; };
+        $placed = [];
+        foreach ($unions as $u) {   // chaque conjoint suivi de ses enfants (remariages : les enfants de chaque union restent sous leur parent)
+            $row($u['sp'], 'sp');
+            $mine = [];
+            foreach ($kids as $k) if (($kidSp[$k] ?? '') === $u['sp'] && !isset($placed[$k])) { $mine[] = $k; $placed[$k] = 1; }
+            foreach ($byBirth($mine) as $k) $row($k, 'kid');
+        }
+        $rest = [];
+        foreach ($kids as $k) if (!isset($placed[$k])) $rest[] = $k;
+        foreach ($byBirth($rest) as $k) $row($k, 'kid');
         $ss = $sibs;
         usort($ss, function ($a, $b) { return strcmp($this->lfBirth($a)[0] ?: '9999', $this->lfBirth($b)[0] ?: '9999'); });
         foreach ($ss as $sb) $row($sb, 'sib');
