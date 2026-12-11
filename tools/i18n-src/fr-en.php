@@ -1704,4 +1704,8 @@ return array(
 	'Prénom d’usage' => 'Usual first name',
 	'Nom d’un type d’événement TNG (colonne « Type/Description » ou « Affichage »), par exemple « Surnom ». Pour les personnes qui ont cet événement, sa valeur remplace le prénom dans le calendrier. Laissez vide pour désactiver.' => 'Name of a TNG event type (“Type/Description” or “Display” column), for example “Nickname”. For people who have this event, its value replaces the first name in the calendar. Leave empty to turn off.',
 	'Ajouter les frères et sœurs de la personne (demi-frères et demi-sœurs compris) et leurs descendants' => 'Add the person’s brothers and sisters (including half-siblings) and their descendants',
+	'Frise de vie de la personne étudiée' => 'Life timeline of the person studied',
+	'Une page sur la personne de départ : frise de sa vie (naissance, mariages, naissances des enfants, décès des proches), barres de vie de la famille proche et contexte historique' => 'A page about the starting person: timeline of their life (birth, marriages, children\'s births, deaths of relatives), life bars of the close family and historical context',
+	'naissances, mariages et décès seulement' => 'births, marriages and deaths only',
+	'avec les autres événements (métier, résidence…)' => 'with the other events (occupation, residence…)',
 );

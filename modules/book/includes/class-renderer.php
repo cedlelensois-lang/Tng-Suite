@@ -2058,6 +2058,238 @@ class TNGBook_Renderer {
     }
 
     /** Chronologie familiale : naissances, mariages et décès des personnes du livre, classés par date et regroupés par décennie. */
+    /* ---------- Frise de vie de la personne étudiée ---------- */
+
+    /** Année décimale d'une date triable (mois et jour inconnus : milieu de l'année), ou null. */
+    private function lfDec($tr) {
+        $p = self::pd($tr);
+        if (!$p) return null;
+        return $p[0] + ($p[1] ? ($p[1] - 1) / 12 + ($p[2] ? ($p[2] - 1) / 365 : 0.04) : 0.5);
+    }
+
+    /** Âge en années entre deux dates triables, ou null. */
+    private function lfAge($btr, $tr) {
+        $b = self::pd($btr); $e = self::pd($tr);
+        if (!$b || !$e) return null;
+        $a = $e[0] - $b[0];
+        if ($b[1] && $e[1] && ($e[1] < $b[1] || ($e[1] === $b[1] && $b[2] && $e[2] && $e[2] < $b[2]))) $a--;
+        return $a >= 0 ? $a : null;
+    }
+
+    private function lfAgeTxt($a) {
+        return $a === 1 ? $this->L['lf_age1'] : str_replace('{n}', (string) $a, $this->L['lf_agen']);
+    }
+
+    /** [date triable, lieu] de naissance (à défaut du baptême). */
+    private function lfBirth($pid) {
+        $p = $this->d->people[$pid] ?? null;
+        if (!$p) return ['', ''];
+        if (trim((string) $p['birthdate']) !== '' && self::pd($p['birthdatetr'])) return [$p['birthdatetr'], (string) $p['birthplace']];
+        if (self::pd($p['baptdatetr'] ?? '')) return [$p['baptdatetr'], (string) ($p['baptplace'] ?? '')];
+        return ['', ''];
+    }
+
+    /** [date triable, lieu] de décès (à défaut de l'inhumation). */
+    private function lfDeath($pid) {
+        $p = $this->d->people[$pid] ?? null;
+        if (!$p) return ['', ''];
+        if (trim((string) $p['deathdate']) !== '' && self::pd($p['deathdatetr'])) return [$p['deathdatetr'], (string) $p['deathplace']];
+        if (self::pd($p['burialdatetr'] ?? '')) return [$p['burialdatetr'], (string) ($p['burialplace'] ?? '')];
+        return ['', ''];
+    }
+
+    private function lfFirst($pid) {
+        $p = $this->d->people[$pid] ?? null;
+        if (!$p) return '';
+        $f = preg_split('/\s+/u', trim(str_replace('"', '', (string) $p['firstname'])));
+        return (string) ($f[0] ?? '') !== '' ? $f[0] : trim((string) $p['lastname']);
+    }
+
+    private function lfRowName($pid) {
+        $p = $this->d->people[$pid] ?? null;
+        if (!$p) return '';
+        $last = mb_strtoupper(trim(trim((string) $p['lnprefix']) . ' ' . trim((string) $p['lastname'])));
+        return trim($last . ' ' . $this->lfFirst($pid));
+    }
+
+    private function lfPart() {
+        $d = $this->d; $L = $this->L; $o = $this->o;
+        $root = (string) ($o['root'] ?? '');
+        $d->loadPeople([$root]);
+        $rp = $d->people[$root] ?? null;
+        if (!$rp || $d->hidden($root) || $d->dropped($root)) return '';
+        $other = !empty($o['life_other']);
+        $c = $this->colors();
+        $d->loadParentFams([$root]);
+        $d->loadFamiliesOf([$root]);
+        $pf = $d->parentFam[$root] ?? null;
+        $father = $mother = '';
+        if ($pf && isset($d->fams[$pf])) { $father = (string) $d->fams[$pf]['husband']; $mother = (string) $d->fams[$pf]['wife']; }
+        $unions = [];
+        $kids = [];
+        foreach ($d->famsOf[$root] ?? [] as $fid) {
+            $f = $d->fams[$fid] ?? null;
+            if (!$f) continue;
+            $sp = (string) ($f['husband'] === $root ? $f['wife'] : $f['husband']);
+            $div = (self::pd($f['divdatetr'] ?? '') !== null) || trim((string) ($f['divdate'] ?? '')) !== '';
+            $unions[] = ['fid' => $fid, 'sp' => $sp, 'f' => $f, 'div' => $div, 'tr' => (string) ($f['marrdatetr'] ?? '')];
+            foreach ($d->kidsOf[$fid] ?? [] as $k) if ($k !== '' && $k !== $root && !in_array($k, $kids, true)) $kids[] = $k;
+        }
+        usort($unions, function ($a, $b) { return ($a['tr'] === '' || strpos($a['tr'], '0000') === 0 ? '9999' : $a['tr']) <=> ($b['tr'] === '' || strpos($b['tr'], '0000') === 0 ? '9999' : $b['tr']); });
+        $sibs = $d->siblingsOf($root);
+        $all = array_values(array_unique(array_filter(array_merge([$father, $mother], array_column($unions, 'sp'), $kids, $sibs))));
+        $d->loadPeople($all);
+        $ok = function ($x) use ($d) { return $x !== '' && isset($d->people[$x]) && !$d->hidden($x) && !$d->dropped($x); };
+        $sex = $this->sx($rp['sex']);
+        $poss = (array) ($L['lf_poss'] ?? []);
+        $pre = (string) ($poss[$sex] ?? '');
+        $rel = (array) $L['lf_rel'];
+        $at = function ($pl) use ($L) { $pl = trim((string) $pl); return $pl !== '' ? ' ' . str_replace('{p}', $this->placeShort($pl), $L['lf_at']) : ''; };
+        $fullName = function ($pid) { return $this->plain($pid); };
+
+        list($btr, $bpl) = $this->lfBirth($root);
+        list($dtr) = $this->lfDeath($root);
+        $by = $this->lfDec($btr);
+        $dy = $this->lfDec($dtr);
+        $now = (int) gmdate('Y');
+
+        $E = [];   // ['y' => année décimale, 'tr' => date triable, 'text' => texte, 'k' => genre]
+        $add = function ($tr, $text, $k) use (&$E) { $y = $this->lfDec($tr); if ($y !== null) $E[] = ['y' => $y, 'tr' => $tr, 'text' => $text, 'k' => $k]; };
+        if ($btr !== '') $add($btr, $L['lf_born'] . $at($bpl), 'b');
+        foreach ($unions as $u) {
+            $nm = $ok($u['sp']) ? $fullName($u['sp']) : '';
+            $add($u['tr'], ($nm !== '' ? str_replace('{n}', $nm, $L['lf_marr_with']) : $L['lf_marr']) . $at($u['f']['marrplace'] ?? ''), 'm');
+        }
+        foreach ($kids as $k) {
+            if (!$ok($k)) continue;
+            list($ktr) = $this->lfBirth($k);
+            if ($ktr !== '') $add($ktr, str_replace('{n}', $this->lfFirst($k), $L['lf_kid']), 'c');
+        }
+        if ($dtr !== '') { list(, $dpl) = $this->lfDeath($root); $add($dtr, $L['lf_died'] . $at($dpl), 'd'); }
+        $relDeath = function ($pid, $word) use ($ok, $add, $L, $pre, $fullName) {
+            if (!$ok($pid)) return;
+            list($tr) = $this->lfDeath($pid);
+            if ($tr !== '') $add($tr, str_replace(['{r}', '{n}'], [$pre . $word, $fullName($pid)], $L['lf_died_rel']), 'x');
+        };
+        $relDeath($father, $rel['father']);
+        $relDeath($mother, $rel['mother']);
+        foreach ($unions as $u) {
+            if ($u['div'] || !$ok($u['sp'])) continue;
+            $ssx = $this->sx($d->people[$u['sp']]['sex']);
+            $relDeath($u['sp'], $ssx === 'M' ? $rel['husband'] : ($ssx === 'F' ? $rel['wife'] : $rel['spouse']));
+        }
+        foreach ($kids as $k) {
+            if (!$ok($k)) continue;
+            $ks = $this->sx($d->people[$k]['sex']);
+            $relDeath($k, $ks === 'M' ? $rel['son'] : ($ks === 'F' ? $rel['daughter'] : $rel['child']));
+        }
+        if ($other) {
+            if (self::pd($rp['baptdatetr'] ?? '') && $rp['baptdatetr'] !== $btr) $add($rp['baptdatetr'], $L['lf_bapt'] . $at($rp['baptplace'] ?? ''), 'o');
+            if (self::pd($rp['burialdatetr'] ?? '') && $rp['burialdatetr'] !== $dtr) $add($rp['burialdatetr'], $L['lf_buried'] . $at($rp['burialplace'] ?? ''), 'o');
+            foreach ($d->loadLifeEvents($root, (string) ($o['usual'] ?? '')) as $ev) {
+                $txt = $ev['type'] . ($ev['info'] !== '' ? $this->lfSep() . $ev['info'] : $at($ev['place']));
+                if (mb_strlen($txt) > 64) $txt = mb_substr($txt, 0, 63) . '…';
+                $add($ev['tr'], $txt, 'o');
+            }
+        }
+        if ($by === null && $E) { usort($E, function ($a, $b) { return $a['y'] <=> $b['y']; }); $by = floor($E[0]['y']); }
+        if ($by === null) return '';
+        $y0 = (int) floor($by);
+        $y1 = $dy !== null ? (int) ceil($dy) + 2 : $now + 1;
+        if ($y1 < $y0 + 6) $y1 = $y0 + 6;
+        $ev = [];
+        foreach ($E as $e) {
+            if ($e['y'] < $y0 || $e['y'] > $y1 - 0.5 + ($dy !== null ? 1 : 0)) continue;
+            $yr = (int) floor($e['y']);
+            $age = $btr !== '' && $e['k'] !== 'b' ? $this->lfAge($btr, $e['tr']) : null;
+            $ev[] = ['y' => $e['y'], 'k' => $e['k'], 'label' => $yr . ' · ' . $e['text'] . ($age !== null ? ' · ' . $this->lfAgeTxt($age) : '')];
+        }
+        usort($ev, function ($a, $b) { return $a['y'] <=> $b['y']; });
+
+        // lignes de la famille proche
+        $rows = [];
+        $row = function ($pid, $kind) use (&$rows, $ok, $y1, $now) {
+            if (!$ok($pid)) return;
+            list($btr2) = $this->lfBirth($pid);
+            $b = $this->lfDec($btr2);
+            if ($b === null) return;
+            list($dtr2) = $this->lfDeath($pid);
+            $dd = $this->lfDec($dtr2);
+            $by2 = (int) floor($b);
+            if ($dd !== null) { $txt = $by2 . '-' . (int) floor($dd); $e = $dd; }
+            elseif ($by2 + 105 < $now) { $txt = $by2 . '-?'; $e = $b + 85; }
+            else { $txt = '* ' . $by2; $e = null; }
+            $rows[] = ['label' => $this->lfRowName($pid), 'b' => $b, 'd' => $e, 'k' => $kind, 'txt' => $txt];
+        };
+        $row($father, 'par'); $row($mother, 'par'); $row($root, 'self');
+        foreach ($unions as $u) $row($u['sp'], 'sp');
+        $kk = $kids;
+        usort($kk, function ($a, $b) { return strcmp($this->lfBirth($a)[0] ?: '9999', $this->lfBirth($b)[0] ?: '9999'); });
+        foreach ($kk as $k) $row($k, 'kid');
+        $ss = $sibs;
+        usort($ss, function ($a, $b) { return strcmp($this->lfBirth($a)[0] ?: '9999', $this->lfBirth($b)[0] ?: '9999'); });
+        foreach ($ss as $sb) $row($sb, 'sib');
+        $rows = array_slice($rows, 0, 36);
+
+        // contexte historique
+        $per = [];
+        if (!empty($o['history']) || !empty($o['histfiche'])) {
+            $merged = [];
+            foreach (TNGBook_History::pick($this->histSets(), $bpl, (string) ($o['history_default'] ?? ''), (string) ($o['history_scope'] ?? 'all')) as $set) $merged = array_merge($merged, $set['periods']);
+            foreach (TNGBook_History::merge_periods($merged) as $pp) {
+                $a = (int) substr($pp[0], 0, 4); $b2 = (int) substr($pp[1], 0, 4);
+                if ($a > $y1 || $b2 < $y0) continue;
+                $per[] = ['label' => self::cap($pp[2]) . ' (' . ($a === $b2 ? $a : $a . '-' . $b2) . ')', 'a' => $a, 'b' => $b2 + 1];
+            }
+            usort($per, function ($a, $b) { return $a['a'] <=> $b['a']; });
+            $per = array_slice($per, 0, 9);
+        }
+
+        // lignes de résumé
+        $meta = [];
+        $line1 = [];
+        $line1[] = '* ' . (int) floor($by) . ($dy !== null ? ' † ' . (int) floor($dy) : '');
+        $job = $d->occ[$root][0] ?? '';
+        if ($job !== '') $line1[] = $job;
+        $meta[] = implode(' · ', $line1);
+        $line2 = [];
+        $ages = [];
+        foreach ($unions as $u) { $ag = $this->lfAge($btr, $u['tr']); if ($ag !== null) $ages[] = $ag; }
+        if ($unions && $ages) {
+            $t = str_replace('{n}', $this->lfAgeTxt($ages[0]), (string) ($L['lf_wed'][$sex] ?? $L['lf_wed']['U']));
+            if (count($unions) > 1) { $n1 = count($unions) - 1; $t .= ' (' . str_replace('{n}', (string) $n1, $L['lf_then'][$n1 === 1 ? 0 : 1]) . ')'; }
+            $line2[] = $t;
+        }
+        if ($kids) {
+            $ka = [];
+            foreach ($kids as $k) { if (!$ok($k)) continue; $ag = $this->lfAge($btr, $this->lfBirth($k)[0]); if ($ag !== null) $ka[] = $ag; }
+            $t = str_replace('{n}', (string) count($kids), $L['lf_kids'][count($kids) === 1 ? 0 : 1]);
+            if ($ka) $t .= str_replace(['{a}', '{b}'], [(string) min($ka), (string) max($ka)], min($ka) === max($ka) ? $L['lf_kids_one'] : $L['lf_kids_range']);
+            $line2[] = $t;
+        }
+        $last = $unions ? end($unions) : null;
+        if ($last && !$last['div'] && $ok($last['sp'])) {
+            $sd = $this->lfDeath($last['sp'])[0];
+            $age = $sd !== '' ? $this->lfAge($btr, $sd) : null;
+            if ($age !== null && ($dtr === '' || strcmp($sd, $dtr) < 0)) $line2[] = str_replace('{n}', $this->lfAgeTxt($age), (string) ($L['lf_widow'][$sex] ?? $L['lf_widow']['U']));
+        }
+        if ($line2) $meta[] = implode(' · ', $line2);
+
+        $title = str_replace('{name}', $this->plain($root), $L['lf_title']);
+        $h = '<div class="part life">' . $this->part('p-life', $title);
+        foreach ($meta as $m) $h .= '<p class="lfmeta">' . $this->e($m) . '</p>';
+        list($svg, $placed) = TNGBook_Charts::lifeline($ev, $y0, $y1, $btr !== '' ? $by : null, $c, $this->mode, $title, $L['lf_ans']);
+        $h .= '<div class="chart">' . $svg . '</div>';
+        if (count($rows) > 1) $h .= '<h3 class="lfh">' . $this->e($L['lf_close']) . '</h3><div class="chart">' . TNGBook_Charts::lifebars($rows, $y0, $y1, $c, $this->mode, $L['lf_close']) . '</div>';
+        if ($per) $h .= '<h3 class="lfh">' . $this->e($L['lf_hist']) . '</h3><div class="chart">' . TNGBook_Charts::lifehist($per, $y0, $y1, $c, $this->mode, $L['lf_hist']) . '</div>';
+        $h .= '<p class="lfmeta lfend">' . $this->e(str_replace('{n}', (string) $placed, $L['lf_events'])) . '</p></div>';
+        return $h;
+    }
+
+    private function lfSep() {
+        return $this->lang === 'fr' ? "\xC2\xA0: " : ': ';
+    }
+
     private function chronoPart() {
         $d = $this->d;
         $L = $this->L;
@@ -2372,6 +2604,9 @@ p.mpf .fl i:nth-child(3) { background: #c8102e; }
 .chrono table.st td.dt { white-space: nowrap; width: 22%; color: %meta%; }
 .chrono table.st td.gh { font-weight: bold; color: %head%; background: #f3eded; border-bottom: 1.5px solid %tree%; padding: 4px; font-size: 9.5pt; }
 .hxline { margin: .3em 0; font-size: 90%; color: %meta%; }
+.lfmeta { margin: .15em 0; font-size: 90%; color: %meta%; text-align: center; }
+.lfend { margin-top: 1em; font-size: 8pt; text-align: left; }
+h3.lfh { margin: 1.1em 0 .3em; font-size: 11pt; color: %head%; text-align: left; border: 0; background: none; }
 .chrono table.st tr.k4 td { background: #faf6ee; color: %meta%; font-size: 8.5pt; }
 .chrono table.st .un, .chrono .cref { color: %meta%; font-size: 8pt; }
 .chrono table.st tr { page-break-inside: avoid; }
@@ -2456,6 +2691,7 @@ CSS;
         if (!empty($o['asclist']) && $o['up'] > 0) $run('alist', function () { return $this->ascListPart(); });
         if (!empty($o['desclist']) && $o['down'] > 0) $run('dlist', function () { return $this->descListPart(); });
         if (!empty($o['chrono']) || !empty($o['history'])) $run('chrono', function () { return $this->chronoPart(); });
+        if (!empty($o['life'])) $run('life', function () { return $this->lfPart(); });
         $order = TNGBook::clean_order($o['order'] ?? null);
         $body = ''; $this->toc = $tocPre;
         foreach ($order as $k) {

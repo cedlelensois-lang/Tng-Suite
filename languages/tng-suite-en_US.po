@@ -5086,6 +5086,18 @@ msgstr "Name of a TNG event type (“Type/Description” or “Display” column
 msgid "Ajouter les frères et sœurs de la personne (demi-frères et demi-sœurs compris) et leurs descendants"
 msgstr "Add the person’s brothers and sisters (including half-siblings) and their descendants"
 
+msgid "Frise de vie de la personne étudiée"
+msgstr "Life timeline of the person studied"
+
+msgid "Une page sur la personne de départ : frise de sa vie (naissance, mariages, naissances des enfants, décès des proches), barres de vie de la famille proche et contexte historique"
+msgstr "A page about the starting person: timeline of their life (birth, marriages, children's births, deaths of relatives), life bars of the close family and historical context"
+
+msgid "naissances, mariages et décès seulement"
+msgstr "births, marriages and deaths only"
+
+msgid "avec les autres événements (métier, résidence…)"
+msgstr "with the other events (occupation, residence…)"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "

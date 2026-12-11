@@ -5086,6 +5086,18 @@ msgstr ""
 msgid "Ajouter les frères et sœurs de la personne (demi-frères et demi-sœurs compris) et leurs descendants"
 msgstr ""
 
+msgid "Frise de vie de la personne étudiée"
+msgstr ""
+
+msgid "Une page sur la personne de départ : frise de sa vie (naissance, mariages, naissances des enfants, décès des proches), barres de vie de la famille proche et contexte historique"
+msgstr ""
+
+msgid "naissances, mariages et décès seulement"
+msgstr ""
+
+msgid "avec les autres événements (métier, résidence…)"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

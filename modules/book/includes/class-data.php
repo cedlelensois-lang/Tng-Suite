@@ -457,6 +457,22 @@ class TNGBook_Data {
         }
     }
 
+    /**
+     * Événements individuels datés d'une personne, hors métier-sans-date : [['tag', 'type' (libellé TNG), 'tr' (date triable), 'date' (texte), 'place', 'info'], …], par date.
+     * Les événements de naissance, baptême, décès et inhumation sont dans la table des personnes, pas ici ; le type « prénom d'usage » est écarté.
+     */
+    public function loadLifeEvents($pid, $skipLabel = '') {
+        $skip = trim((string) $skipLabel);
+        $rows = $this->rows("SELECT e.eventID, e.eventdate, e.eventdatetr, e.eventplace, e.info, t.tag, t.description, t.display FROM {$this->t('events')} e INNER JOIN {$this->t('eventtypes')} t ON t.eventtypeID = e.eventtypeID WHERE t.type = 'I' AND " . $this->g('e.') . ' AND ' . $this->db->prepare('e.persfamID = %s', (string) $pid) . " AND e.eventdatetr <> '' AND e.eventdatetr NOT LIKE '0000%' ORDER BY e.eventdatetr, e.eventID");
+        $out = [];
+        foreach ($rows as $r) {
+            $type = trim((string) $r['description']) !== '' ? trim((string) $r['description']) : trim((string) $r['display']);
+            if ($skip !== '' && (strcasecmp($type, $skip) === 0 || strcasecmp(trim((string) $r['display']), $skip) === 0)) continue;
+            $out[] = ['tag' => strtoupper((string) $r['tag']), 'type' => $type, 'tr' => (string) $r['eventdatetr'], 'date' => (string) $r['eventdate'], 'place' => trim((string) $r['eventplace']), 'info' => trim(preg_replace('/\s+/u', ' ', (string) $r['info']))];
+        }
+        return $out;
+    }
+
     /** Dossier des photos déclaré dans TNG (table mediatypes), s'il existe. */
     private function loadMediaTypeDir() {
         $old = $this->db->suppress_errors(true);
