@@ -297,7 +297,8 @@ class TNGBook_Charts {
         foreach ($per as $i => $r) {
             $y = 4 + $i * $rh;
             $xa = self::lx(max($r['a'], $y0), $y0, $y1, $W); $xb = max(self::lx(min($r['b'], $y1), $y0, $y1, $W), $xa + 3);
-            $s .= '<rect x="' . round($xa, 1) . '" y="' . ($y + 1) . '" width="' . round($xb - $xa, 1) . '" height="7" rx="1.4" fill="#ecd9a8"/>';
+            if (!empty($r['pt'])) { $xb = $xa + 2.4; $s .= '<rect x="' . round($xa - 1.2, 1) . '" y="' . ($y + 1) . '" width="2.4" height="7" rx="1" fill="#b8892b"/>'; $xa -= 1.2; $xb -= 1.2; }
+            else $s .= '<rect x="' . round($xa, 1) . '" y="' . ($y + 1) . '" width="' . round($xb - $xa, 1) . '" height="7" rx="1.4" fill="#ecd9a8"/>';
             $tw = self::tw($r['label'], $fs);
             if ($xb + 4 + $tw <= $W - 2) $s .= '<text x="' . round($xb + 4, 1) . '" y="' . ($y + 7) . '" font-size="' . $fs . '" fill="' . $c['text'] . '">' . self::e($r['label']) . '</text>';
             else $s .= '<text x="' . round(max($xa - 4, 4 + $tw) , 1) . '" y="' . ($y + 7) . '" font-size="' . $fs . '" text-anchor="end" fill="' . $c['text'] . '">' . self::e($r['label']) . '</text>';

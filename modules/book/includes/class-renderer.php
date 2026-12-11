@@ -2235,9 +2235,15 @@ class TNGBook_Renderer {
 
         // contexte historique
         $per = [];
-        if (!empty($o['history']) || !empty($o['histfiche'])) {
-            $merged = [];
-            foreach (TNGBook_History::pick($this->histSets(), $bpl, (string) ($o['history_default'] ?? ''), (string) ($o['history_scope'] ?? 'all')) as $set) $merged = array_merge($merged, $set['periods']);
+        {   // toujours affichés (listes de faits cochées dans les réglages historiques), sans dépendre des autres options de contexte
+            $merged = []; $pts = [];
+            foreach (TNGBook_History::pick($this->histSets(), $bpl, (string) ($o['history_default'] ?? ''), (string) ($o['history_scope'] ?? 'all')) as $set) {
+                $merged = array_merge($merged, $set['periods']);
+                foreach ((array) ($set['events'] ?? []) as $ev1) {
+                    $ey = (int) $ev1[0];
+                    if ($ey >= $y0 && $ey <= $y1 && trim((string) $ev1[3]) !== '') $pts[] = ['label' => $ey . ' · ' . $ev1[3], 'a' => $ey, 'b' => $ey, 'pt' => 1, 'k' => $ey * 10000 + (int) $ev1[1] * 100 + (int) $ev1[2]];
+                }
+            }
             foreach (TNGBook_History::merge_periods($merged) as $pp) {
                 $a = (int) substr($pp[0], 0, 4); $b2 = (int) substr($pp[1], 0, 4);
                 if ($a > $y1 || $b2 < $y0) continue;
@@ -2245,6 +2251,8 @@ class TNGBook_Renderer {
             }
             usort($per, function ($a, $b) { return $a['a'] <=> $b['a']; });
             $per = array_slice($per, 0, 9);
+            usort($pts, function ($a, $b) { return $a['k'] <=> $b['k']; });
+            $per = array_merge($per, array_slice($pts, 0, 14));   // puis les faits datés de la vie de la personne
         }
 
         // lignes de résumé
@@ -2282,9 +2290,9 @@ class TNGBook_Renderer {
         foreach ($meta as $m) $h .= '<p class="lfmeta">' . $this->e($m) . '</p>';
         list($svg, $placed) = TNGBook_Charts::lifeline($ev, $y0, $y1, $btr !== '' ? $by : null, $c, $this->mode, $title, $L['lf_ans'], $W);
         $h .= '<div class="chart">' . $svg . '</div>';
-        if (count($rows) > 1) $h .= '<h3 class="lfh">' . $this->e($L['lf_close']) . '</h3><div class="chart">' . TNGBook_Charts::lifebars($rows, $y0, $y1, $c, $this->mode, $L['lf_close'], $W) . '</div>';
-        if ($per) $h .= '<h3 class="lfh">' . $this->e($L['lf_hist']) . '</h3><div class="chart">' . TNGBook_Charts::lifehist($per, $y0, $y1, $c, $this->mode, $L['lf_hist'], $W) . '</div>';
-        $h .= '<p class="lfmeta lfend">' . $this->e(str_replace('{n}', (string) $placed, $L['lf_events'])) . '</p></div>';
+        if (count($rows) > 1) $h .= '<div style="page-break-inside: avoid"><h3 class="lfh">' . $this->e($L['lf_close']) . '</h3><div class="chart">' . TNGBook_Charts::lifebars($rows, $y0, $y1, $c, $this->mode, $L['lf_close'], $W) . '</div></div>';
+        if ($per) $h .= '<div style="page-break-inside: avoid"><h3 class="lfh">' . $this->e($L['lf_hist']) . '</h3><div class="chart">' . TNGBook_Charts::lifehist($per, $y0, $y1, $c, $this->mode, $L['lf_hist'], $W) . '</div></div>';
+        $h .= '</div>';
         return $h;
     }
 
@@ -2608,7 +2616,7 @@ p.mpf .fl i:nth-child(3) { background: #c8102e; }
 .hxline { margin: .3em 0; font-size: 90%; color: %meta%; }
 .lfmeta { margin: .15em 0; font-size: 90%; color: %meta%; text-align: center; }
 .lfend { margin-top: 1em; font-size: 8pt; text-align: left; }
-h3.lfh { margin: 1.1em 0 .3em; font-size: 11pt; color: %head%; text-align: left; border: 0; background: none; }
+h3.lfh { margin: 1.1em 0 .3em; font-size: 11pt; color: %head%; text-align: left; page-break-after: avoid; border: 0; background: none; }
 .chrono table.st tr.k4 td { background: #faf6ee; color: %meta%; font-size: 8.5pt; }
 .chrono table.st .un, .chrono .cref { color: %meta%; font-size: 8pt; }
 .chrono table.st tr { page-break-inside: avoid; }
@@ -2697,7 +2705,7 @@ CSS;
         $order = TNGBook::clean_order($o['order'] ?? null);
         $body = ''; $this->toc = $tocPre;
         $landPdf = $this->mode === 'pdf' && !empty($o['life']) && !empty($o['life_land']) && isset($parts['life']) && $parts['life'] !== '';
-        $afterLand = false;
+        $afterLand = false; $landFirst = false;
         foreach ($order as $k) {
             if (!isset($parts[$k])) continue;
             if ($afterLand && $parts[$k] !== '') {   // retour au portrait : la page paysage a son propre saut de page
@@ -2706,7 +2714,10 @@ CSS;
                 foreach ($tocs[$k] as $t) $this->toc[] = $t;
                 continue;
             }
-            if ($landPdf && $k === 'life') { $body .= '<pagebreak page-selector="lscape" />'; $afterLand = true; }
+            if ($landPdf && $k === 'life') {   // en tête, le saut paysage précède la table des matières : la page qui suit celle-ci est alors la page paysage (sinon page blanche)
+                if ($body === '') $landFirst = true; else $body .= '<pagebreak page-selector="lscape" />';
+                $afterLand = true;
+            }
             $body .= $parts[$k];
             foreach ($tocs[$k] as $t) $this->toc[] = $t;
         }
@@ -2718,6 +2729,7 @@ CSS;
         $toc .= '</div>';
         if ($this->mode === 'pdf') {   // table des matières native de mPDF, avec numéros de page
             $toc = '<tocpagebreak links="on" toc-preHTML="' . htmlspecialchars('<h2 class="part-title">' . $this->e($L['toc']) . '</h2>', ENT_QUOTES, 'UTF-8') . '" />';
+            if ($landFirst) $toc = '<pagebreak page-selector="lscape" />' . $toc;
             if (!$landPdf || ($order[0] ?? '') !== 'life') $body = (string) preg_replace('/<div class="part(?=[" ])/', '<div class="part nopb', $body, 1);   // mPDF saute déjà une page après sa table des matières : sans cela, une page blanche
         }
 
