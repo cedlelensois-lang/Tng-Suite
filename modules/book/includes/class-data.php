@@ -463,9 +463,10 @@ class TNGBook_Data {
      */
     public function loadLifeEvents($pid, $skipLabel = '') {
         $skip = trim((string) $skipLabel);
-        $rows = $this->rows("SELECT e.eventID, e.eventdate, e.eventdatetr, e.eventplace, e.info, t.tag, t.description, t.display FROM {$this->t('events')} e INNER JOIN {$this->t('eventtypes')} t ON t.eventtypeID = e.eventtypeID WHERE t.type = 'I' AND " . $this->g('e.') . ' AND ' . $this->db->prepare('e.persfamID = %s', (string) $pid) . " AND e.eventdatetr <> '' AND e.eventdatetr NOT LIKE '0000%' ORDER BY e.eventdatetr, e.eventID");
+        $rows = $this->rows("SELECT e.eventID, e.eventdate, e.eventdatetr, e.eventplace, e.info, t.tag, t.description, t.display FROM {$this->t('events')} e INNER JOIN {$this->t('eventtypes')} t ON t.eventtypeID = e.eventtypeID WHERE t.type = 'I' AND " . $this->g('e.') . ' AND ' . $this->db->prepare('e.persfamID = %s', (string) $pid) . " AND e.eventdate <> '' ORDER BY e.eventdatetr, e.eventID");
         $out = [];
         foreach ($rows as $r) {
+            if ((string) $r['eventdatetr'] === '' || strpos((string) $r['eventdatetr'], '0000') === 0) continue;
             $type = trim((string) $r['description']) !== '' ? trim((string) $r['description']) : trim((string) $r['display']);
             if ($skip !== '' && (strcasecmp($type, $skip) === 0 || strcasecmp(trim((string) $r['display']), $skip) === 0)) continue;
             $out[] = ['tag' => strtoupper((string) $r['tag']), 'type' => $type, 'tr' => (string) $r['eventdatetr'], 'date' => (string) $r['eventdate'], 'place' => trim((string) $r['eventplace']), 'info' => trim(preg_replace('/\s+/u', ' ', (string) $r['info']))];
