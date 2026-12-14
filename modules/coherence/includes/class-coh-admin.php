@@ -429,9 +429,10 @@ class TNGCoh_Admin {
 			array( 'loop_depth', 'Profondeur de la recherche des boucles d’ascendance (générations)' ),
 			array( 'priv_years', 'Personne sans décès connu, non marquée « vivante » ni « privée », née il y a moins de (ans) : signalée avant un export' ),
 			array( 'patro_sim', 'Patronyme de l’enfant et de son père : similarité minimale pour les juger identiques, en % (0 = contrôle désactivé)' ),
+			array( 'act_year', 'Acte de naissance ou de baptême : signaler les personnes (non vivantes) nées jusqu’à cette année et sans média rattaché à leur naissance ni à leur baptême (0 = contrôle désactivé)' ),
 			array( 'max_rule', 'Nombre maximal d’anomalies conservées par contrôle' ),
 		);
-		$b = array( 'mother_min' => array( 8, 25 ), 'mother_max' => array( 35, 70 ), 'father_min' => array( 8, 30 ), 'father_max' => array( 45, 100 ), 'marr_min' => array( 8, 30 ), 'age_max' => array( 80, 130 ), 'living_max' => array( 80, 150 ), 'posthumous' => array( 9, 24 ), 'tol' => array( 0, 10 ), 'dup_min' => array( 30, 100 ), 'loop_depth' => array( 5, 100 ), 'max_rule' => array( 100, 50000 ), 'patro_sim' => array( 0, 100 ), 'priv_years' => array( 50, 130 ) );
+		$b = array( 'mother_min' => array( 8, 25 ), 'mother_max' => array( 35, 70 ), 'father_min' => array( 8, 30 ), 'father_max' => array( 45, 100 ), 'marr_min' => array( 8, 30 ), 'age_max' => array( 80, 130 ), 'living_max' => array( 80, 150 ), 'posthumous' => array( 9, 24 ), 'tol' => array( 0, 10 ), 'dup_min' => array( 30, 100 ), 'loop_depth' => array( 5, 100 ), 'max_rule' => array( 100, 50000 ), 'patro_sim' => array( 0, 100 ), 'priv_years' => array( 50, 130 ), 'act_year' => array( 0, 2100 ) );
 		$d = TNGCoh_Rules::defaults();
 		foreach ( $f as $row ) {
 			$k = $row[0];

@@ -196,7 +196,7 @@ class TNGCoh_Engine {
 			} elseif ( 'events' === $phase && ! empty( $max['ev'] ) ) {
 				$f = $st['cur'] / $max['ev'];
 			} elseif ( 'refs' === $phase ) {
-				$f = array_search( isset( $st['sub'] ) ? $st['sub'] : '', array( '', 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'note', 'kid', 'role', 'dupf', 'file', 'cov' ), true ) / 14;
+				$f = array_search( isset( $st['sub'] ) ? $st['sub'] : '', array( '', 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'note', 'kid', 'role', 'dupf', 'file', 'act', 'cov' ), true ) / 15;
 			}
 			$pct = (int) floor( $w[ $phase ][0] + $w[ $phase ][1] * min( 1, max( 0, (float) $f ) ) );
 		}
@@ -1370,7 +1370,7 @@ class TNGCoh_Engine {
 
 	/** Citations, sources, liens médias : références cassées, sources jamais citées, part des personnes sans source. */
 	private function phase_refs() {
-		$subs = array( 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'note', 'kid', 'role', 'dupf', 'file', 'cov' );
+		$subs = array( 'cit', 'src', 'med', 'mdup', 'orph', 'evlk', 'evpf', 'note', 'kid', 'role', 'dupf', 'file', 'act', 'cov' );
 		$sub  = isset( $this->st['sub'] ) && '' !== $this->st['sub'] ? $this->st['sub'] : 'cit';
 		try {
 			$done = $this->refs_step( $sub );
@@ -1748,6 +1748,39 @@ class TNGCoh_Engine {
 				$wk              = 'F' === $o['k'] ? 'F' : ( in_array( $lt, array( 'S', 'R', 'L', 'C' ), true ) ? $lt : '' );
 				$same            = (int) $r['ev'] <= 1;
 				$this->add( $same ? 'M02' : 'M03', 'P' === $o['k'] ? $pf : '', 'F' === $o['k'] ? $pf : '', '', array( 'who' => $o['who'], 'mid' => (string) $r['mediaID'], 'n' => (int) $r['n'], 'ev' => (int) $r['ev'] ) + ( '' !== $wk ? array( 'wk' => $wk ) : array() ), 0, null, $r['mediaID'] . '~' . $lt );
+			}
+			return false;
+		}
+		if ( 'act' === $sub ) {   // personnes sans média rattaché à leur naissance ni à leur baptême (acte)
+			$year = (int) $this->cfg['act_year'];
+			if ( $year <= 0 ) {
+				return true;
+			}
+			$rows = $this->rows(
+				"SELECT p.personID, p.lastname, p.firstname, p.birthdatetr, p.altbirthdatetr FROM {$t['people']} p
+				 WHERE p.gedcom = %s AND p.personID > %s AND (p.living = 0 OR p.living IS NULL)
+				 AND NOT EXISTS (SELECT 1 FROM {$t['mlinks']} l LEFT JOIN {$t['events']} e ON e.eventID = CAST(l.eventID AS UNSIGNED) AND l.eventID REGEXP '^[0-9]+\$'
+				   LEFT JOIN {$t['etypes']} et ON et.eventtypeID = e.eventtypeID
+				   WHERE l.gedcom = p.gedcom AND l.personID = p.personID AND (UPPER(l.eventID) IN ('BIRT','CHR','BAPM') OR et.tag IN ('BIRT','CHR','BAPM')))
+				 ORDER BY p.personID LIMIT 400", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				array( $this->tree, (string) $this->st['scur'] )
+			);
+			if ( ! $rows ) {
+				return true;
+			}
+			foreach ( $rows as $r ) {
+				$this->st['scur'] = (string) $r['personID'];
+				$ys               = array();
+				foreach ( array( 'birthdatetr', 'altbirthdatetr' ) as $c ) {
+					$y = (int) substr( (string) $r[ $c ], 0, 4 );
+					if ( $y > 0 ) {
+						$ys[] = $y;
+					}
+				}
+				if ( $ys && min( $ys ) > $year ) {   // trop récente : l'acte n'est pas attendu ; sans aucune date, la personne est signalée
+					continue;
+				}
+				$this->add( 'M07', (string) $r['personID'], '', '', array( 'who' => TNGCoh_Rules::name( $r['lastname'], $r['firstname'] ) ) );
 			}
 			return false;
 		}

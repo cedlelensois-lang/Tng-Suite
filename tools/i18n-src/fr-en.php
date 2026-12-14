@@ -1710,4 +1710,7 @@ return array(
 	'avec les autres événements (métier, résidence…)' => 'with the other events (occupation, residence…)',
 	'page en portrait' => 'portrait page',
 	'page en paysage' => 'landscape page',
+	'{who} : aucun média (acte) rattaché à la naissance ni au baptême' => '{who}: no media (record) attached to the birth or baptism',
+	'Personne sans acte de naissance ni de baptême' => 'Person without a birth or baptism record',
+	'Acte de naissance ou de baptême : signaler les personnes (non vivantes) nées jusqu’à cette année et sans média rattaché à leur naissance ni à leur baptême (0 = contrôle désactivé)' => 'Birth or baptism record: report (non-living) people born up to this year with no media attached to their birth or baptism (0 = check off)',
 );

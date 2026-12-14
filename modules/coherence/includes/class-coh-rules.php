@@ -40,7 +40,7 @@ class TNGCoh_Rules {
 			'struct'   => array( 'T06', 'T09' ),
 			'dupes'    => array( 'P01' ),
 			'events'   => array( 'E01', 'E02', 'E03', 'E04', 'E05' ),
-			'refs'     => array( 'R01', 'R02', 'R03', 'M01', 'M02', 'M03', 'M04', 'E06', 'E07', 'E08', 'E09', 'N01', 'N02', 'T17', 'M05', 'M06', 'T18', 'T19' ),
+			'refs'     => array( 'R01', 'R02', 'R03', 'M01', 'M02', 'M03', 'M04', 'E06', 'E07', 'E08', 'E09', 'N01', 'N02', 'T17', 'M05', 'M06', 'T18', 'T19', 'M07' ),
 			'places'   => array( 'L01' ),
 		);
 	}
@@ -84,6 +84,7 @@ class TNGCoh_Rules {
 			'loops'         => 1,    // recherche des boucles d'ascendance.
 			'loop_depth'    => 40,
 			'priv_years'    => 100,  // personne sans décès connu née il y a moins de N ans : doit être marquée « vivante » ou « privée » avant un export.
+			'act_year'      => 0,    // acte de naissance ou de baptême absent : personnes nées jusqu'à cette année (0 = contrôle désactivé).
 			'patro_sim'     => 75,   // similarité minimale (%) pour juger deux noms de famille identiques ; 0 = contrôle du patronyme désactivé.
 			'max_rule'      => 5000, // nombre maximal d'anomalies conservées par contrôle.
 		);
@@ -97,7 +98,7 @@ class TNGCoh_Rules {
 			'marr_min'   => array( 8, 30 ), 'age_max' => array( 80, 130 ),
 			'living_max' => array( 80, 150 ), 'posthumous' => array( 9, 24 ),
 			'tol'        => array( 0, 10 ), 'dup_min' => array( 30, 100 ),
-			'loop_depth' => array( 5, 100 ), 'max_rule' => array( 100, 50000 ), 'patro_sim' => array( 0, 100 ), 'priv_years' => array( 50, 130 ),
+			'loop_depth' => array( 5, 100 ), 'max_rule' => array( 100, 50000 ), 'patro_sim' => array( 0, 100 ), 'act_year' => array( 0, 2100 ), 'priv_years' => array( 50, 130 ),
 		);
 	}
 
@@ -188,6 +189,7 @@ class TNGCoh_Rules {
 			'E07' => array( 'event', self::WARN, 'Note de {who} : l’événement n° {evid} n’existe pas' ),
 			'E08' => array( 'event', self::WARN, 'Citation de {who} (source « {src} ») : l’événement n° {evid} n’existe pas' ),
 			'M05' => array( 'source', self::INFO, '{n} médias pointent vers le même fichier « {path} » (dont le n° {mid})' ),
+			'M07' => array( 'source', self::INFO, '{who} : aucun média (acte) rattaché à la naissance ni au baptême' ),
 			'M06' => array( 'source', self::INFO, 'Fichier introuvable : le média n° {mid} « {path} » n’existe pas sur le disque' ),
 			'T18' => array( 'struct', self::WARN, '{name} et {name2} sont mariés alors qu’ils sont frère et sœur (enfants d’une même famille)' ),
 			'T19' => array( 'struct', self::ERR, '{name} est marié(e) avec son parent {name2}' ),
@@ -269,6 +271,7 @@ class TNGCoh_Rules {
 			'E08' => 'Citation liée à un événement inexistant',
 			'M05' => 'Médias en double (même fichier)',
 			'M06' => 'Fichier média introuvable',
+			'M07' => 'Personne sans acte de naissance ni de baptême',
 			'T18' => 'Époux frère et sœur',
 			'T19' => 'Époux et parent',
 			'N01' => 'Note orpheline (liée à rien)',

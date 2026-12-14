@@ -5104,6 +5104,15 @@ msgstr ""
 msgid "page en paysage"
 msgstr ""
 
+msgid "{who} : aucun média (acte) rattaché à la naissance ni au baptême"
+msgstr ""
+
+msgid "Personne sans acte de naissance ni de baptême"
+msgstr ""
+
+msgid "Acte de naissance ou de baptême : signaler les personnes (non vivantes) nées jusqu’à cette année et sans média rattaché à leur naissance ni à leur baptême (0 = contrôle désactivé)"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""
