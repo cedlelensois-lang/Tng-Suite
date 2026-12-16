@@ -148,7 +148,7 @@ class TNGCoh_Photos {
 			if ( (int) $r['nd'] > 1 ) {
 				echo '<br><span class="multi">' . esc_html( sprintf( tngs_t( '%d photos par défaut' ), (int) $r['nd'] ) ) . '</span>';
 			}
-			echo '<br><button type="button" class="button button-small tngcoh-ph-btn" data-on="0">' . esc_html( $lbl['off'] ) . '</button></figcaption></figure>';
+			echo '<br><button type="button" class="button button-small tngcoh-ph-btn" data-state="1">' . esc_html( $lbl['off'] ) . '</button></figcaption></figure>';
 		}
 		echo '</div>';
 
@@ -170,7 +170,7 @@ class TNGCoh_Photos {
 				var b = e.target.closest('.tngcoh-ph-btn');
 				if (!b) { return; }
 				var fig = b.closest('figure');
-				var on = b.getAttribute('data-on') === '1' ? 0 : 1;   // état voulu : 1 = rétablir, 0 = retirer
+				var on = b.getAttribute('data-state') === '1' ? 0 : 1;   // état voulu : 0 = décocher (retirer), 1 = recocher (rétablir)
 				b.disabled = true;
 				var d = new FormData();
 				d.append('action', 'tngcoh_defphoto');
@@ -184,8 +184,8 @@ class TNGCoh_Photos {
 						b.disabled = false;
 						if (!j || !j.success) { alert(box.getAttribute('data-err')); return; }
 						fig.classList.toggle('off', on === 0);
-						b.textContent = box.getAttribute(on === 0 ? 'data-on' : 'data-off');
-						b.setAttribute('data-on', on === 0 ? '1' : '0');
+						b.textContent = box.getAttribute(on === 0 ? 'data-on' : 'data-off');   // « Rétablir » une fois retirée
+						b.setAttribute('data-state', String(on));
 					})
 					.catch(function () { b.disabled = false; alert(box.getAttribute('data-err')); });
 			});
