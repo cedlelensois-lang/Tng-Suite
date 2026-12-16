@@ -61,6 +61,12 @@ Section **Consistency: thresholds and ignored anomalies**. Thresholds apply to t
 | Birth or baptism record: report (non-living) people born up to this year with no media attached to their birth or baptism | 0 | 0 switches the check off (finding M07, category “Sources and media”, filterable in the list). The media must be attached to the person’s Birth or Baptism event in TNG (standard event, or a custom event of birth, baptism or christening type). |
 | Maximum number of anomalies kept per check | 5,000 | Checks that reach this cap are flagged. |
 
+## Default photos
+
+The “Default photos” section (Stats & analyses > Consistency) shows every media whose “default photo” box is ticked, as thumbnails. Each thumbnail says whether the box is ticked on an **individual** or on a **family** (blue or purple label), the record ID (linked to its TNG page), the media number, and a badge when the same record has **several** default photos. Filters: tree, “Attached to” (individuals / families), name or ID, “only records with several default photos”.
+
+The **Remove** button unticks the box in TNG for that media (the file and its link are not touched); **Restore** ticks it again. This is the **only action of the module that writes to the TNG database** (one `medialinks` row, one column), restricted to administrators. If the MySQL user of the TNG connection is read-only, a message says so and nothing is changed. Thumbnails come from the TNG site folder (“TNG site address” setting).
+
 ## Notes
 
 - **Read-only**: the module only runs read queries on the TNG database. Results are stored in two tables of the WordPress database (`tngs_coh_res`, `tngs_coh_key`); the list of ignored anomalies is kept in the site options.

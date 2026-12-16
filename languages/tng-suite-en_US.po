@@ -5113,6 +5113,57 @@ msgstr "Person without a birth or baptism record"
 msgid "Acte de naissance ou de baptême : signaler les personnes (non vivantes) nées jusqu’à cette année et sans média rattaché à leur naissance ni à leur baptême (0 = contrôle désactivé)"
 msgstr "Birth or baptism record: report (non-living) people born up to this year with no media attached to their birth or baptism (0 = check off)"
 
+msgid "Photos par défaut"
+msgstr "Default photos"
+
+msgid "Médias dont la case « photo par défaut » est cochée sur la fiche d’une personne (celle qui représente la personne dans les arbres et les listes). Le bouton « Retirer » décoche cette case dans TNG pour ce média ; le fichier et le rattachement à la personne ne sont pas touchés. Cette page est la seule du module qui modifie la base TNG ; elle est réservée aux administrateurs."
+msgstr "Media whose “default photo” box is ticked on a person’s or family’s record (the one that represents it in trees and lists). The “Remove” button unticks that box in TNG for this media; the file and its link to the person or family are not touched. This page is the only one in the module that modifies the TNG database; it is restricted to administrators."
+
+msgid "Rattachée à"
+msgstr "Attached to"
+
+msgid "Individus et familles"
+msgstr "Individuals and families"
+
+msgid "Familles"
+msgstr "Families"
+
+msgid "Nom ou identifiant"
+msgstr "Name or ID"
+
+msgid "Seulement les fiches avec plusieurs photos par défaut"
+msgstr "Only records with several default photos"
+
+msgid "Filtrer"
+msgstr "Filter"
+
+msgid "%d photo(s) par défaut."
+msgstr "%d default photo(s)."
+
+msgid "Retirer"
+msgstr "Remove"
+
+msgid "Rétablir"
+msgstr "Restore"
+
+msgid "Retirée"
+msgstr "Removed"
+
+msgid "Échec : la base TNG n’a pas accepté la modification (l’utilisateur MySQL est peut-être en lecture seule)."
+msgstr "Failed: the TNG database did not accept the change (the MySQL user may be read-only)."
+
+msgid "Aperçu indisponible"
+msgstr "Preview unavailable"
+
+msgid "Individu"
+msgstr "Individual"
+
+msgid "%d photos par défaut"
+msgstr "%d default photos"
+
+msgid "Cohérence : photos par défaut"
+msgstr "Consistency: default photos"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "

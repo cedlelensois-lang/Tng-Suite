@@ -231,6 +231,7 @@ function tngs_page_modules() {
         'tng-implexe-settings'    => 'implexe',
         'tng-flash'               => 'flash',
         'tng-coherence'           => 'coherence',
+        'tng-coherence-photos'    => 'coherence',
         'tng-coherence-settings'  => 'coherence',
         'tngbook'                 => 'book',
         'tngbook-settings'        => 'book',

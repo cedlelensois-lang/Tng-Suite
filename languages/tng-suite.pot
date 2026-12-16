@@ -5113,6 +5113,57 @@ msgstr ""
 msgid "Acte de naissance ou de baptême : signaler les personnes (non vivantes) nées jusqu’à cette année et sans média rattaché à leur naissance ni à leur baptême (0 = contrôle désactivé)"
 msgstr ""
 
+msgid "Photos par défaut"
+msgstr ""
+
+msgid "Médias dont la case « photo par défaut » est cochée sur la fiche d’une personne (celle qui représente la personne dans les arbres et les listes). Le bouton « Retirer » décoche cette case dans TNG pour ce média ; le fichier et le rattachement à la personne ne sont pas touchés. Cette page est la seule du module qui modifie la base TNG ; elle est réservée aux administrateurs."
+msgstr ""
+
+msgid "Rattachée à"
+msgstr ""
+
+msgid "Individus et familles"
+msgstr ""
+
+msgid "Familles"
+msgstr ""
+
+msgid "Nom ou identifiant"
+msgstr ""
+
+msgid "Seulement les fiches avec plusieurs photos par défaut"
+msgstr ""
+
+msgid "Filtrer"
+msgstr ""
+
+msgid "%d photo(s) par défaut."
+msgstr ""
+
+msgid "Retirer"
+msgstr ""
+
+msgid "Rétablir"
+msgstr ""
+
+msgid "Retirée"
+msgstr ""
+
+msgid "Échec : la base TNG n’a pas accepté la modification (l’utilisateur MySQL est peut-être en lecture seule)."
+msgstr ""
+
+msgid "Aperçu indisponible"
+msgstr ""
+
+msgid "Individu"
+msgstr ""
+
+msgid "%d photos par défaut"
+msgstr ""
+
+msgid "Cohérence : photos par défaut"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

@@ -61,6 +61,12 @@ Section **Cohérence : seuils et anomalies ignorées**. Les seuils s’appliquen
 | Acte de naissance ou de baptême : signaler les personnes (non vivantes) nées jusqu’à cette année et sans média rattaché à leur naissance ni à leur baptême | 0 | 0 désactive le contrôle (anomalie M07, catégorie « Sources et médias », filtrable dans la liste). Le média doit être rattaché à l’événement Naissance ou Baptême de la personne dans TNG (événement standard ou personnalisé de type naissance, baptême ou christening). |
 | Nombre maximal d’anomalies conservées par contrôle | 5 000 | Les contrôles qui atteignent ce plafond sont signalés. |
 
+## Photos par défaut
+
+Section « Photos par défaut » (Stats & analyses > Cohérence) : tous les médias dont la case « photo par défaut » est cochée, en vignettes. Chaque vignette indique si la case est cochée sur un **individu** ou sur une **famille** (étiquette bleue ou violette), l’identifiant de la fiche (lien vers sa page TNG), le numéro du média, et un badge quand une même fiche a **plusieurs** photos par défaut. Filtres : arbre, « Rattachée à » (individus / familles), nom ou identifiant, « seulement les fiches avec plusieurs photos par défaut ».
+
+Le bouton **Retirer** décoche la case dans TNG pour ce média (le fichier et le rattachement ne sont pas touchés) ; **Rétablir** la recoche. C’est la **seule action du module qui écrit dans la base TNG** (une ligne de `medialinks`, une colonne), réservée aux administrateurs. Si l’utilisateur MySQL de la connexion TNG est en lecture seule, un message l’indique et rien n’est modifié. Les vignettes sont celles du dossier du site TNG (réglage « Adresse du site TNG »).
+
 ## Remarques
 
 - **Lecture seule** : le module n’exécute que des requêtes de lecture sur la base TNG. Les résultats sont enregistrés dans deux tables de la base WordPress (`tngs_coh_res`, `tngs_coh_key`) ; la liste des anomalies ignorées est conservée dans les options du site.

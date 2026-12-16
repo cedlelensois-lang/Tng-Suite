@@ -3,7 +3,7 @@ Tags: genealogy, family tree, tng, timeline, statistics
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.5.0
+Stable tag: 3.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,9 @@ Yes, per module, in TNG Suite > General > Modules. A warning and a confirmation 
 Only the plugin's own settings, caches, scheduled task and the tables it created in the WordPress database (`tngi_inbreeding` for the implex module; `tngs_coh_res` and `tngs_coh_key` for the data consistency check). Your TNG data is never touched.
 
 == Changelog ==
+
+= 3.6.0 =
+* Consistency: new "Default photos" section (Stats & analyses): thumbnails of the media whose "default photo" box is ticked, with whether it is on an individual or on a family, a filter, and a Remove / Restore button that unticks the box in TNG (administrators only; the only action of the module that writes to the TNG database).
 
 = 3.5.0 =
 * Coherence: new check M07 "Person without a birth or baptism record": non-living people with no media attached to their birth or baptism (if either has one, it is fine). Off by default: set the latest birth year to check in the Thresholds (e.g. 1920).

@@ -40,6 +40,7 @@ class TNGCoh_Admin {
 
 	public static function menu() {
 		tngs_add_subpage( 'Cohérence des données', 'Cohérence : contrôle des données', 'tng-coherence', array( __CLASS__, 'page_main' ) );
+		tngs_add_subpage( 'Photos par défaut', 'Cohérence : photos par défaut', 'tng-coherence-photos', array( 'TNGCoh_Photos', 'page' ) );
 		tngs_add_subpage( 'Cohérence : seuils et anomalies ignorées', 'Cohérence : seuils et anomalies ignorées', 'tng-coherence-settings', array( __CLASS__, 'page_settings' ) );
 	}
 
