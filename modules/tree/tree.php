@@ -396,10 +396,11 @@ a.tng-box:hover { background: #fcfcfc; border-color: #666; box-shadow: 0 4px 8px
 .tng-notice { font-family: sans-serif; font-size: 13px; color: #8a1f1f; background: #fdf0f0; border: 1px solid #e3b5b5; padding: 8px 12px; border-radius: 4px; }
 
 /* Lignes de connexion de l'arbre d'ascendance ([arbre_tng]) */
-.tng-tree-wrapper { width: 100%; overflow-x: auto; padding: 20px 10px; background: #fff; margin: 20px 0; }
+.tng-tree-wrapper { width: 100%; box-sizing: border-box; overflow-x: auto; overflow-y: hidden; padding: 20px 10px; background: #fff; margin: 20px 0; }
 .tng-tree-node-group { display: flex; align-items: center; position: relative; }
 .tng-tree-parents { display: flex; flex-direction: column; justify-content: center; gap: 20px; padding-left: 40px; position: relative; }
 .tng-tree-node-group::after { content: ""; position: absolute; right: -20px; top: 50%; width: 20px; height: 2px; background-color: #bbb; z-index: 1; }
+.tng-tree-node-group.tng-leaf::after,
 .tng-tree-node-group:only-child::after,
 .tng-tree-parents:empty + .tng-tree-node-group::after { display: none; }
 .tng-tree-parents::before { content: ""; position: absolute; left: 20px; top: 25%; bottom: 25%; width: 2px; background-color: #bbb; z-index: 1; }
@@ -442,9 +443,36 @@ a.tng-box:hover { background: #fcfcfc; border-color: #666; box-shadow: 0 4px 8px
 CSS;
 }
 
+/** Ajuste l'arbre d'ascendance à la largeur de la page (réduction jusqu'à 55 %, puis défilement horizontal). */
+function tng_get_fit_js() {
+    return <<<'JS'
+(function () {
+    function fit() {
+        document.querySelectorAll('.tng-tree-wrapper').forEach(function (w) {
+            var i = w.firstElementChild;
+            if (!i) { return; }
+            i.style.transform = '';
+            w.style.height = '';
+            var cw = w.clientWidth - 20, iw = i.scrollWidth;
+            if (iw <= cw || cw <= 0) { return; }
+            var s = Math.max(0.55, cw / iw);
+            i.style.transformOrigin = '0 0';
+            i.style.transform = 'scale(' + s + ')';
+            w.style.height = Math.ceil(i.offsetHeight * s) + 'px';
+        });
+    }
+    document.addEventListener('DOMContentLoaded', fit);
+    window.addEventListener('load', fit);
+    window.addEventListener('resize', fit);
+})();
+JS;
+}
+
 function tng_register_assets() {
     wp_register_style( 'tng-tree', false, array(), TNG_TREE_VERSION );
     wp_add_inline_style( 'tng-tree', tng_get_css() );
+    wp_register_script( 'tng-tree-fit', false, array(), TNG_TREE_VERSION, true );
+    wp_add_inline_script( 'tng-tree-fit', tng_get_fit_js() );
 }
 add_action( 'wp_enqueue_scripts', 'tng_register_assets' );
 
@@ -527,7 +555,7 @@ function tng_render_ancestor_node_html( $node, $is_root = false ) {
     if ( ! $node ) {
         return '';
     }
-    $html  = '<div class="tng-tree-node-group">';
+    $html  = '<div class="tng-tree-node-group' . ( $node['father'] || $node['mother'] ? '' : ' tng-leaf' ) . '">';
     $html .= tng_render_view_box( $node, $is_root );
 
     if ( $node['father'] || $node['mother'] ) {
@@ -545,6 +573,7 @@ function tng_render_ancestor_node_html( $node, $is_root = false ) {
 
 function tng_tree_shortcode( $atts ) {
     tng_enqueue_assets();
+    wp_enqueue_script( 'tng-tree-fit' );
     $pairs     = shortcode_atts( array( 'id' => 'I1', 'generations' => '3' ), $atts, 'arbre_tng' );
     $person_id = tng_clean_id( $pairs['id'] );
     $limit     = max( 1, (int) apply_filters( 'tng_max_ancestor_generations', 5 ) );
