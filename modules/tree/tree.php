@@ -576,7 +576,7 @@ function tng_tree_shortcode( $atts ) {
     wp_enqueue_script( 'tng-tree-fit' );
     $pairs     = shortcode_atts( array( 'id' => 'I1', 'generations' => '3' ), $atts, 'arbre_tng' );
     $person_id = tng_clean_id( $pairs['id'] );
-    $limit     = max( 1, (int) apply_filters( 'tng_max_ancestor_generations', 5 ) );
+    $limit     = max( 1, (int) apply_filters( 'tng_max_ancestor_generations', 8 ) );
     $max_gen   = max( 1, min( $limit, (int) $pairs['generations'] ) );
 
     if ( '' === $person_id ) {
