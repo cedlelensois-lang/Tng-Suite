@@ -5164,6 +5164,21 @@ msgstr ""
 msgid "Cohérence : photos par défaut"
 msgstr ""
 
+msgid "Enfant né plus de (ans) avant le mariage de ses parents"
+msgstr ""
+
+msgid "{name} est né(e) ({d2}), {n} ans avant le mariage de ses parents ({d1}) : plus de {max} ans d’écart"
+msgstr ""
+
+msgid "{name} est né(e) ({d2}), {n} ans après le mariage de ses parents ({d1}) : plus de {max} ans d’écart"
+msgstr ""
+
+msgid "Enfant né très longtemps avant le mariage des parents"
+msgstr ""
+
+msgid "Enfant né très longtemps après le mariage des parents"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

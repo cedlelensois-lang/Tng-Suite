@@ -864,6 +864,16 @@ class TNGCoh_Engine {
 			if ( ! $ch['b'] ) {
 				continue;
 			}
+			// Naissance de l'enfant très éloignée du mariage de ses parents (ex. enfant de 1643, mariage de 1936 : faute de frappe probable).
+			if ( $m && $h !== $id && $w !== $id && ( self::natural( $k['frel'] ) || self::natural( $k['mrel'] ) ) ) {
+				$before = ( $m[0] - $ch['b'][1] ) / 365.25;
+				$after  = ( $ch['b'][0] - $m[1] ) / 365.25;
+				if ( $before > $c['kid_before'] ) {
+					$this->add( 'D22', $id, $fid, '', array( 'name' => $ch['name'], 'd1' => $ms, 'd2' => $ch['bs'], 'n' => (int) round( $before ), 'max' => $c['kid_before'] ) );
+				} elseif ( $after > $c['mother_max'] ) {
+					$this->add( 'D23', $id, $fid, '', array( 'name' => $ch['name'], 'd1' => $ms, 'd2' => $ch['bs'], 'n' => (int) round( $after ), 'max' => $c['mother_max'] ) );
+				}
+			}
 			foreach ( array( 'f' => array( $h, $k['frel'] ), 'm' => array( $w, $k['mrel'] ) ) as $role => $pr ) {
 				$pid = (string) $pr[0];
 				if ( '' === $pid || ! isset( $P[ $pid ] ) || ! self::natural( $pr[1] ) || $pid === $id ) {

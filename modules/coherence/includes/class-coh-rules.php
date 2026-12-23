@@ -35,7 +35,7 @@ class TNGCoh_Rules {
 	public static function part_codes() {
 		return array(
 			'people'   => array( 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'S05', 'T01', 'T10', 'T11', 'T12', 'T13', 'T15', 'V01', 'G01', 'G02', 'G03' ),
-			'families' => array( 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'P02', 'S01', 'S02', 'S03', 'S04', 'T03', 'T04', 'T05', 'T07', 'T08', 'T14', 'T16' ),
+			'families' => array( 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'D22', 'D23', 'P02', 'S01', 'S02', 'S03', 'S04', 'T03', 'T04', 'T05', 'T07', 'T08', 'T14', 'T16' ),
 			'loops'    => array( 'T02' ),
 			'struct'   => array( 'T06', 'T09' ),
 			'dupes'    => array( 'P01' ),
@@ -76,6 +76,7 @@ class TNGCoh_Rules {
 			'father_min'    => 13,
 			'father_max'    => 75,
 			'marr_min'      => 15,   // âge minimal au mariage.
+			'kid_before'    => 20,   // enfant né plus de N ans avant le mariage de ses parents.
 			'age_max'       => 105,  // âge maximal au décès.
 			'living_max'    => 110,  // personne « vivante » née il y a plus de N ans.
 			'posthumous'    => 9,    // enfant né plus de N mois après le décès du père.
@@ -95,7 +96,7 @@ class TNGCoh_Rules {
 		return array(
 			'mother_min' => array( 8, 25 ), 'mother_max' => array( 35, 70 ),
 			'father_min' => array( 8, 30 ), 'father_max' => array( 45, 100 ),
-			'marr_min'   => array( 8, 30 ), 'age_max' => array( 80, 130 ),
+			'marr_min'   => array( 8, 30 ), 'kid_before' => array( 5, 60 ), 'age_max' => array( 80, 130 ),
 			'living_max' => array( 80, 150 ), 'posthumous' => array( 9, 24 ),
 			'tol'        => array( 0, 10 ), 'dup_min' => array( 30, 100 ),
 			'loop_depth' => array( 5, 100 ), 'max_rule' => array( 100, 50000 ), 'patro_sim' => array( 0, 100 ), 'act_year' => array( 0, 2100 ), 'priv_years' => array( 50, 130 ),
@@ -146,6 +147,8 @@ class TNGCoh_Rules {
 			'D19' => array( 'date', self::WARN, 'Les enfants {name} ({d1}) et {name2} ({d2}) sont nés à {n} mois d’écart, sans être jumeaux' ),
 			'D20' => array( 'date', self::WARN, '{name2} se marie à {age} ans (au-delà de {max} ans)' ),
 			'D21' => array( 'date', self::INFO, 'Écart d’âge de {age} ans entre les époux {name} et {name2}' ),
+			'D22' => array( 'date', self::WARN, '{name} est né(e) ({d2}), {n} ans avant le mariage de ses parents ({d1}) : plus de {max} ans d’écart' ),
+			'D23' => array( 'date', self::WARN, '{name} est né(e) ({d2}), {n} ans après le mariage de ses parents ({d1}) : plus de {max} ans d’écart' ),
 			'D18' => array( 'date', self::ERR, 'Divorce ({d2}) avant le mariage ({d1})' ),
 			// Sexe.
 			'S01' => array( 'sex', self::WARN, '{name} est indiqué comme père (époux) mais est de sexe féminin' ),
@@ -230,6 +233,8 @@ class TNGCoh_Rules {
 			'D19' => 'Enfants nés à moins de 9 mois d’écart',
 			'D20' => 'Mariage à un âge très avancé',
 			'D21' => 'Grand écart d’âge entre époux',
+			'D22' => 'Enfant né très longtemps avant le mariage des parents',
+			'D23' => 'Enfant né très longtemps après le mariage des parents',
 			'S01' => 'Père de sexe féminin',
 			'S02' => 'Mère de sexe masculin',
 			'S03' => 'Sexe inconnu avec enfants',

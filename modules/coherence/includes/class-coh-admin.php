@@ -422,6 +422,7 @@ class TNGCoh_Admin {
 			array( 'father_min', 'Âge minimal d’un père à la naissance d’un enfant (ans)' ),
 			array( 'father_max', 'Âge maximal d’un père à la naissance d’un enfant (ans)' ),
 			array( 'marr_min', 'Âge minimal au mariage (ans)' ),
+			array( 'kid_before', 'Enfant né plus de (ans) avant le mariage de ses parents' ),
 			array( 'age_max', 'Âge maximal au décès (ans)' ),
 			array( 'living_max', 'Personne marquée « vivante » née il y a plus de (ans)' ),
 			array( 'posthumous', 'Enfant né plus de (mois) après le décès de son père' ),
@@ -433,7 +434,7 @@ class TNGCoh_Admin {
 			array( 'act_year', 'Acte de naissance ou de baptême : signaler les personnes (non vivantes) nées jusqu’à cette année et sans média rattaché à leur naissance ni à leur baptême (0 = contrôle désactivé)' ),
 			array( 'max_rule', 'Nombre maximal d’anomalies conservées par contrôle' ),
 		);
-		$b = array( 'mother_min' => array( 8, 25 ), 'mother_max' => array( 35, 70 ), 'father_min' => array( 8, 30 ), 'father_max' => array( 45, 100 ), 'marr_min' => array( 8, 30 ), 'age_max' => array( 80, 130 ), 'living_max' => array( 80, 150 ), 'posthumous' => array( 9, 24 ), 'tol' => array( 0, 10 ), 'dup_min' => array( 30, 100 ), 'loop_depth' => array( 5, 100 ), 'max_rule' => array( 100, 50000 ), 'patro_sim' => array( 0, 100 ), 'priv_years' => array( 50, 130 ), 'act_year' => array( 0, 2100 ) );
+		$b = array( 'mother_min' => array( 8, 25 ), 'mother_max' => array( 35, 70 ), 'father_min' => array( 8, 30 ), 'father_max' => array( 45, 100 ), 'marr_min' => array( 8, 30 ), 'kid_before' => array( 5, 60 ), 'age_max' => array( 80, 130 ), 'living_max' => array( 80, 150 ), 'posthumous' => array( 9, 24 ), 'tol' => array( 0, 10 ), 'dup_min' => array( 30, 100 ), 'loop_depth' => array( 5, 100 ), 'max_rule' => array( 100, 50000 ), 'patro_sim' => array( 0, 100 ), 'priv_years' => array( 50, 130 ), 'act_year' => array( 0, 2100 ) );
 		$d = TNGCoh_Rules::defaults();
 		foreach ( $f as $row ) {
 			$k = $row[0];
