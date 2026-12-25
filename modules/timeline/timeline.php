@@ -412,6 +412,11 @@ function tngft_event($id, $group, $class, $icon, $label, $start, $title, $url = 
     );
 }
 
+/** Famille(s) : date de mariage la plus ancienne (civil) quand il y a plusieurs mariages. */
+function tngft_marr($db, $pfx, $rows) {
+    return (is_array($rows) && function_exists('tngs_marr_rows')) ? tngs_marr_rows($db, $pfx, '', $rows) : $rows;
+}
+
 function tngft_family_event($f, $tng_url) {
     $pos = tngft_date_position($f['marrdatetr'], $f['marrdate']);
     if (!$pos) {
@@ -558,6 +563,7 @@ function tngft_build_timeline($args) {
         if ($families === false) {
             return false;
         }
+        $families = tngft_marr($db, $pfx, $families);
         if (!$families) {
             return $empty;
         }
@@ -614,6 +620,7 @@ function tngft_build_timeline($args) {
             if ($families === false) {
                 return false;
             }
+            $families = tngft_marr($db, $pfx, $families);
             foreach ($families as $f) {
                 if (isset($seen[$f['familyID']])) {
                     continue;

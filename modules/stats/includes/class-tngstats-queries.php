@@ -347,12 +347,13 @@ class TNGStats_Queries {
 			function () use ( $min_n ) {
 				$min_n = max( 1, (int) $min_n );
 				$f     = $this->t['families'];
+				$md    = tngs_marr_sql( 'ff', $this->t['events'], $this->t['eventtypes'] ); // date de mariage la plus ancienne (civil).
 				$sql   = "SELECT CEIL(YEAR(fu.m) / 100) AS century, p.sex AS sex, AVG(YEAR(fu.m) - YEAR(p.birthdatetr)) AS avg_age, COUNT(*) AS n
 					FROM (
 						SELECT pid, MIN(m) AS m FROM (
-							SELECT husband AS pid, marrdatetr AS m FROM {$f} WHERE gedcom = %s AND husband <> '' AND YEAR(marrdatetr) > 0
+							SELECT husband AS pid, {$md} AS m FROM {$f} ff WHERE ff.gedcom = %s AND husband <> '' AND YEAR({$md}) > 0
 							UNION ALL
-							SELECT wife AS pid, marrdatetr AS m FROM {$f} WHERE gedcom = %s AND wife <> '' AND YEAR(marrdatetr) > 0
+							SELECT wife AS pid, {$md} AS m FROM {$f} ff WHERE ff.gedcom = %s AND wife <> '' AND YEAR({$md}) > 0
 						) x GROUP BY pid
 					) fu
 					INNER JOIN {$this->t['people']} p ON p.gedcom = %s AND p.personID = fu.pid

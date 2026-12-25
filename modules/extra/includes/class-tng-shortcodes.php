@@ -183,17 +183,19 @@ class TNG_Extra_Shortcodes {
             $priv = tngs_hide_living('extra')
                 ? ' AND f.living = 0 AND f.private = 0 AND (h.personID IS NULL OR (h.Living = 0 AND h.private = 0)) AND (w.personID IS NULL OR (w.Living = 0 AND w.private = 0))'
                 : '';
+            // Plusieurs dates de mariage (civil, religieux) : la plus ancienne.
+            $md   = tngs_marr_sql('f', TNG_Extra_DB::table('events'), TNG_Extra_DB::table('eventtypes'));
             $sql  = $db->prepare(
-                "SELECT f.familyID, f.gedcom, YEAR(f.marrdatetr) AS yr,
+                "SELECT f.familyID, f.gedcom, YEAR($md) AS yr,
                         h.firstname AS husbandFirst, h.lastname AS husbandLast,
                         w.firstname AS wifeFirst,    w.lastname AS wifeLast
                  FROM $families f
                  LEFT JOIN $people h ON h.personID = f.husband AND h.gedcom = f.gedcom
                  LEFT JOIN $people w ON w.personID = f.wife    AND w.gedcom = f.gedcom
                  WHERE 1 = 1" . $priv . "
-                   AND MONTH(f.marrdatetr) = %d
-                   AND DAYOFMONTH(f.marrdatetr) = %d
-                 ORDER BY f.marrdatetr",
+                   AND MONTH($md) = %d
+                   AND DAYOFMONTH($md) = %d
+                 ORDER BY $md",
                 (int) wp_date('n'),
                 (int) wp_date('j')
             );

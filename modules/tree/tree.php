@@ -628,10 +628,21 @@ function tng_descendants_shortcode( $atts ) {
         $my_field     = $is_male ? 'husband' : 'wife';      // valeurs en liste blanche
         $spouse_field = $is_male ? 'wife' : 'husband';
 
-        $sql  = "SELECT familyID, marrdate, {$spouse_field} AS spouse_id FROM " . tng_table( 'families' ) . " WHERE {$my_field} = %s";
+        $sql  = "SELECT familyID, marrdate, marrdatetr, {$spouse_field} AS spouse_id FROM " . tng_table( 'families' ) . " WHERE {$my_field} = %s";
         $args = array( $person_id );
         tng_scope( $sql, $args );
         $families = tng_run( $db, $sql, $args );
+        // Plusieurs dates de mariage (civil, religieux) : on affiche la plus ancienne.
+        if ( $families && function_exists( 'tngs_marr_rows' ) ) {
+            $mx = array();
+            foreach ( $families as $i => $fam ) {
+                $mx[ $i ] = array( 'familyID' => $fam->familyID, 'marrdate' => $fam->marrdate, 'marrdatetr' => $fam->marrdatetr, 'marrplace' => '' );
+            }
+            $mx = tngs_marr_rows( $db, tngs_prefix(), tng_gedcom(), $mx );
+            foreach ( $families as $i => $fam ) {
+                $fam->marrdate = $mx[ $i ]['marrdate'];
+            }
+        }
 
         $children_by_family = array();
         $related_ids        = array();

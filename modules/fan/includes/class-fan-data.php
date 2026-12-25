@@ -134,6 +134,7 @@ class TNGFan_Data {
 				"SELECT f.familyID, f.husband, f.wife, f.marrdate, f.marrdatetr, (SELECT COUNT(*) FROM {$this->t('children')} c WHERE c.familyID = f.familyID AND c.gedcom = f.gedcom) AS nch FROM {$this->t('families')} f WHERE f.gedcom = %s AND (f.husband IN ($in) OR f.wife IN ($in)) ORDER BY f.marrdatetr, f.familyID",
 				array_merge( array( $this->tree ), $this->idv( $chunk ), $this->idv( $chunk ) )
 			);
+			$rows = tngs_marr_rows( $this->db, tngs_prefix(), $this->tree, $rows );
 			foreach ( $rows as $r ) {
 				list( $my, $mf ) = self::dates( isset( $r['marrdatetr'] ) ? $r['marrdatetr'] : '', isset( $r['marrdate'] ) ? $r['marrdate'] : '' );
 				$h = (string) $r['husband'];

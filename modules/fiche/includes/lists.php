@@ -67,6 +67,7 @@ function tngfg_parent_families($db, $ids, $tree) {
     $rows = $db->get_results($db->prepare($sql, array_merge([$tree], $ids)), ARRAY_A);
     tngfg_fail($db);
     $out = [];
+    $rows = function_exists('tngs_marr_rows') ? tngs_marr_rows($db, tngs_prefix(), $tree, (array) $rows) : $rows;
     foreach ((array) $rows as $r) if (!isset($out[$r['cid']])) $out[$r['cid']] = $r;
     return $out;
 }
@@ -85,6 +86,7 @@ function tngfg_unions($db, $ids, $tree) {
     $fams = $db->get_results($db->prepare($sql, array_merge([$tree], $ids, $ids)), ARRAY_A);
     tngfg_fail($db);
     $fams = (array) $fams;
+    if (function_exists('tngs_marr_rows')) $fams = tngs_marr_rows($db, tngs_prefix(), $tree, $fams);
     $kids = [];
     if ($fams) {
         $fids = array_map(function ($f) { return $f['familyID']; }, $fams);

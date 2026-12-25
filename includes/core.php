@@ -862,3 +862,159 @@ add_action( 'admin_init', function () {
     }
     wp_add_privacy_policy_content( 'TNG Suite', wp_kses_post( wpautop( $txt, false ) ) );
 } );
+
+/* ------------------------------------------------------------------
+ * Plusieurs dates de mariage (mariage civil et religieux).
+ * La date de la famille (champ « Mariage » de TNG) et les événements de famille de type
+ * « Mariage » (MARR) supplémentaires sont comparés : les documents retiennent la plus ancienne
+ * (le mariage civil), le livre affiche toutes les dates avec leur type.
+ * ------------------------------------------------------------------ */
+
+/** Type d'un mariage d'après le texte de l'événement (« Type: Religious »…) : array( 'civil' | 'religious' | 'other' | '', texte du type ). */
+function tngs_marr_kind( $info ) {
+    $s = trim( (string) $info );
+    if ( preg_match( '/type\s*:\s*([^\r\n]+)/iu', $s, $m ) ) {
+        $s = trim( $m[1] );
+    }
+    if ( '' === $s ) {
+        return array( '', '' );
+    }
+    $l = function_exists( 'mb_strtolower' ) ? mb_strtolower( $s, 'UTF-8' ) : strtolower( $s );
+    if ( preg_match( '/relig|église|eglise|church|catholi|protest|sacram|chrétien|temple/u', $l ) ) {
+        return array( 'religious', $s );
+    }
+    if ( preg_match( '/civil|mairie|municipal/u', $l ) ) {
+        return array( 'civil', $s );
+    }
+    return array( 'other', $s );
+}
+
+/** Mariages supplémentaires (événements de famille MARR) : famille => liste de array( date, tr, place, kind, type ). Les événements sans date sont ignorés. */
+function tngs_marr_extras( $db, $prefix, $gedcom, array $fids ) {
+    $out  = array();
+    $fids = array_values( array_unique( array_filter( array_map( 'strval', $fids ), 'strlen' ) ) );
+    if ( ! $db || ! $fids || ! tngs_valid_prefix( $prefix ) ) {
+        return $out;
+    }
+    foreach ( array_chunk( $fids, 300 ) as $ch ) {
+        $in = array();
+        foreach ( $ch as $x ) {
+            $in[] = $db->prepare( '%s', $x );
+        }
+        $sql = "SELECT e.persfamID AS fid, e.eventdate, e.eventdatetr, e.eventplace, e.info FROM `{$prefix}events` e INNER JOIN `{$prefix}eventtypes` t ON t.eventtypeID = e.eventtypeID"
+            . " WHERE t.tag = 'MARR' AND t.type = 'F' AND e.eventdate <> '' AND e.persfamID IN (" . implode( ',', $in ) . ')'
+            . ( '' !== (string) $gedcom ? $db->prepare( ' AND e.gedcom = %s', $gedcom ) : '' )
+            . ' ORDER BY e.eventdatetr, e.eventID';
+        $old  = method_exists( $db, 'suppress_errors' ) ? $db->suppress_errors( true ) : null;
+        $rows = $db->get_results( $sql, ARRAY_A );
+        if ( null !== $old ) {
+            $db->suppress_errors( $old );
+        }
+        foreach ( (array) $rows as $r ) {
+            $k = tngs_marr_kind( $r['info'] );
+            $out[ (string) $r['fid'] ][] = array(
+                'date'  => trim( (string) $r['eventdate'] ),
+                'tr'    => (string) $r['eventdatetr'],
+                'place' => trim( (string) $r['eventplace'] ),
+                'kind'  => $k[0],
+                'type'  => $k[1],
+            );
+        }
+    }
+    return $out;
+}
+
+/**
+ * Ligne de famille (marrdate, marrdatetr, marrplace) corrigée avec la date la plus ancienne parmi le champ Mariage et les mariages supplémentaires.
+ * Ajoute « marrk » (type du mariage retenu) et « marrx » (les autres mariages : date, tr, place, kind, type).
+ */
+function tngs_marr_best( array $r, array $extras ) {
+    $ok = function ( $tr ) {
+        return '' !== (string) $tr && 0 !== strpos( (string) $tr, '0000' );
+    };
+    $main = array(
+        'date'  => trim( (string) ( isset( $r['marrdate'] ) ? $r['marrdate'] : '' ) ),
+        'tr'    => (string) ( isset( $r['marrdatetr'] ) ? $r['marrdatetr'] : '' ),
+        'place' => trim( (string) ( isset( $r['marrplace'] ) ? $r['marrplace'] : '' ) ),
+        'kind'  => '',
+        'type'  => '',
+    );
+    $list = array( $main );
+    foreach ( $extras as $x ) {
+        if ( $x['tr'] === $main['tr'] && $x['place'] === $main['place'] && $ok( $x['tr'] ) ) {
+            continue; // doublon exact du champ Mariage.
+        }
+        $list[] = $x;
+    }
+    $r['marrk'] = '';
+    $r['marrx'] = array();
+    if ( count( $list ) < 2 ) {
+        return $r;
+    }
+    $best = 0;
+    foreach ( $list as $i => $x ) {
+        if ( ! $ok( $x['tr'] ) ) {
+            continue;
+        }
+        if ( ! $ok( $list[ $best ]['tr'] ) || strcmp( $x['tr'], $list[ $best ]['tr'] ) < 0 ) {
+            $best = $i;
+        }
+    }
+    // Le champ Mariage n'a pas de type : il prend l'opposé de celui des autres mariages.
+    $kinds = array();
+    foreach ( $extras as $x ) {
+        $kinds[ $x['kind'] ] = 1;
+    }
+    if ( isset( $kinds['religious'] ) && ! isset( $kinds['civil'] ) ) {
+        $list[0]['kind'] = 'civil';
+    } elseif ( isset( $kinds['civil'] ) && ! isset( $kinds['religious'] ) ) {
+        $list[0]['kind'] = 'religious';
+    }
+    $b = $list[ $best ];
+    if ( $best > 0 ) {
+        $r['marrdate']   = $b['date'];
+        $r['marrdatetr'] = $b['tr'];
+        $r['marrplace']  = '' !== $b['place'] ? $b['place'] : $main['place'];
+    }
+    $r['marrk'] = $b['kind'];
+    foreach ( $list as $i => $x ) {
+        if ( $i !== $best && '' !== $x['date'] ) {
+            $r['marrx'][] = $x;
+        }
+    }
+    return $r;
+}
+
+/** Corrige une liste de lignes de familles (tableaux avec familyID) avec la date de mariage la plus ancienne ; $gedcom vide = tous les arbres. */
+function tngs_marr_apply( array $rows, $gedcom = null ) {
+    return tngs_marr_rows( tngs_db(), tngs_prefix(), null === $gedcom ? tngs_gedcom() : $gedcom, $rows );
+}
+
+/** Idem avec une connexion et un préfixe donnés. */
+function tngs_marr_rows( $db, $prefix, $gedcom, array $rows ) {
+    if ( ! $db || ! $rows ) {
+        return $rows;
+    }
+    $ids = array();
+    foreach ( $rows as $r ) {
+        if ( isset( $r['familyID'] ) ) {
+            $ids[] = (string) $r['familyID'];
+        }
+    }
+    $ex = tngs_marr_extras( $db, $prefix, $gedcom, $ids );
+    if ( ! $ex ) {
+        return $rows;
+    }
+    foreach ( $rows as $i => $r ) {
+        if ( isset( $r['familyID'], $ex[ (string) $r['familyID'] ] ) ) {
+            $rows[ $i ] = tngs_marr_best( $r, $ex[ (string) $r['familyID'] ] );
+        }
+    }
+    return $rows;
+}
+
+/** Expression SQL : date de mariage (DATE) la plus ancienne entre le champ Mariage de la famille et ses événements MARR. $ev et $et : tables events et eventtypes (avec accents graves). */
+function tngs_marr_sql( $alias, $ev, $et ) {
+    $sub = "(SELECT MIN(me.eventdatetr) FROM {$ev} me INNER JOIN {$et} mt ON mt.eventtypeID = me.eventtypeID WHERE mt.tag = 'MARR' AND mt.type = 'F' AND me.persfamID = {$alias}.familyID AND me.gedcom = {$alias}.gedcom AND YEAR(me.eventdatetr) > 0)";
+    return "(CASE WHEN {$sub} IS NOT NULL AND (COALESCE(YEAR({$alias}.marrdatetr), 0) = 0 OR {$sub} < {$alias}.marrdatetr) THEN {$sub} ELSE {$alias}.marrdatetr END)";
+}

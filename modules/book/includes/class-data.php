@@ -514,6 +514,22 @@ class TNGBook_Data {
 
     /** Lecture des familles, avec la date de divorce quand la colonne existe. */
     private function famRows($where) {
+        return $this->marrBest($this->famRows0($where));
+    }
+
+    /** Date de mariage la plus ancienne (civil) retenue, les autres mariages (religieux…) gardés dans « marrx » pour l'affichage. */
+    private function marrBest(array $rows) {
+        $ids = [];
+        foreach ($rows as $r) $ids[] = (string) $r['familyID'];
+        $ex = tngs_marr_extras($this->db, $this->p, $this->tree, $ids);
+        if (!$ex) return $rows;
+        foreach ($rows as $i => $r) {
+            if (isset($ex[(string) $r['familyID']])) $rows[$i] = tngs_marr_best($r, $ex[(string) $r['familyID']]);
+        }
+        return $rows;
+    }
+
+    private function famRows0($where) {
         $cols = 'familyID, husband, wife, marrdate, marrdatetr, marrplace, living, private';
         if (!$this->noDiv) {
             try {
