@@ -508,7 +508,7 @@ class TNGBook_Renderer {
         $nm = $this->coupleNames($fid);
         $n = count($kids);
         $lead = $nm
-            ? implode(' ' . $L['tpl_and'] . ' ', $nm) . ' ' . $L['tpl_have'][count($nm) > 1 ? 1 : 0] . ' ' . $n . ' ' . $L['tpl_child'][$n === 1 ? 0 : 1]
+            ? (count($nm) > 1 ? $L['tpl_they'] : implode(' ' . $L['tpl_and'] . ' ', $nm)) . ' ' . $L['tpl_have'][count($nm) > 1 ? 1 : 0] . ' ' . $n . ' ' . $L['tpl_child'][$n === 1 ? 0 : 1]
             : $L['children'];
         $li = [];
         foreach ($kids as $k) {
@@ -1065,7 +1065,7 @@ class TNGBook_Renderer {
         $L = $this->L;
         $nm = $this->coupleNames($fid);
         if (!$nm) return $this->e($L['children'] . $L['colon']);
-        return implode(' ' . $L['tpl_and'] . ' ', $nm) . ' ' . $this->e($L['tpl_have'][count($nm) > 1 ? 1 : 0] . ' ' . $n . ' ' . $L['tpl_child'][$n === 1 ? 0 : 1] . preg_replace('/^ /u', "\u{00A0}", rtrim($L['colon'])));
+        return (count($nm) > 1 ? $this->e($L['tpl_they']) : implode(' ' . $L['tpl_and'] . ' ', $nm)) . ' ' . $this->e($L['tpl_have'][count($nm) > 1 ? 1 : 0] . ' ' . $n . ' ' . $L['tpl_child'][$n === 1 ? 0 : 1] . preg_replace('/^ /u', "\u{00A0}", rtrim($L['colon'])));
     }
 
     /** Modèle classique, ascendance : les enfants du couple (ceux de la lignée renvoient vers leur fiche). */
