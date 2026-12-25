@@ -541,30 +541,11 @@ class TNGBook_Renderer {
             $md = $this->dt($f['marrdatetr'], $f['marrdate']);
             $mp = $this->pl($f['marrplace'], $ref);
             $s = str_replace(['{a}', '{b}'], [$nm[0], $nm[1]], $L['tpl_wed']) . ($md !== '' ? ' ' . $this->e($md) : '') . ($mp !== '' ? ' ' . $mp : '') . '.';
-            $s .= $this->marrAlt($f, $ref);
             $len = $this->unionLength($fid);
             if ($len !== '') $s .= ' ' . $this->e(str_replace('{d}', $len, $L['tpl_lasted']));
             $html .= '<p class="couple">' . $s . '</p>';
         }
         return $html . $this->famEvNotes($fid, ['MARR']) . $this->famNotes($fid) . $this->narrKids($fid, $ref, 'A');
-    }
-
-    /** Quand une famille a plusieurs mariages (civil, religieux…) : phrase qui les donne tous avec leur type, par ordre chronologique ; vide sinon. */
-    private function marrAlt(array $f, $ref) {
-        if (empty($f['marrx'])) return '';
-        $L = $this->L;
-        $all = [['date' => (string) $f['marrdate'], 'tr' => (string) $f['marrdatetr'], 'place' => (string) $f['marrplace'], 'kind' => (string) ($f['marrk'] ?? ''), 'type' => '']];
-        foreach ($f['marrx'] as $x) $all[] = $x;
-        usort($all, function ($a, $b) { return strcmp((string) $a['tr'], (string) $b['tr']); });
-        $items = [];
-        foreach ($all as $x) {
-            $k = $x['kind'] === 'civil' ? $L['mk_civil'] : ($x['kind'] === 'religious' ? $L['mk_religious'] : ($x['kind'] === 'other' && $x['type'] !== '' ? $L['mk_none'] . ' (' . $x['type'] . ')' : $L['mk_none']));
-            $d = $this->dt($x['tr'], $x['date']);
-            $pl = $this->pl($x['place'], $ref);
-            $items[] = $this->e($k) . ($d !== '' || $pl !== '' ? ' : ' : '') . $d . ($d !== '' && $pl !== '' ? ', ' : '') . $pl;
-        }
-        $t = implode(' ; ', $items);
-        return ' ' . $t . '.';
     }
 
     private function parentsPhrase($pid, $sex, $prefer) {
@@ -1036,9 +1017,9 @@ class TNGBook_Renderer {
             if ($ag !== '') $tail[] = $this->e($ag);
             if ($spPar !== '') $tail[] = $spPar;
             if ($spBioAnd !== '') $tail[] = $spBioAnd;
-            return $this->e($v) . $selfAge . ',' . ($md !== '' ? ' ' . $this->e($md) : '') . ($mp !== '' ? ' ' . $mp : '') . ',' . ($prep !== '' ? ' ' . $this->e($prep) : '') . ' ' . $spHead . ($tail ? ', ' . implode(', ', $tail) : '') . '.' . $this->marrAlt($f, $ref);
+            return $this->e($v) . $selfAge . ',' . ($md !== '' ? ' ' . $this->e($md) : '') . ($mp !== '' ? ' ' . $mp : '') . ',' . ($prep !== '' ? ' ' . $this->e($prep) : '') . ' ' . $spHead . ($tail ? ', ' . implode(', ', $tail) : '') . '.';
         }
-        return $this->e($verb) . ($spHtml !== '' ? ' ' . $spHtml : '') . ($md !== '' ? ' ' . $this->e($md) : '') . ($mp !== '' ? ' ' . $mp : '') . $wa . '.' . $this->marrAlt($f, $ref);
+        return $this->e($verb) . ($spHtml !== '' ? ' ' . $spHtml : '') . ($md !== '' ? ' ' . $this->e($md) : '') . ($mp !== '' ? ' ' . $mp : '') . $wa . '.';
     }
 
     /** Fin de la dernière union (divorce ou séparation) : « Le couple se sépara en septembre 2013. » ; « Y » = fin sans date. Les unions antérieures sont rappelées dans la phrase de l'union suivante. */
@@ -2393,15 +2374,7 @@ class TNGBook_Renderer {
                 if (!$f || trim((string) $f['marrdate']) === '') continue;
                 $h = $f['husband']; $w = $f['wife'];
                 if (!$h || !$w || !isset($d->people[$h], $d->people[$w]) || $d->hidden($h) || $d->hidden($w)) continue;
-                $lab = function ($kind, $type = '') use ($L) {
-                    $k = $kind === 'civil' ? $L['mk_civil'] : ($kind === 'religious' ? $L['mk_religious'] : ($kind === 'other' && $type !== '' ? $L['mk_none'] . ' (' . $type . ')' : $L['mk_none']));
-                    return function_exists('mb_strtoupper') ? mb_strtoupper(mb_substr($k, 0, 1)) . mb_substr($k, 1) . ' :' : ucfirst($k) . ' :';
-                };
-                $add($f['marrdatetr'], $f['marrdate'], 2, $this->e(empty($f['marrx']) ? $L['ch_marr_a'] : $lab((string) ($f['marrk'] ?? ''))) . ' ' . $who($h) . ' ' . $this->e($L['ch_marr_b']) . ' ' . $who($w), $this->plain($h), $this->placeShort((string) $f['marrplace']));
-                foreach ($f['marrx'] ?? [] as $x) {
-                    if ((string) $x['tr'] === '' || strpos((string) $x['tr'], '0000') === 0) continue;
-                    $add($x['tr'], $x['date'], 2, $this->e($lab($x['kind'], $x['type'])) . ' ' . $who($h) . ' ' . $this->e($L['ch_marr_b']) . ' ' . $who($w), $this->plain($h), $this->placeShort((string) $x['place']));
-                }
+                $add($f['marrdatetr'], $f['marrdate'], 2, $this->e($L['ch_marr_a']) . ' ' . $who($h) . ' ' . $this->e($L['ch_marr_b']) . ' ' . $who($w), $this->plain($h), $this->placeShort((string) $f['marrplace']));
             }
         }
         if (count($ev) < 2) return '';

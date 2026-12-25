@@ -3,7 +3,7 @@ Tags: genealogy, family tree, tng, timeline, statistics
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.8.0
+Stable tag: 3.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,8 +84,11 @@ Only the plugin's own settings, caches, scheduled task and the tables it created
 
 == Changelog ==
 
+= 3.8.1 =
+* Book: with several marriage dates (civil and religious), only the earliest one is shown, like in the other documents.
+
 = 3.8.0 =
-* Several marriage dates (civil and religious): documents (trees, fan, timeline, sheets, anniversaries, statistics, calendar) now use the earliest date; the book shows all of them with their type.
+* Several marriage dates (civil and religious): documents (trees, fan, timeline, sheets, anniversaries, statistics, calendar) now use the earliest date.
 
 = 3.7.0 =
 * Consistency: new checks D22/D23 flag a child born more than 20 years before (adjustable) or 50 years after the marriage of the parents (e.g. a child born in 1643 for a marriage in 1936), even when the parents’ birth dates are unknown.
