@@ -980,7 +980,8 @@ class TNGBook_Renderer {
                 $rr = $this->refAny($sp, $prefer);
                 $spHead = '<strong>' . $this->e($plain) . '</strong>' . ($rr ? ' (' . $this->link($rr) . ')' : '');
                 $spHtml = $spHead;
-                $own = isset($this->spFiches()['pid'][$sp]);   // fiche du conjoint dans la descendance : la phrase d'union se limite à son nom et au renvoi
+                $own = isset($this->spFiches()['pid'][$sp])   // fiche du conjoint dans la descendance : la phrase d'union se limite à son nom et au renvoi
+                    || ($prefer === 'A' && isset($d->sosaOf[$sp]));   // ascendance : le conjoint est lui aussi un ancêtre, sa fiche donne naissance et décès
                 if (!$own) {
                     $spBio = $this->bioShort($sp, $ref);
                     $spBioAnd = $this->bioShort($sp, $ref, true);
