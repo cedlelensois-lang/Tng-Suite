@@ -2,8 +2,8 @@
 /**
  * Plugin Name: TNG Suite
  * Description: Suite unifiée pour TNG : arbres et descendance, bouton vers la fiche, frise chronologique, heatmap des lieux, galerie de médias, individu au hasard, nuage de noms et anniversaires, statistiques et graphiques, éventail (roue de parenté), implexe et consanguinité, livre généalogique, fiche et listes de documents. Un seul réglage de connexion (wp-config.php ou saisie dans le plugin), de préfixe et d'URL, et un réglage « vivants / privés » par module, en français ou en anglais.
- * Version: 3.9.0
- * Requires PHP: 7.4
+ * Version: 3.9.1
+ * Requires PHP: 8.1
  * Requires at least: 5.8
  * Author: Cédric Malvache
  * License: GPLv2 or later
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'TNGSUITE_VERSION', '3.9.0' );
+define( 'TNGSUITE_VERSION', '3.9.1' );
 define( 'TNGSUITE_FILE', __FILE__ );
 define( 'TNGSUITE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TNGSUITE_URL', plugin_dir_url( __FILE__ ) );

@@ -1,9 +1,9 @@
 === TNG Suite ===
 Tags: genealogy, family tree, tng, timeline, statistics
 Requires at least: 5.8
-Tested up to: 7.1
-Requires PHP: 7.4
-Stable tag: 3.9.0
+Tested up to: 7.2
+Requires PHP: 8.1
+Stable tag: 3.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,9 @@ Yes, per module, in TNG Suite > General > Modules. A warning and a confirmation 
 Only the plugin's own settings, caches, scheduled task and the tables it created in the WordPress database (`tngi_inbreeding` for the implex module; `tngs_coh_res` and `tngs_coh_key` for the data consistency check). Your TNG data is never touched.
 
 == Changelog ==
+
+= 3.9.1 =
+* Prérequis : PHP 8.1 minimum (PHP 7.4 et 8.0 ne sont plus maintenus) ; compatibilité WordPress annoncée jusqu’à la 7.2. Aucun changement de fonctionnement. / Requirements: PHP 8.1 minimum (PHP 7.4 and 8.0 are end-of-life); WordPress compatibility now stated up to 7.2. No functional change.
 
 = 3.9.0 =
 * Admin menu: “Consistency” now has its own tab (it was in “Stats & analyses”). Page addresses are unchanged.
