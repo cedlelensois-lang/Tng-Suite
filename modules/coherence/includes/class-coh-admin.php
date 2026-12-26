@@ -46,7 +46,7 @@ class TNGCoh_Admin {
 
 	public static function assets( $hook ) {
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		if ( '' === $page || ( 'analyse' !== tngs_merged_module( $page ) && 0 !== strpos( $page, 'tng-coherence' ) ) ) {
+		if ( '' === $page || ( 'coherence' !== tngs_merged_module( $page ) && 0 !== strpos( $page, 'tng-coherence' ) ) ) {
 			return;
 		}
 		wp_enqueue_style( 'tngcoh', TNGCOH_URL . 'assets/coh.css', array(), TNGSUITE_VERSION );

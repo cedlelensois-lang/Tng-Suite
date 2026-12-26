@@ -10,7 +10,8 @@ The **TNG Suite** menu has five entries: **General** and four families. Each for
 |---|---|
 | General | connection, shared settings, modules, maintenance |
 | Trees & visualisations | Trees & descendants, Record link button, Timeline, Fan / kinship wheel |
-| Stats & analyses | Statistics & charts, Places heatmap, Implex & inbreeding, Data consistency |
+| Stats & analyses | Statistics & charts, Places heatmap, Implex & inbreeding |
+| Consistency | Data consistency |
 | Documents | Family book, Individual sheet & document lists, Surname flash list |
 | Media & widgets | Media gallery, Name cloud & birthdays, Random individual |
 
@@ -26,7 +27,8 @@ The **TNG Suite** menu has five entries: **General** and four families. Each for
   - [Statistics & charts](stats.md)
   - [Places heatmap](heatmap.md)
   - [Implex & inbreeding](implexe.md)
-  - [Data consistency](coherence.md) (administrators)
+- **Consistency** (administrators)
+  - [Data consistency](coherence.md)
 - **Documents**
   - [Family book](book.md)
   - [Individual sheet & document lists](fiche.md)

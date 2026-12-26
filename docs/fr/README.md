@@ -10,7 +10,8 @@ Le menu **TNG Suite** compte cinq entrées : **Général** et quatre familles. C
 |---|---|
 | Général | connexion, réglages communs, modules, maintenance |
 | Arbres & visualisations | Arbres & descendance, Bouton vers la fiche, Frise chronologique, Éventail / roue de parenté |
-| Stats & analyses | Statistiques & graphiques, Heatmap des lieux, Implexe & consanguinité, Cohérence des données |
+| Stats & analyses | Statistiques & graphiques, Heatmap des lieux, Implexe & consanguinité |
+| Cohérence | Cohérence des données |
 | Documents | Livre généalogique, Fiche & listes de documents, Liste flash des patronymes |
 | Médias & widgets | Galerie de médias, Nuage de noms & anniversaires, Individu au hasard |
 
@@ -26,7 +27,8 @@ Le menu **TNG Suite** compte cinq entrées : **Général** et quatre familles. C
   - [Statistiques & graphiques](stats.md)
   - [Heatmap des lieux](heatmap.md)
   - [Implexe & consanguinité](implexe.md)
-  - [Cohérence des données](coherence.md) (administrateurs)
+- **Cohérence** (administrateurs)
+  - [Cohérence des données](coherence.md)
 - **Documents**
   - [Livre généalogique](book.md)
   - [Fiche & listes de documents](fiche.md)

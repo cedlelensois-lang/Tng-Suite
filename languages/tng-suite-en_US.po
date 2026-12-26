@@ -5179,6 +5179,9 @@ msgstr "Child born very long before the parents’ marriage"
 msgid "Enfant né très longtemps après le mariage des parents"
 msgstr "Child born very long after the parents’ marriage"
 
+msgid "Cohérence"
+msgstr "Consistency"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "

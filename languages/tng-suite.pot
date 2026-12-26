@@ -5179,6 +5179,9 @@ msgstr ""
 msgid "Enfant né très longtemps après le mariage des parents"
 msgstr ""
 
+msgid "Cohérence"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""

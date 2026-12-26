@@ -55,7 +55,8 @@ INSTALLATION / MIGRATION
 LE MENU : CINQ ENTRÉES (depuis la 2.8.0)
  Le menu « TNG Suite » compte Général et quatre familles ; chaque ancienne sous-page est maintenant une section (barre en haut de la page) :
   - Arbres & visualisations : Arbres & descendance, Bouton vers la fiche, Frise chronologique, Éventail.
-  - Stats & analyses : Statistiques & graphiques, Heatmap des lieux, Implexe & consanguinité, Cohérence des données.
+  - Stats & analyses : Statistiques & graphiques, Heatmap des lieux, Implexe & consanguinité.
+  - Cohérence : Cohérence des données.
   - Documents : Livre généalogique (et calendrier mural A3 des anniversaires des descendants), Fiche & listes de documents, Liste flash des patronymes (shortcode [tng_flash] : patronymes, nombre de personnes, dates min/max et lieux ; recherche, filtres, export CSV/TXT ; living="hide|show" masque ou affiche les vivants sur la page).
   - Médias & widgets : Galerie de médias, Nuage de noms & anniversaires, Individu au hasard.
  Quand ce guide indique « TNG Suite > Stats & analyses > Statistiques & graphiques » ou « TNG Suite > Documents > Livre généalogique », ouvrez l'onglet de la famille, puis la section du même nom.
@@ -376,7 +377,7 @@ NOUVEAUX MODULES : POINTS D'ATTENTION
    (<préfixe WP>tngi_inbreeding), supprimée à la désinstallation de la suite. Chart.js et vis-network sont chargés
    depuis libs/ s'ils y sont, sinon depuis cdnjs.cloudflare.com (l'adresse IP du visiteur est alors transmise à ce CDN).
 
- - Cohérence des données (TNG Suite > Stats & analyses > Cohérence : contrôle des données / seuils et anomalies ignorées) : contrôle en lecture
+ - Cohérence des données (TNG Suite > Cohérence : contrôle des données / seuils et anomalies ignorées) : contrôle en lecture
    seule (jamais d'écriture dans la base TNG) réservé aux administrateurs : dates impossibles, âges, sexe, structure des familles,
    noms, lieux et doublons possibles avec un score. L'analyse se lance à la main, par lots avec barre de progression. Les résultats
    (noms, identifiants et dates, y compris de personnes vivantes) sont stockés dans deux tables de la base WordPress

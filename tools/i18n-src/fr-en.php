@@ -1735,4 +1735,5 @@ return array(
 	'{name} est né(e) ({d2}), {n} ans après le mariage de ses parents ({d1}) : plus de {max} ans d’écart' => '{name} was born ({d2}), {n} years after their parents’ marriage ({d1}): more than {max} years apart',
 	'Enfant né très longtemps avant le mariage des parents' => 'Child born very long before the parents’ marriage',
 	'Enfant né très longtemps après le mariage des parents' => 'Child born very long after the parents’ marriage',
+	'Cohérence' => 'Consistency',
 );

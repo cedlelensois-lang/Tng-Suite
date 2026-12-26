@@ -4,7 +4,7 @@ Contrôle de votre arbre TNG : dates impossibles ou incohérentes, âges, sexe, 
 
 ## Dans l’administration
 
-Menu **TNG Suite > Stats & analyses**, sections **Cohérence : contrôle des données** et **Cohérence : seuils et anomalies ignorées**.
+Menu **TNG Suite > Cohérence**, sections **Cohérence : contrôle des données** et **Cohérence : seuils et anomalies ignorées**.
 
 ## Utilisation
 
@@ -63,7 +63,7 @@ Section **Cohérence : seuils et anomalies ignorées**. Les seuils s’appliquen
 
 ## Photos par défaut
 
-Section « Photos par défaut » (Stats & analyses > Cohérence) : tous les médias dont la case « photo par défaut » est cochée, en vignettes. Chaque vignette indique si la case est cochée sur un **individu** ou sur une **famille** (étiquette bleue ou violette), l’identifiant de la fiche (lien vers sa page TNG), le numéro du média, et un badge quand une même fiche a **plusieurs** photos par défaut. Filtres : arbre, « Rattachée à » (individus / familles), nom ou identifiant, « seulement les fiches avec plusieurs photos par défaut ».
+Section « Photos par défaut » (Cohérence) : tous les médias dont la case « photo par défaut » est cochée, en vignettes. Chaque vignette indique si la case est cochée sur un **individu** ou sur une **famille** (étiquette bleue ou violette), l’identifiant de la fiche (lien vers sa page TNG), le numéro du média, et un badge quand une même fiche a **plusieurs** photos par défaut. Filtres : arbre, « Rattachée à » (individus / familles), nom ou identifiant, « seulement les fiches avec plusieurs photos par défaut ».
 
 Le bouton **Retirer** décoche la case dans TNG pour ce média (le fichier et le rattachement ne sont pas touchés) ; **Rétablir** la recoche. C’est la **seule action du module qui écrit dans la base TNG** (une ligne de `medialinks`, une colonne), réservée aux administrateurs. Si l’utilisateur MySQL de la connexion TNG est en lecture seule, un message l’indique et rien n’est modifié. Les vignettes sont celles du dossier du site TNG (réglage « Adresse du site TNG »).
 

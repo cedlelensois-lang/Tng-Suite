@@ -4,7 +4,7 @@ Check of your TNG tree: impossible or inconsistent dates, ages, sex, family stru
 
 ## In the administration
 
-Menu **TNG Suite > Stats & analyses**, sections **Consistency: data check** and **Consistency: thresholds and ignored anomalies**.
+Menu **TNG Suite > Consistency**, sections **Consistency: data check** and **Consistency: thresholds and ignored anomalies**.
 
 ## Usage
 
@@ -63,7 +63,7 @@ Section **Consistency: thresholds and ignored anomalies**. Thresholds apply to t
 
 ## Default photos
 
-The “Default photos” section (Stats & analyses > Consistency) shows every media whose “default photo” box is ticked, as thumbnails. Each thumbnail says whether the box is ticked on an **individual** or on a **family** (blue or purple label), the record ID (linked to its TNG page), the media number, and a badge when the same record has **several** default photos. Filters: tree, “Attached to” (individuals / families), name or ID, “only records with several default photos”.
+The “Default photos” section (Consistency) shows every media whose “default photo” box is ticked, as thumbnails. Each thumbnail says whether the box is ticked on an **individual** or on a **family** (blue or purple label), the record ID (linked to its TNG page), the media number, and a badge when the same record has **several** default photos. Filters: tree, “Attached to” (individuals / families), name or ID, “only records with several default photos”.
 
 The **Remove** button unticks the box in TNG for that media (the file and its link are not touched); **Restore** ticks it again. This is the **only action of the module that writes to the TNG database** (one `medialinks` row, one column), restricted to administrators. If the MySQL user of the TNG connection is read-only, a message says so and nothing is changed. Thumbnails come from the TNG site folder (“TNG site address” setting).
 
