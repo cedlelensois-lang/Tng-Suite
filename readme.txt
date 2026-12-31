@@ -3,7 +3,7 @@ Tags: genealogy, family tree, tng, timeline, statistics
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.9.1
+Stable tag: 3.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,12 @@ Yes, per module, in TNG Suite > General > Modules. A warning and a confirmation 
 Only the plugin's own settings, caches, scheduled task and the tables it created in the WordPress database (`tngi_inbreeding` for the implex module; `tngs_coh_res` and `tngs_coh_key` for the data consistency check). Your TNG data is never touched.
 
 == Changelog ==
+
+= 3.10.0 =
+* Éventail : nouveau modèle « Constellation » ([tng_fan model="constellation"]) : arbre radial en courbes, une couleur par lignée (côté paternel bleu / maternel rose par défaut, ou grands-parents, sexe, génération), liens marqués dans TNG (adopté, probable…) en pointillés. / Fan chart: new “Constellation” model: radial tree with curved links, one colour per line (paternal blue / maternal pink by default), TNG-flagged links (adopted, probable…) dashed.
+* Nouveau shortcode [tng_explorer] (alias [arbre_interactif]) : arbre interactif qui se déroule branche par branche (pastilles « +N », données chargées à la demande, recentrage, recherche). / New [tng_explorer] shortcode (alias [arbre_interactif]): interactive tree that unfolds branch by branch (“+N” pills, data loaded on demand, re-centring, search).
+* Nouveau shortcode [tng_migrations] (alias [carte_migrations]) : carte des déplacements des ancêtres (naissance, mariages, décès), arcs colorés selon la période, une lettre par lignée, curseur de période. / New [tng_migrations] shortcode (alias [carte_migrations]): map of the ancestors’ movements (birth, marriages, death), arcs coloured by period, one letter per line, period slider.
+* Palette « Bleu et rose » par défaut pour ces trois affichages. Aucun changement pour les graphiques existants. / “Blue and pink” palette by default for these three displays. Existing charts are unchanged.
 
 = 3.9.1 =
 * Prérequis : PHP 8.1 minimum (PHP 7.4 et 8.0 ne sont plus maintenus) ; compatibilité WordPress annoncée jusqu’à la 7.2. Aucun changement de fonctionnement. / Requirements: PHP 8.1 minimum (PHP 7.4 and 8.0 are end-of-life); WordPress compatibility now stated up to 7.2. No functional change.

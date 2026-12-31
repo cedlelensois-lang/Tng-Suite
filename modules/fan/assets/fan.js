@@ -732,9 +732,16 @@ var TNGFanPdf = (function () {
         var prev = self.history.pop();
         if (prev) { self.st.root = prev; self.refresh(); }
       });
+      this.models = el('div', { 'class': 'tngfan-models' });
+      [['fan', tngsT('Éventail')], ['constellation', tngsT('Constellation')]].forEach(function (m) {
+        var b = el('button', { type: 'button', 'class': 'tngfan-tab tngfan-model', text: m[1], 'data-model': m[0] });
+        b.addEventListener('click', function () { self.st.model = m[0]; self.refresh(); });
+        self.models.appendChild(b);
+      });
       var gear = el('button', { type: 'button', 'class': 'tngfan-gear', 'aria-label': tngsT('Options'), title: tngsT('Options'), text: '⚙' });
       gear.addEventListener('click', function () { self.panel.hidden = !self.panel.hidden; });
       var kids = c.tabs === 0 ? [this.back] : [this.tabs, this.back];   // tabs="0" : pas de boutons ascendance / descendance / mixte
+      if (c.tabs !== 0) { kids.splice(1, 0, this.models); }
       if (c.pdf) {
         this.pdfBtn = el('button', { type: 'button', 'class': 'tngfan-pdf', text: '⤓ PDF / PNG', title: tngsT('Exporter en PDF ou en PNG') });
         this.pdfBtn.addEventListener('click', function () { self.openPdfDialog(); });
@@ -758,6 +765,8 @@ var TNGFanPdf = (function () {
     this.stage.appendChild(el('div', { 'class': 'tngfan-zoom' }, zoomBtns));
     this.msg = el('div', { 'class': 'tngfan-status' });
     this.stage.appendChild(this.msg);
+    this.clegend = el('div', { 'class': 'tngfan-clegend', hidden: 'hidden' });
+    this.stage.appendChild(this.clegend);
     this.tip = el('div', { 'class': 'tngfan-tip', hidden: 'hidden' });
     this.card = el('div', { 'class': 'tngfan-card', hidden: 'hidden' });
     this.stage.appendChild(this.tip);
@@ -821,6 +830,7 @@ var TNGFanPdf = (function () {
     this.panel.appendChild(el('label', { 'class': 'tngfan-f' }, [el('span', { text: tngsT('Personne') }), q]));
     this.panel.appendChild(res);
 
+    sel(tngsT('Modèle'), 'model', [['fan', tngsT('Éventail')], ['constellation', tngsT('Constellation')]]);
     sel(tngsT('Générations d\'ascendance'), 'asc', nums(c.ascMax), true);
     sel(tngsT('Générations de descendance'), 'desc', nums(c.descMax), true);
     sel(tngsT('Style des textes'), 'labels', [['symbols', tngsT('° † x (symboles)')], ['letters', tngsT('N : D : M : (lettres)')]]);
@@ -854,6 +864,15 @@ var TNGFanPdf = (function () {
     this.panel.appendChild(el('label', { 'class': 'tngfan-f' }, [el('span', { text: tngsT('Palette') }), pal]));
     this.panel.appendChild(this.sw);
     this.drawSwatches();
+
+    // Constellation : lignées et palette propres à ce modèle (par défaut : bleu et rose)
+    sel(tngsT('Constellation : lignées'), 'ccolor', [['side', tngsT('Côté paternel / maternel')], ['grandparent', tngsT('Grands-parents')], ['sex', tngsT('Sexe')], ['generation', tngsT('Génération')]]);
+    var cpal = el('select', {});
+    Object.keys(c.presets).forEach(function (id) { cpal.appendChild(el('option', { value: id, text: c.presets[id][0] })); });
+    cpal.value = c.cpalette;
+    cpal.addEventListener('change', function () { self.st.cpalette = cpal.value; self.refresh(); });
+    this.sync.push(function () { cpal.value = self.st.cpalette; });
+    this.panel.appendChild(el('label', { 'class': 'tngfan-f' }, [el('span', { text: tngsT('Constellation : palette') }), cpal]));
 
     sel(tngsT('Dates'), 'dates', [['years', tngsT('Années')], ['full', tngsT('Dates complètes')], ['none', tngsT('Aucune')]]);
     sel(tngsT('Lieux'), 'places', [['none', tngsT('Aucun')], ['commune', tngsT('Commune')], ['full', tngsT('Lieu complet')]]);
@@ -903,6 +922,7 @@ var TNGFanPdf = (function () {
   /* ------------------------------------------------------------ données */
   Fan.prototype.need = function () {
     var st = this.st;
+    if (st.model === 'constellation') { return { asc: st.asc, desc: 0, spouses: 0 }; }
     return { asc: st.mode === 'descendants' ? 0 : st.asc, desc: st.mode === 'ancestors' ? 0 : st.desc, spouses: st.spouses ? 1 : 0 };
   };
 
@@ -1048,6 +1068,8 @@ var TNGFanPdf = (function () {
 
   /* ------------------------------------------------------------ dessin */
   Fan.prototype.render = function () {
+    if (this.st.model === 'constellation') { return this.renderConstellation(); }
+    this.clegend.hidden = true;
     var self = this, d = this.data;
     var sc = this.scene = this.compose();
     this.vp.innerHTML = '';
@@ -1083,11 +1105,16 @@ var TNGFanPdf = (function () {
   };
 
   Fan.prototype.syncControls = function () {
-    var st = this.st;
+    var st = this.st, cons = st.model === 'constellation';
+    if (this.models) {
+      [].forEach.call(this.models.children, function (b) { b.classList.toggle('on', b.getAttribute('data-model') === st.model); });
+    }
     if (this.tabs) {
-      [].forEach.call(this.tabs.children, function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === st.mode); });
+      [].forEach.call(this.tabs.children, function (b) { b.classList.toggle('on', !cons && b.getAttribute('data-mode') === st.mode); b.disabled = cons; });
       this.back.hidden = !this.history.length;
     }
+    if (this.pdfBtn) { this.pdfBtn.hidden = cons; }
+    this.sync.forEach(function (fn) { fn(); });
     if (this.shapes) {
       [].forEach.call(this.shapes.children, function (b) { b.classList.toggle('on', b.getAttribute('data-shape') === st.shape); b.disabled = st.mode === 'mixed'; });
     }
@@ -1116,6 +1143,7 @@ var TNGFanPdf = (function () {
 
   Fan.prototype.labelAll = function () {
     if (!this.scene || !this.layer) { return; }
+    if (this.scene.constellation) { return this.labelConstellation(); }
     var self = this, S = this.pxPerUnit(), det = L.detailFor(this.view.k, this.st), vr = this.visibleRect(), sc = this.scene;
     while (this.layer.firstChild) { this.layer.removeChild(this.layer.firstChild); }
     while (this.defs.firstChild) { this.defs.removeChild(this.defs.firstChild); }
@@ -1166,6 +1194,162 @@ var TNGFanPdf = (function () {
       }
       frag.appendChild(grp);
     }
+  };
+
+  /* ------------------------------------------------------------ modèle « Constellation » */
+  /** Couleurs de la constellation (palette propre, « bleu et rose » par défaut). */
+  Fan.prototype.cColors = function () {
+    var p = this.cfg.presets[this.st.cpalette];
+    return p && p[1].length ? p[1] : this.st.colors;
+  };
+
+  /** Teinte d'un ancêtre selon les lignées choisies : côté paternel / maternel, grands-parents, sexe ou génération. */
+  Fan.prototype.cColorOf = function (g, i, id) {
+    var cols = this.cColors(), n = cols.length, mode = this.st.ccolor, P = this.data.persons, p = P[id];
+    if (mode === 'sex') {
+      var s = (p && !p.h) ? p.s : '';
+      return s === 'M' ? cols[0] : (s === 'F' ? cols[1 % n] : '#9aa0a6');
+    }
+    if (mode === 'generation') { return cols[(g - 1) % n]; }
+    if (mode === 'grandparent') { return cols[(g >= 2 ? (i >> (g - 2)) : i * 2) % n]; }
+    return cols[(g >= 1 ? (i >> (g - 1)) : 0) % n];
+  };
+
+  /**
+   * Arbre radial : chaque branche reçoit un secteur proportionnel au nombre d'ancêtres connus qu'elle porte,
+   * les liens sont des courbes de la personne vers ses parents. Calcul indépendant du DOM.
+   */
+  Fan.prototype.constellation = function () {
+    var self = this, st = this.st, d = this.data, P = d.persons, weak = d.weak || {};
+    var rows = d.anc.slice(0, st.asc + 1), maxG = rows.length - 1, g, i;
+    var W = rows.map(function (r) { return r.map(function () { return 0; }); });
+    for (g = maxG; g >= 0; g--) {
+      for (i = 0; i < rows[g].length; i++) {
+        if (rows[g][i] === null || rows[g][i] === undefined) { continue; }
+        var wf = g < maxG && rows[g + 1][2 * i] ? W[g + 1][2 * i] : 0, wm = g < maxG && rows[g + 1][2 * i + 1] ? W[g + 1][2 * i + 1] : 0;
+        W[g][i] = (wf + wm) || 1;
+      }
+    }
+    var dr = maxG > 9 ? 40 : (maxG > 7 ? 50 : (maxG > 5 ? 62 : 78)), R0 = 56;
+    var rad = function (gg) { return gg === 0 ? 0 : R0 + (gg - 1) * dr; };
+    var nodes = [], edges = [], at = {}, hasWeak = false;
+    var place = function (gg, ii, a0, a1) {
+      var id = rows[gg][ii];
+      var mid = (a0 + a1) / 2, pos = L.pt(rad(gg), mid);
+      var node = { id: id, g: gg, i: ii, a0: a0, a1: a1, a: mid, r: rad(gg), x: pos[0], y: pos[1], color: gg === 0 ? '#1f2933' : self.cColorOf(gg, ii, id) };
+      at[gg + '_' + ii] = node;
+      nodes.push(node);
+      if (gg >= maxG) { return node; }
+      var f = rows[gg + 1][2 * ii], m = rows[gg + 1][2 * ii + 1];
+      var wF = f ? W[gg + 1][2 * ii] : 0, wM = m ? W[gg + 1][2 * ii + 1] : 0;
+      if (wF + wM === 0) { return node; }
+      var cut = a0 + (a1 - a0) * wF / (wF + wM);
+      var kids = [];
+      if (f) { kids.push(place(gg + 1, 2 * ii, a0, wM ? cut : a1)); }
+      if (m) { kids.push(place(gg + 1, 2 * ii + 1, wF ? cut : a0, a1)); }
+      // la branche s'écarte du centre : l'angle de la personne est celui du milieu de ses parents
+      if (gg > 0 && kids.length) { node.a = kids.length === 2 ? (kids[0].a + kids[1].a) / 2 : kids[0].a; var q = L.pt(node.r, node.a); node.x = q[0]; node.y = q[1]; }
+      kids.forEach(function (k) {
+        var idx = k.i % 2, wk = weak[id] ? !!weak[id][idx] : false;
+        if (wk) { hasWeak = true; }
+        edges.push({ from: node, to: k, weak: wk, color: k.color });
+      });
+      return node;
+    };
+    if (rows[0] && rows[0][0]) { place(0, 0, 0, 360); }
+    // la position d'un enfant dépend de celle de ses parents : recalcul des liens une fois tous les angles fixés
+    edges.forEach(function (e) {
+      var rm = (e.from.r + e.to.r) / 2, c1 = L.pt(rm, e.from.g === 0 ? e.to.a : e.from.a), c2 = L.pt(rm, e.to.a);
+      var f = e.from.g === 0 ? [0, 0] : [e.from.x, e.from.y];
+      e.d = 'M' + r2(f[0]) + ' ' + r2(f[1]) + ' C' + r2(c1[0]) + ' ' + r2(c1[1]) + ' ' + r2(c2[0]) + ' ' + r2(c2[1]) + ' ' + r2(e.to.x) + ' ' + r2(e.to.y);
+    });
+    var Rmax = Math.max(rad(maxG), R0) + 125;
+    return { nodes: nodes, edges: edges, maxG: maxG, Rmax: Rmax, hasWeak: hasWeak, dr: dr, vb: [-Rmax - 20, -Rmax - 20, 2 * Rmax + 40, 2 * Rmax + 40] };
+  };
+
+  Fan.prototype.renderConstellation = function () {
+    var self = this, d = this.data, cs = this.constellation();
+    this.scene = { constellation: true, vb: cs.vb, nodes: cs.nodes, edges: [], center: { id: d.root }, cs: cs };
+    this.vp.innerHTML = '';
+    this.defs = sv('defs', {});
+    this.vp.appendChild(this.defs);
+
+    var frag = document.createDocumentFragment();
+    cs.edges.forEach(function (e) {
+      var w = Math.max(0.8, 2.4 - e.to.g * 0.16);
+      var attrs = { d: e.d, fill: 'none', stroke: e.color, 'stroke-width': w, 'stroke-opacity': 0.8, 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none', 'class': 'tngfan-cedge' };
+      if (e.weak) { attrs['stroke-dasharray'] = '5 4'; }
+      frag.appendChild(sv('path', attrs));
+    });
+    cs.nodes.forEach(function (n, idx) {
+      var r = n.g === 0 ? 9 : Math.max(2.2, 6.4 - n.g * 0.55);
+      var g = sv('g', { 'class': 'tngfan-node tngfan-cnode', 'data-i': n.g === 0 ? 'c' : idx });
+      g.appendChild(sv('circle', { cx: r2(n.x), cy: r2(n.y), r: r + 5, fill: 'transparent' }));
+      g.appendChild(sv('circle', { cx: r2(n.x), cy: r2(n.y), r: r, fill: n.color, stroke: '#ffffff', 'stroke-width': 1.2, 'vector-effect': 'non-scaling-stroke' }));
+      frag.appendChild(g);
+    });
+    this.vp.appendChild(frag);
+    this.layer = sv('g', { 'class': 'tngfan-labels', 'pointer-events': 'none' });
+    this.vp.appendChild(this.layer);
+
+    this.svg.setAttribute('viewBox', cs.vb.join(' '));
+    this.view = { k: 1, x: 0, y: 0 };
+    this.applyView();
+    this.tip.hidden = true; this.card.hidden = true;
+    this.setMsg(d.truncAnc ? tngsT('Ascendance limitée à 8 400 personnes : réduisez le nombre de générations.') : '');
+    this.drawConstellationLegend(cs);
+    this.syncControls();
+  };
+
+  /** Légende : lignées (ou sexes) avec leur couleur, et le trait pointillé des liens incertains. */
+  Fan.prototype.drawConstellationLegend = function (cs) {
+    var self = this, box = this.clegend, cols = this.cColors(), n = cols.length, mode = this.st.ccolor, P = this.data.persons, items = [];
+    box.innerHTML = '';
+    if (mode === 'side') { items = [[cols[0], tngsT('Côté paternel')], [cols[1 % n], tngsT('Côté maternel')]]; }
+    else if (mode === 'sex') { items = [[cols[0], tngsT('Homme')], [cols[1 % n], tngsT('Femme')]]; }
+    else if (mode === 'grandparent') {
+      cs.nodes.filter(function (x) { return x.g === 2; }).forEach(function (x) {
+        var p = P[x.id];
+        items.push([x.color, p && !p.h ? (((p.ln || '').toUpperCase() + ' ' + (p.fn || '')).trim() || '?') : tngsT('Personne vivante')]);
+      });
+    }
+    items.forEach(function (it) {
+      var sw = el('span', { 'class': 'tngfan-csw' });
+      sw.style.background = it[0];
+      box.appendChild(el('span', { 'class': 'tngfan-citem' }, [sw, document.createTextNode(' ' + it[1])]));
+    });
+    if (cs.hasWeak) { box.appendChild(el('span', { 'class': 'tngfan-citem tngfan-cweak', text: '- - -  ' + tngsT('Lien incertain ou non naturel') })); }
+    box.hidden = !box.childNodes.length;
+  };
+
+  /** Noms au zoom : toujours pour les premières générations, puis dès que la place le permet. */
+  Fan.prototype.labelConstellation = function () {
+    var cs = this.scene.cs, S = this.pxPerUnit(), vr = this.visibleRect(), st = this.st, P = this.data.persons, self = this;
+    while (this.layer.firstChild) { this.layer.removeChild(this.layer.firstChild); }
+    var frag = document.createDocumentFragment(), fs = 11 / S, rad = Math.PI / 180;
+    cs.nodes.forEach(function (n) {
+      var p = P[n.id];
+      if (n.x < vr[0] - 60 || n.x > vr[2] + 60 || n.y < vr[1] - 60 || n.y > vr[3] + 60) { return; }
+      var arcPx = n.r * rad * (n.a1 - n.a0) * S;     // place disponible le long de l'arc, en pixels écran
+      if (n.g > 2 && arcPx < 14) { return; }
+      var name = (!p || p.h) ? tngsT('Personne vivante') : (((p.ln || '').toUpperCase() + ' ' + (p.fn || '').split(' ')[0]).trim() || '?');
+      // le nom s'étend vers l'extérieur : il ne doit pas déborder sur la génération suivante (sauf à la dernière)
+      var room = n.g >= cs.maxG ? 18 : (n.g <= 2 ? 30 : Math.floor(cs.dr * S / 6.4));
+      if (room < 6) { return; }
+      if (name.length > room) { name = name.slice(0, Math.max(3, room - 1)) + '…'; }
+      if (n.g === 0) {
+        var t0 = sv('text', { x: r2(n.x), y: r2(n.y + 20 / S), 'text-anchor': 'middle', 'font-size': r2(fs * 1.15), 'font-weight': '700', fill: '#1b1f23' });
+        t0.textContent = name;
+        frag.appendChild(t0);
+        return;
+      }
+      var th = n.a % 360, flip = th > 180, rot = th - 90 + (flip ? 180 : 0), off = (6.4 - n.g * 0.55 + 4);
+      var o = L.pt(off, n.a);
+      var t = sv('text', { transform: 'translate(' + r2(n.x + o[0]) + ' ' + r2(n.y + o[1]) + ') rotate(' + r2(rot) + ')', 'text-anchor': flip ? 'end' : 'start', dy: '0.35em', 'font-size': r2(fs), fill: '#33404c' });
+      t.textContent = name;
+      frag.appendChild(t);
+    });
+    this.layer.appendChild(frag);
   };
 
   /* ------------------------------------------------------------ export PDF */

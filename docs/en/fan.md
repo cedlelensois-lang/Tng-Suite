@@ -79,5 +79,54 @@ French alias of `[tng_fan]`.
 - If access is restricted (logged-in / administrators), other visitors see a message instead of the chart.
 - Results are cached; after a change in TNG, use **General > Maintenance > Flush caches** to see it immediately.
 
+## Other displays: Constellation, interactive tree, migration map
+
+All three share the module’s access setting, privacy (living / private), cache and connection. Their default palette is **Blue and pink** (change it with `palette` or `colors`).
+
+### “Constellation” model (`[tng_fan model="constellation"]`)
+
+The fan chart can be shown as a **radial tree**: the person in the centre, their ancestors as curved branches, each branch getting a sector proportional to the number of known ancestors it carries. The **Fan chart / Constellation** buttons in the bar (or the “Model” list in the panel) switch between the two. In this model only ancestors are drawn (no descendants or spouses) and PDF/PNG export is not offered.
+
+| Attribute | Values | Default | Purpose |
+|---|---|---|---|
+| model | fan, constellation | fan | Display model at start. |
+| ccolor | side, grandparent, sex, generation | side | Lines: paternal / maternal side (blue / pink by default), the four grandparents, sex, or generation. |
+| cpalette | palette id | bluepink | Constellation palette (same palettes as the fan chart). |
+
+- **Dashed** links mark a parent-child link flagged in TNG (the father’s or mother’s “relationship” columns: adopted, probable, etc.; only empty, “birth” or “natural” counts as a normal link).
+- Names appear when zooming, where there is room.
+
+### Interactive tree (`[tng_explorer person="I1"]`, alias `[arbre_interactif]`)
+
+The central person is in the middle, their parents above, their children below. A **“+N”** pill shows how many ancestors (above) or descendants (below) are hidden behind a person: a click **unfolds the branch** (data is loaded on demand), a second click folds it back (**“−”**). On each card, **◎** re-centres the tree on that person and **↗** opens their TNG page; the search box and the “Back” button let you start elsewhere. The marriage year is shown between the two parents; the card colour follows sex.
+
+| Attribute | Values | Default | Purpose |
+|---|---|---|---|
+| person | TNG id | module setting | Starting person. |
+| open | 0 to 3 | 1 | Ancestor levels open at start. |
+| palette / colors | palette or colours | bluepink | Colours (man, woman). |
+| dates | years, full | years | Years or full dates. |
+| nicknames | 1 / 0 | 1 | Show the TNG nickname. |
+| search | 1 / 0 | 1 | Search box. |
+| living, tree, height, class | | | As for the fan chart. |
+
+The descendants of a hidden living person are not revealed (no pill).
+
+### Migration map (`[tng_migrations person="I1"]`, alias `[carte_migrations]`)
+
+A map (Leaflet, same base map as the Heatmap) where each ancestor is followed from their birth (or baptism) place through marriage places to their death (or burial) place. Each movement is an **arc**, **coloured by period** (blue → pink gradient with the default palette; scale in the side panel). A **letter** (A, B, C…) marks the first place of each line (by default the four grandparents) and a **star** the starting person. The panel lets you hide a line and limit the display to movements “up to” a year.
+
+| Attribute | Values | Default | Purpose |
+|---|---|---|---|
+| person | TNG id | module setting | Starting person. |
+| asc | 1 to 12 | 6 | Ancestor generations followed. |
+| lines | 1 to 3 | 2 | Lettered lines: 1 = 2 lines (father, mother), 2 = 4 (grandparents), 3 = 8. |
+| palette / colors | palette or colours | bluepink | Period gradient (start → end). |
+| provider | esri_gray, osm, osm_fr, opentopo, esri_street, esri_topo, esri_imagery, esri_ocean | Heatmap setting | Base map. |
+| living, tree, height, class | | | As for the fan chart. |
+
+- Only places with **coordinates** in TNG’s places table are drawn; the panel says how many places have none, and administrators see the list (to geocode in TNG).
+- Hidden living or private people are not drawn.
+
 ---
 [← Modules guide](README.md)

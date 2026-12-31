@@ -20,6 +20,7 @@ class TNGFan_Data {
 	private $noParentOrder = false;
 	private $hasPrefix = null;
 	private $hasNick   = null;
+	private $cols      = array();
 	public $truncated = false;
 	public $truncatedAnc  = false;
 	public $truncatedDesc = false;
@@ -155,6 +156,16 @@ class TNGFan_Data {
 			$this->hasPrefix = ! empty( $r );
 		}
 		return $this->hasPrefix;
+	}
+
+	/** La table TNG contient-elle cette colonne ? (résultat mémorisé) */
+	private function has_col( $table, $col ) {
+		$k = $table . '.' . $col;
+		if ( ! isset( $this->cols[ $k ] ) ) {
+			$r                = $this->db->get_results( "SHOW COLUMNS FROM {$this->t($table)} LIKE '" . esc_sql( $col ) . "'" );
+			$this->cols[ $k ] = ! empty( $r );
+		}
+		return $this->cols[ $k ];
 	}
 
 	private function has_nick() {
@@ -329,7 +340,16 @@ class TNGFan_Data {
 		if ( ! isset( $persons[ $root ] ) ) {
 			return null;
 		}
+		$ancIds = array();
+		foreach ( $anc as $row ) {
+			foreach ( $row as $id ) {
+				if ( null !== $id ) {
+					$ancIds[] = $id;
+				}
+			}
+		}
 		return array(
+			'weak'      => (object) $this->weak_links( $ancIds ),
 			'anc'       => $anc,
 			'desc'      => $gens,
 			'unions'    => (object) $unions,
@@ -337,6 +357,312 @@ class TNGFan_Data {
 			'truncated' => $this->truncated,
 			'truncAnc'  => $this->truncatedAnc,
 			'truncDesc' => $this->truncatedDesc,
+		);
+	}
+
+	/* ------------------------------------------------------------------ Liens incertains, arbre interactif, migrations */
+
+	/** Types de lien parent-enfant considérés comme « naturels » (tout autre texte non vide = lien incertain ou non naturel). */
+	private static function natural_rel( $v ) {
+		$v = strtolower( trim( remove_accents( (string) $v ) ) );
+		return '' === $v || in_array( $v, array( 'birth', 'natural', 'naturel', 'naturelle', 'naissance', 'biological', 'biologique', 'biologic' ), true );
+	}
+
+	/**
+	 * Liens parent-enfant marqués dans TNG (colonnes frel / mrel : adopté, probable, etc.) :
+	 * [ enfant => [ père incertain (0/1), mère incertaine (0/1) ] ]. Seuls les enfants ayant un lien marqué sont listés.
+	 */
+	private function weak_links( array $ids ) {
+		$out = array();
+		if ( ! $ids || ! $this->has_col( 'children', 'frel' ) || ! $this->has_col( 'children', 'mrel' ) ) {
+			return $out;
+		}
+		foreach ( array_chunk( array_values( array_unique( $ids ) ), 400 ) as $chunk ) {
+			$par  = $this->parents( $chunk );
+			$rows = $this->rows(
+				"SELECT c.personID AS child, c.frel, c.mrel, f.husband, f.wife FROM {$this->t('children')} c INNER JOIN {$this->t('families')} f ON f.familyID = c.familyID AND f.gedcom = c.gedcom WHERE c.gedcom = %s AND c.personID IN (" . $this->in( $chunk ) . ") AND (c.frel <> '' OR c.mrel <> '')",
+				array_merge( array( $this->tree ), $this->idv( $chunk ) )
+			);
+			foreach ( $rows as $r ) {
+				$ch = (string) $r['child'];
+				if ( ! isset( $par[ $ch ] ) ) {
+					continue;
+				}
+				// le marquage ne vaut que pour la famille retenue pour l'ascendance (la première, naturelle)
+				if ( (string) $par[ $ch ][0] !== (string) $r['husband'] && '' !== (string) $r['husband'] ) {
+					continue;
+				}
+				if ( (string) $par[ $ch ][1] !== (string) $r['wife'] && '' !== (string) $r['wife'] ) {
+					continue;
+				}
+				$f = self::natural_rel( $r['frel'] ) ? 0 : 1;
+				$m = self::natural_rel( $r['mrel'] ) ? 0 : 1;
+				if ( $f || $m ) {
+					$out[ $ch ] = array( $f, $m );
+				}
+			}
+		}
+		return $out;
+	}
+
+	/** Nombre d'ancêtres distincts de chaque personne (plafonné) : [ id => n ]. */
+	public function anc_counts( array $ids, $cap = 5000, $maxGen = 30 ) {
+		return $this->walk_counts( $ids, $cap, $maxGen, false );
+	}
+
+	/** Nombre de descendants distincts de chaque personne (plafonné) : [ id => n ]. */
+	public function desc_counts( array $ids, $cap = 5000, $maxGen = 30 ) {
+		return $this->walk_counts( $ids, $cap, $maxGen, true );
+	}
+
+	/** Parcours par génération de plusieurs personnes à la fois (une requête par génération pour tout le lot). */
+	private function walk_counts( array $ids, $cap, $maxGen, $down ) {
+		$ids   = array_values( array_unique( array_map( 'strval', $ids ) ) );
+		$state = array();
+		foreach ( $ids as $id ) {
+			$state[ $id ] = array( 'seen' => array( $id => true ), 'front' => array( $id ), 'n' => 0 );
+		}
+		for ( $g = 1; $g <= $maxGen; $g++ ) {
+			$union = array();
+			foreach ( $state as $s ) {
+				foreach ( $s['front'] as $x ) {
+					$union[ $x ] = true;
+				}
+			}
+			if ( ! $union ) {
+				break;
+			}
+			$map = array();
+			foreach ( array_chunk( array_keys( $union ), 400 ) as $chunk ) {
+				$chunk = array_map( 'strval', $chunk );
+				if ( $down ) {
+					foreach ( $this->children( $chunk ) as $par => $list ) {
+						foreach ( $list as $c ) {
+							$map[ (string) $par ][] = $c[0];
+						}
+					}
+				} else {
+					foreach ( $this->parents( $chunk ) as $ch => $pp ) {
+						$map[ (string) $ch ] = array_values( array_filter( $pp ) );
+					}
+				}
+			}
+			foreach ( $state as $id => &$s ) {
+				$next = array();
+				foreach ( $s['front'] as $x ) {
+					foreach ( isset( $map[ $x ] ) ? $map[ $x ] : array() as $y ) {
+						$y = (string) $y;
+						if ( '' !== $y && ! isset( $s['seen'][ $y ] ) ) {
+							$s['seen'][ $y ] = true;
+							$s['n']++;
+							$next[] = $y;
+						}
+					}
+				}
+				$s['front'] = $s['n'] >= $cap ? array() : $next;
+			}
+			unset( $s );
+		}
+		$out = array();
+		foreach ( $state as $id => $s ) {
+			$out[ $id ] = min( (int) $cap, (int) $s['n'] );
+		}
+		return $out;
+	}
+
+	/** Année et date du mariage d'un couple : [ année, date complète ] (chaînes vides si inconnue). */
+	private function marriage_of( $a, $b ) {
+		if ( null === $a || null === $b || '' === (string) $a || '' === (string) $b ) {
+			return array( '', '' );
+		}
+		$u = $this->unions( array( (string) $a ) );
+		foreach ( isset( $u[ (string) $a ] ) ? $u[ (string) $a ] : array() as $x ) {
+			if ( (string) $x[1] === (string) $b && ( $x[3] || $x[4] ) ) {
+				return array( $x[3], $x[4] );
+			}
+		}
+		return array( '', '' );
+	}
+
+	/**
+	 * Une étape de l'arbre interactif : la personne, ses parents (avec le nombre de leurs ancêtres)
+	 * et ses enfants (avec le nombre de leurs descendants).
+	 *
+	 * @return array|null
+	 */
+	public function node( $id ) {
+		$id  = (string) $id;
+		$par = $this->parents( array( $id ) );
+		$fm  = isset( $par[ $id ] ) ? $par[ $id ] : array( null, null );
+		$ch  = $this->children( array( $id ) );
+		$kid = array();
+		foreach ( isset( $ch[ $id ] ) ? $ch[ $id ] : array() as $c ) {
+			$kid[ $c[0] ] = true;
+		}
+		$kid  = array_map( 'strval', array_keys( $kid ) );
+		$ids  = array_values( array_unique( array_merge( array( $id ), array_filter( $fm ), $kid ) ) );
+		$pers = $this->persons( $ids );
+		if ( ! isset( $pers[ $id ] ) ) {
+			return null;
+		}
+		$weak = $this->weak_links( array_merge( array( $id ), $kid ) );
+		$m    = $this->marriage_of( $fm[0], $fm[1] );
+		// Pas de descendance dévoilée derrière une personne vivante ou privée masquée.
+		$open = array();
+		foreach ( $kid as $k ) {
+			if ( empty( $pers[ $k ]['h'] ) ) {
+				$open[] = $k;
+			}
+		}
+		$desc = $open ? $this->desc_counts( $open ) : array();
+		foreach ( $kid as $k ) {
+			if ( ! isset( $desc[ $k ] ) ) {
+				$desc[ $k ] = 0;
+			}
+		}
+		return array(
+			'id'      => $id,
+			'persons' => $pers,
+			'parents' => array( $fm[0], $fm[1] ),
+			'marr'    => $m,
+			'kids'    => $kid,
+			'anc'     => (object) $this->anc_counts( array_filter( $fm ) ),
+			'desc'    => (object) $desc,
+			'weak'    => (object) $weak,
+		);
+	}
+
+	/**
+	 * Lieux de vie des ancêtres pour la carte des migrations.
+	 *
+	 * @return array [ personnes => [ id => [ nom, sexe, génération, lignée, [ [ lieu, année|null, type ] ] ] ], lieux, lignées ]
+	 */
+	public function migrations( $root, $asc, $lineGen ) {
+		$data = $this->build( $root, $asc, 0, false );
+		if ( null === $data ) {
+			return null;
+		}
+		$P    = $data['persons'];
+		$lineGen = max( 1, min( 3, (int) $lineGen ) );
+		$gen  = array();
+		$line = array();
+		$ids  = array();
+		foreach ( $data['anc'] as $g => $row ) {
+			foreach ( $row as $i => $id ) {
+				if ( null === $id || ! isset( $P[ $id ] ) || ! empty( $P[ $id ]['h'] ) || isset( $gen[ $id ] ) ) {
+					continue;
+				}
+				$gen[ $id ]  = $g;
+				$line[ $id ] = $g >= $lineGen ? ( $i >> ( $g - $lineGen ) ) : -1;
+				$ids[]       = (string) $id;
+			}
+		}
+		$lines = array();
+		if ( isset( $data['anc'][ $lineGen ] ) ) {
+			foreach ( $data['anc'][ $lineGen ] as $i => $id ) {
+				$lines[ $i ] = ( null !== $id && isset( $P[ $id ] ) && empty( $P[ $id ]['h'] ) ) ? array( 'id' => $id, 'name' => trim( $P[ $id ]['ln'] . ' ' . $P[ $id ]['fn'] ) ) : null;
+			}
+		}
+		$ev = array();      // id => [ naissance, baptême, décès, sépulture, mariages ]
+		foreach ( array_chunk( $ids, 400 ) as $chunk ) {
+			$cols = 'personID, birthplace, birthdatetr, birthdate, deathplace, deathdatetr, deathdate'
+				. ( $this->has_col( 'people', 'altbirthplace' ) ? ', altbirthplace, altbirthdatetr, altbirthdate' : '' )
+				. ( $this->has_col( 'people', 'burialplace' ) ? ', burialplace, burialdatetr, burialdate' : '' );
+			foreach ( $this->rows( "SELECT {$cols} FROM {$this->t('people')} WHERE gedcom = %s AND personID IN (" . $this->in( $chunk ) . ')', array_merge( array( $this->tree ), $this->idv( $chunk ) ) ) as $r ) {
+				$one = function ( $pl, $tr, $raw ) {
+					$pl = trim( (string) $pl );
+					if ( '' === $pl ) {
+						return null;
+					}
+					list( $y ) = self::dates( $tr, $raw );
+					return array( $pl, '' === $y ? null : (int) $y );
+				};
+				$ev[ $r['personID'] ] = array(
+					'b'   => $one( $r['birthplace'], $r['birthdatetr'], $r['birthdate'] ),
+					'c'   => $one( isset( $r['altbirthplace'] ) ? $r['altbirthplace'] : '', isset( $r['altbirthdatetr'] ) ? $r['altbirthdatetr'] : '', isset( $r['altbirthdate'] ) ? $r['altbirthdate'] : '' ),
+					'd'   => $one( $r['deathplace'], $r['deathdatetr'], $r['deathdate'] ),
+					'u'   => $one( isset( $r['burialplace'] ) ? $r['burialplace'] : '', isset( $r['burialdatetr'] ) ? $r['burialdatetr'] : '', isset( $r['burialdate'] ) ? $r['burialdate'] : '' ),
+					'm'   => array(),
+				);
+			}
+			$in   = $this->in( $chunk );
+			foreach ( $this->rows( "SELECT husband, wife, marrdate, marrdatetr, marrplace FROM {$this->t('families')} WHERE gedcom = %s AND marrplace <> '' AND (husband IN ($in) OR wife IN ($in))", array_merge( array( $this->tree ), $this->idv( $chunk ), $this->idv( $chunk ) ) ) as $r ) {
+				list( $y ) = self::dates( $r['marrdatetr'], $r['marrdate'] );
+				foreach ( array( $r['husband'], $r['wife'] ) as $x ) {
+					if ( isset( $ev[ $x ] ) ) {
+						$ev[ $x ]['m'][] = array( trim( (string) $r['marrplace'] ), '' === $y ? null : (int) $y );
+					}
+				}
+			}
+		}
+		// Suite chronologique de chaque personne : naissance (ou baptême), mariages, décès (ou sépulture).
+		$names  = array();
+		$people = array();
+		foreach ( $ids as $id ) {
+			if ( ! isset( $ev[ $id ] ) ) {
+				continue;
+			}
+			$e   = $ev[ $id ];
+			$seq = array();
+			$b   = $e['b'] ? $e['b'] : $e['c'];
+			if ( $b ) {
+				$seq[] = array( $b[0], $b[1], 'b' );
+			}
+			usort( $e['m'], function ( $x, $y ) {
+				return ( null === $x[1] ? 9999 : $x[1] ) - ( null === $y[1] ? 9999 : $y[1] );
+			} );
+			foreach ( $e['m'] as $m ) {
+				$seq[] = array( $m[0], $m[1], 'm' );
+			}
+			$d = $e['d'] ? $e['d'] : $e['u'];
+			if ( $d ) {
+				$seq[] = array( $d[0], $d[1], 'd' );
+			}
+			if ( count( $seq ) < 1 ) {
+				continue;
+			}
+			foreach ( $seq as $s ) {
+				$names[ $s[0] ] = true;
+			}
+			$sx             = $P[ $id ]['s'];
+			$people[ $id ] = array( 'n' => trim( $P[ $id ]['ln'] . ' ' . $P[ $id ]['fn'] ), 's' => $sx, 'g' => $gen[ $id ], 'l' => $line[ $id ], 'by' => $P[ $id ]['by'], 'dy' => $P[ $id ]['dy'], 'pts' => $seq );
+		}
+		// Coordonnées des lieux (table places de TNG).
+		$coords = array();
+		foreach ( array_chunk( array_keys( $names ), 400 ) as $chunk ) {
+			$chunk = array_map( 'strval', $chunk );
+			foreach ( $this->rows( "SELECT place, latitude, longitude FROM {$this->t('places')} WHERE gedcom = %s AND place IN (" . $this->in( $chunk ) . ") AND latitude <> '' AND longitude <> ''", array_merge( array( $this->tree ), $this->idv( $chunk ) ) ) as $r ) {
+				if ( is_numeric( $r['latitude'] ) && is_numeric( $r['longitude'] ) && ( 0.0 !== (float) $r['latitude'] || 0.0 !== (float) $r['longitude'] ) ) {
+					$coords[ (string) $r['place'] ] = array( round( (float) $r['latitude'], 5 ), round( (float) $r['longitude'], 5 ) );
+				}
+			}
+		}
+		$index  = array();
+		$places = array();
+		$missing = array();
+		foreach ( $people as $id => &$pp ) {
+			$pts = array();
+			foreach ( $pp['pts'] as $s ) {
+				if ( ! isset( $coords[ $s[0] ] ) ) {
+					$missing[ $s[0] ] = isset( $missing[ $s[0] ] ) ? $missing[ $s[0] ] + 1 : 1;
+					continue;
+				}
+				if ( ! isset( $index[ $s[0] ] ) ) {
+					$index[ $s[0] ] = count( $places );
+					$places[]       = array( $s[0], $coords[ $s[0] ][0], $coords[ $s[0] ][1] );
+				}
+				$pts[] = array( $index[ $s[0] ], $s[1], $s[2] );
+			}
+			$pp['pts'] = $pts;
+		}
+		unset( $pp );
+		arsort( $missing );
+		return array(
+			'persons' => $people,
+			'places'  => $places,
+			'lines'   => $lines,
+			'missing' => $missing,
+			'count'   => count( $ids ),
 		);
 	}
 

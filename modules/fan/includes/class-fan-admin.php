@@ -221,6 +221,13 @@ class TNGFan_Admin {
 				<code>height="720"</code>, <code>controls="0"</code> (masquer le panneau d'options), <code>tree="…"</code>.
 				Vous pouvez aussi <a href="<?php echo esc_url( tngs_page_url( 'tng-fan-gen' ) ); ?>">générer la roue directement depuis l'administration</a>.</p>
 
+			<p class="tngs-box">Autres affichages du module (palette « Bleu et rose » par défaut) :</p>
+			<ul class="tngs-box" style="list-style:disc;padding-left:2em">
+				<li><code>[tng_fan model="constellation"]</code> : l'éventail en « Constellation » (arbre radial, couleur par lignée). Options : <code>ccolor="side|grandparent|sex|generation"</code>, <code>cpalette="bluepink"</code>.</li>
+				<li><code>[tng_explorer person="I1"]</code> ou <code>[arbre_interactif]</code> : arbre interactif qui se déroule branche par branche (clic sur « +N »). Options : <code>open="1|2|3"</code> (niveaux ouverts au départ), <code>palette="bluepink"</code>, <code>dates="years|full"</code>.</li>
+				<li><code>[tng_migrations person="I1"]</code> ou <code>[carte_migrations]</code> : carte des déplacements des ancêtres, colorés selon la période. Options : <code>asc="6"</code> (générations), <code>lines="2"</code> (lignées A à D), <code>provider="esri_gray"</code>. Les lieux doivent avoir des coordonnées dans TNG.</li>
+			</ul>
+
 			<form method="post" action="options.php">
 				<?php settings_fields( 'tngfan_group' ); ?>
 

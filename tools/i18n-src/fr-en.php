@@ -1736,4 +1736,13 @@ return array(
 	'Enfant né très longtemps avant le mariage des parents' => 'Child born very long before the parents’ marriage',
 	'Enfant né très longtemps après le mariage des parents' => 'Child born very long after the parents’ marriage',
 	'Cohérence' => 'Consistency',
+	'Autres affichages du module (palette « Bleu et rose » par défaut) :' => 'Other displays of this module (default palette “Blue and pink”):',
+	': l\'éventail en « Constellation » (arbre radial, couleur par lignée). Options :' => ': the fan chart as a “Constellation” (radial tree, colour by line). Options:',
+	': arbre interactif qui se déroule branche par branche (clic sur « +N »). Options :' => ': interactive tree that unfolds branch by branch (click on “+N”). Options:',
+	'(niveaux ouverts au départ),' => '(levels open at start),',
+	': carte des déplacements des ancêtres, colorés selon la période. Options :' => ': map of the ancestors’ movements, coloured by period. Options:',
+	'(générations),' => '(generations),',
+	'(lignées A à D),' => '(lines A to D),',
+	'. Les lieux doivent avoir des coordonnées dans TNG.' => '. Places must have coordinates in TNG.',
+	'Indiquez la personne de départ, par exemple person="I1".' => 'Give the starting person, for example person="I1".',
 );

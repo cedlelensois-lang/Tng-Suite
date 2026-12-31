@@ -182,6 +182,15 @@ FAN / KINSHIP WHEEL (TNG Suite > Trees & visualisations > Fan / kinship wheel)
  - Shortcode attributes: person, tree, mode (ancestors|descendants|mixed), asc (1 to 12), desc, shape (full|three|half),
    color (generation|branch|sex), palette, colors="#ff0000,#00ff00", style (tint|solid), dates, places, spouses,
    living, zoomdetail, pdf, height, controls="0" (hides the whole bar and the panel), tabs="0" (hides only the three wheel-type buttons), class.
+ - Other displays (default palette "Blue and pink"):
+   * "Constellation" model: [tng_fan model="constellation"] (ccolor="side|grandparent|sex|generation", cpalette). Radial tree
+     with curved links, one colour per line (paternal / maternal side by default), dashed for links flagged in TNG
+     (adopted, probable…); ancestors only, no export. Fan chart / Constellation buttons in the bar.
+   * Interactive tree: [tng_explorer person="I1"] (alias [arbre_interactif]; open="0-3", palette, dates, nicknames, search).
+     The person in the middle, parents above, children below; "+N" pills unfold a branch on demand.
+   * Migration map: [tng_migrations person="I1"] (alias [carte_migrations]; asc, lines="1-3", palette, provider).
+     Arcs from birth through marriages to death for each ancestor, coloured by period, one letter per line.
+     Only places with coordinates in TNG are drawn.
  - Limits: 8,400 ancestors and 3,000 descendants per chart. No external library: everything is SVG.
  - At 12 generations the last rings hold up to 2,048 boxes: zoom in to read the names.
 

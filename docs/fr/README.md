@@ -45,7 +45,7 @@ Le menu **TNG Suite** compte cinq entrées : **Général** et quatre familles. C
 | [Arbres & descendance](trees.md) | `[arbre_tng]` `[enfants_tng]` `[patronyme_tng]` `[liste_enfants_tng]` `[stats_descendants_tng]` `[lien_fiche_tng]` |
 | [Bouton vers la fiche](link.md) | `[tng_link]` |
 | [Frise chronologique](timeline.md) | `[tng_timeline]` |
-| [Éventail / roue de parenté](fan.md) | `[tng_fan]` `[tng_roue]` |
+| [Éventail / roue de parenté](fan.md) | `[tng_fan]` `[tng_roue]` `[tng_explorer]` `[tng_migrations]` |
 | [Statistiques & graphiques](stats.md) | `[tng_stat stat="…"]` et `[tng_stat_centenaires]` `[tng_stat_genre]` `[tng_stat_vivants]` `[tng_stat_age_union]` `[tng_stat_esperance]` `[tng_stat_pyramide]` `[tng_stat_distance]` `[tng_stat_demi_siecle]` `[tng_stat_mois]` `[tng_stat_villes]` `[tng_stat_metiers]` |
 | [Heatmap des lieux](heatmap.md) | `[tng_heatmap]` |
 | [Implexe & consanguinité](implexe.md) | `[tng_implexe]` `[tng_consanguinite]` |

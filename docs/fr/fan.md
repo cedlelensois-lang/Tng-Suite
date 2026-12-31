@@ -79,5 +79,54 @@ Alias français de `[tng_fan]`.
 - Si l’accès est limité (connectés / administrateurs), les autres visiteurs voient un message à la place du graphique.
 - Les résultats sont mis en cache ; après une modification dans TNG, utilisez **Général > Maintenance > Vider les caches** pour les voir tout de suite.
 
+## Autres affichages : Constellation, arbre interactif, carte des migrations
+
+Les trois partagent l’accès, la confidentialité (vivants / privés), le cache et la connexion du module. Leur palette par défaut est **Bleu et rose** (réglable par `palette` ou `colors`).
+
+### Modèle « Constellation » (`[tng_fan model="constellation"]`)
+
+L’éventail peut s’afficher en **arbre radial** : la personne au centre, ses ancêtres en branches courbes, chaque branche recevant un secteur proportionnel au nombre d’ancêtres connus qu’elle porte. Les boutons **Éventail / Constellation** de la barre (ou la liste « Modèle » du panneau) permettent de passer de l’un à l’autre. Dans ce modèle, seule l’ascendance est tracée (pas de descendance ni de conjoints) et l’export PDF/PNG n’est pas proposé.
+
+| Attribut | Valeurs | Défaut | Rôle |
+|---|---|---|---|
+| model | fan, constellation | fan | Modèle d’affichage au départ. |
+| ccolor | side, grandparent, sex, generation | side | Lignées : côté paternel / maternel (bleu / rose par défaut), les quatre grands-parents, le sexe, ou la génération. |
+| cpalette | identifiant de palette | bluepink | Palette propre à la constellation (mêmes palettes que l’éventail). |
+
+- Les liens **en pointillés** signalent un lien parent-enfant marqué dans TNG (colonnes « relation » du père ou de la mère : adopté, probable, etc. ; seul le vide, « naissance » ou « naturel » compte comme un lien normal).
+- Les noms apparaissent au zoom, là où la place le permet.
+
+### Arbre interactif (`[tng_explorer person="I1"]`, alias `[arbre_interactif]`)
+
+La personne centrale est au milieu, ses parents au-dessus, ses enfants au-dessous. Une pastille **« +N »** indique le nombre d’ancêtres (au-dessus) ou de descendants (au-dessous) cachés derrière une personne : un clic **déroule la branche** (les données sont chargées à la demande), un second clic la replie (**« − »**). Sur chaque carte, **◎** recentre l’arbre sur la personne et **↗** ouvre sa fiche TNG ; la zone de recherche et le bouton « Retour » permettent de repartir ailleurs. L’année de mariage est affichée entre les deux parents ; la couleur de la carte suit le sexe.
+
+| Attribut | Valeurs | Défaut | Rôle |
+|---|---|---|---|
+| person | identifiant TNG | réglage du module | Personne de départ. |
+| open | 0 à 3 | 1 | Niveaux d’ancêtres ouverts d’emblée. |
+| palette / colors | palette ou couleurs | bluepink | Couleurs (homme, femme). |
+| dates | years, full | years | Années ou dates complètes. |
+| nicknames | 1 / 0 | 1 | Affiche le surnom TNG. |
+| search | 1 / 0 | 1 | Zone de recherche. |
+| living, tree, height, class | | | Comme pour l’éventail. |
+
+Les descendants d’une personne vivante masquée ne sont pas dévoilés (pas de pastille).
+
+### Carte des migrations (`[tng_migrations person="I1"]`, alias `[carte_migrations]`)
+
+Une carte (Leaflet, même fond de carte que la Heatmap) où chaque ancêtre est suivi de son lieu de naissance (ou de baptême) à ses lieux de mariage puis à son lieu de décès (ou de sépulture). Chaque déplacement est un **arc**, **coloré selon la période** (dégradé bleu → rose avec la palette par défaut ; échelle dans le panneau). Une **lettre** (A, B, C…) marque le premier lieu de chaque lignée (par défaut les quatre grands-parents) et une **étoile** la personne de départ. Le panneau permet de masquer une lignée et de limiter l’affichage « jusqu’en » une année.
+
+| Attribut | Valeurs | Défaut | Rôle |
+|---|---|---|---|
+| person | identifiant TNG | réglage du module | Personne de départ. |
+| asc | 1 à 12 | 6 | Générations d’ascendance suivies. |
+| lines | 1 à 3 | 2 | Lignées lettrées : 1 = 2 lignées (père, mère), 2 = 4 (grands-parents), 3 = 8. |
+| palette / colors | palette ou couleurs | bluepink | Dégradé de la période (début → fin). |
+| provider | esri_gray, osm, osm_fr, opentopo, esri_street, esri_topo, esri_imagery, esri_ocean | réglage de la Heatmap | Fond de carte. |
+| living, tree, height, class | | | Comme pour l’éventail. |
+
+- Seuls les lieux ayant des **coordonnées** dans la table des lieux de TNG sont tracés ; le panneau indique combien de lieux n’en ont pas, et les administrateurs en voient la liste (à géocoder dans TNG).
+- Les personnes vivantes ou privées masquées ne sont pas tracées.
+
 ---
 [← Guide des modules](README.md)

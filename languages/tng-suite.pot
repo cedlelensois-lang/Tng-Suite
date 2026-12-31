@@ -5182,6 +5182,33 @@ msgstr ""
 msgid "Cohérence"
 msgstr ""
 
+msgid "Autres affichages du module (palette « Bleu et rose » par défaut) :"
+msgstr ""
+
+msgid ": l'éventail en « Constellation » (arbre radial, couleur par lignée). Options :"
+msgstr ""
+
+msgid ": arbre interactif qui se déroule branche par branche (clic sur « +N »). Options :"
+msgstr ""
+
+msgid "(niveaux ouverts au départ),"
+msgstr ""
+
+msgid ": carte des déplacements des ancêtres, colorés selon la période. Options :"
+msgstr ""
+
+msgid "(générations),"
+msgstr ""
+
+msgid "(lignées A à D),"
+msgstr ""
+
+msgid ". Les lieux doivent avoir des coordonnées dans TNG."
+msgstr ""
+
+msgid "Indiquez la personne de départ, par exemple person=\"I1\"."
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""
@@ -6028,5 +6055,113 @@ msgstr ""
 
 msgctxt "js"
 msgid "Surnoms"
+msgstr ""
+
+msgctxt "js"
+msgid "né(e) en"
+msgstr ""
+
+msgctxt "js"
+msgid "ancêtres"
+msgstr ""
+
+msgctxt "js"
+msgid "descendants"
+msgstr ""
+
+msgctxt "js"
+msgid "mariés en"
+msgstr ""
+
+msgctxt "js"
+msgid "Homme"
+msgstr ""
+
+msgctxt "js"
+msgid "Femme"
+msgstr ""
+
+msgctxt "js"
+msgid "Lien incertain ou non naturel"
+msgstr ""
+
+msgctxt "js"
+msgid "Aucun parent ni enfant connu pour cette personne."
+msgstr ""
+
+msgctxt "js"
+msgid "Chargement de la carte…"
+msgstr ""
+
+msgctxt "js"
+msgid "Aucun déplacement à tracer : les lieux des ancêtres n'ont pas de coordonnées dans TNG."
+msgstr ""
+
+msgctxt "js"
+msgid "Période"
+msgstr ""
+
+msgctxt "js"
+msgid "Afficher jusqu'en"
+msgstr ""
+
+msgctxt "js"
+msgid "jusqu'en"
+msgstr ""
+
+msgctxt "js"
+msgid "Déplacements"
+msgstr ""
+
+msgctxt "js"
+msgid "Lignées"
+msgstr ""
+
+msgctxt "js"
+msgid "Afficher ou masquer cette lignée"
+msgstr ""
+
+msgctxt "js"
+msgid "personnes étudiées"
+msgstr ""
+
+msgctxt "js"
+msgid "lieux sans coordonnées dans TNG (non placés)"
+msgstr ""
+
+msgctxt "js"
+msgid "Lieux à géocoder (administrateur)"
+msgstr ""
+
+msgctxt "js"
+msgid "Éventail"
+msgstr ""
+
+msgctxt "js"
+msgid "Constellation"
+msgstr ""
+
+msgctxt "js"
+msgid "Modèle"
+msgstr ""
+
+msgctxt "js"
+msgid "Constellation : lignées"
+msgstr ""
+
+msgctxt "js"
+msgid "Côté paternel / maternel"
+msgstr ""
+
+msgctxt "js"
+msgid "Constellation : palette"
+msgstr ""
+
+msgctxt "js"
+msgid "Côté paternel"
+msgstr ""
+
+msgctxt "js"
+msgid "Côté maternel"
 msgstr ""
 

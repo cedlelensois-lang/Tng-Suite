@@ -206,7 +206,7 @@ function tngs_modules() {
         'link'     => array( 'Bouton vers la fiche', '[tng_link id="I1"]', null ),
         'timeline' => array( 'Frise chronologique', '[tng_timeline]', 'Événements des personnes vivantes ou privées dans la frise.' ),
         'heatmap'  => array( 'Heatmap des lieux', '[tng_heatmap]', 'Lieux et dates des personnes vivantes ou privées dans la carte.' ),
-        'fan'      => array( 'Éventail / roue de parenté', '[tng_fan person="I1"] [tng_roue]', 'Noms, dates et lieux des personnes vivantes ou privées dans le graphique. Le paramètre living="show" du shortcode permet de les afficher sur une roue précise, sauf si « Toujours masquer » est choisi ici.' ),
+        'fan'      => array( 'Éventail / roue de parenté', '[tng_fan person="I1"] [tng_roue] [tng_explorer person="I1"] [tng_migrations person="I1"]', 'Noms, dates et lieux des personnes vivantes ou privées dans le graphique. Le paramètre living="show" du shortcode permet de les afficher sur une roue précise, sauf si « Toujours masquer » est choisi ici.' ),
         'stats'    => array( 'Statistiques & graphiques', '[tng_stat_genre] [tng_stat_vivants] [tng_stat_demi_siecle] [tng_stat_mois] … (TNG Suite > Stats & analyses > Stats : graphiques)', 'Seuls des totaux sont publiés : « Masquer » cache le nom des personnes privées dans la liste des centenaires.' ),
         'gallery'  => array( 'Galerie de médias', '[tng_media_gallery]', 'Médias liés à des personnes vivantes ou privées.' ),
         'random'   => array( 'Individu au hasard', '[tng_random_individual]', 'Tirage au sort parmi les personnes vivantes ou privées.' ),

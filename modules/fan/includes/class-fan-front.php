@@ -86,6 +86,9 @@ class TNGFan_Front {
 			'color'      => $o['color'],
 			'style'      => $o['style'],
 			'palette'    => $o['palette'],
+			'model'      => 'fan',
+			'ccolor'     => 'side',
+			'cpalette'   => 'bluepink',
 			'colors'     => '',
 			'dates'      => $o['dates'],
 			'places'     => $o['places'],
@@ -145,6 +148,9 @@ class TNGFan_Front {
 			'color'      => $pick( $a['color'], array( 'generation', 'branch', 'sex' ), 'generation' ),
 			'style'      => $pick( $a['style'], array( 'tint', 'solid' ), 'tint' ),
 			'palette'    => $pal_id,
+			'model'      => $pick( $a['model'], array( 'fan', 'constellation' ), 'fan' ),
+			'ccolor'     => $pick( $a['ccolor'], array( 'side', 'grandparent', 'sex', 'generation' ), 'side' ),
+			'cpalette'   => isset( $list[ $a['cpalette'] ] ) ? (string) $a['cpalette'] : 'bluepink',
 			'colors'     => $colors,
 			'presets'    => $list,
 			'dates'      => $pick( $a['dates'], array( 'years', 'full', 'none' ), 'years' ),
@@ -257,7 +263,7 @@ class TNGFan_Front {
 		$hide   = self::hide_for_request( (string) $req->get_param( 'lv' ), (string) $req->get_param( 'ls' ) );
 
 		$mins = (int) $o['cache_minutes'];
-		$key  = 'tngfan_' . md5( wp_json_encode( array( $person, $tree, $asc, $desc, $spouses, $hide, $prefix, 'u3', tngs_cache_ver() ) ) );
+		$key  = 'tngfan_' . md5( wp_json_encode( array( $person, $tree, $asc, $desc, $spouses, $hide, $prefix, 'u4', tngs_cache_ver() ) ) );
 		if ( $mins > 0 ) {
 			$hit = get_transient( $key );
 			if ( false !== $hit ) {

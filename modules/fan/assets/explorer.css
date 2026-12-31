@@ -1,0 +1,72 @@
+.tngx { --line: #9aa5b1; --bg: #fbfbfc; position: relative; display: flex; flex-direction: column; min-height: 360px; border: 1px solid #d5dbe0; border-radius: 6px; background: #f6f7f8; overflow: hidden; font-size: 13px; line-height: 1.3; color: #1b1f23; box-sizing: border-box; }
+.tngx *, .tngx *::before, .tngx *::after { box-sizing: border-box; }
+.tngx-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #e9eef2; border-bottom: 1px solid #d5dbe0; }
+.tngx-btn { appearance: none; border: 1px solid #b8c2cc; background: #fff; color: #1b1f23; border-radius: 4px; padding: 5px 12px; font: inherit; cursor: pointer; }
+.tngx-btn:hover { background: #f1f5f8; }
+.tngx-search { position: relative; flex: 1; max-width: 340px; }
+.tngx-search input { width: 100%; padding: 5px 8px; border: 1px solid #c3ccd4; border-radius: 4px; background: #fff; font: inherit; }
+.tngx-res { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin-top: 2px; background: #fff; border: 1px solid #b8c2cc; border-radius: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.15); max-height: 260px; overflow-y: auto; }
+.tngx-res[hidden], .tngx-msg[hidden] { display: none; }
+.tngx-res button { display: block; width: 100%; text-align: left; padding: 6px 9px; border: 0; border-bottom: 1px solid #eef1f4; background: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+.tngx-res button:hover { background: #eef3f6; }
+.tngx-none { padding: 6px 9px; font-size: 12px; color: #6b7480; }
+.tngx-stage { position: relative; flex: 1; min-height: 0; background: var(--bg); }
+.tngx-scroll { position: absolute; inset: 0; overflow: auto; cursor: grab; -webkit-overflow-scrolling: touch; }
+.tngx-scroll.is-drag { cursor: grabbing; user-select: none; }
+.tngx-canvas { display: flex; justify-content: center; align-items: center; width: max-content; min-width: 100%; min-height: 100%; padding: 36px 40px; }
+.tngx-msg { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); padding: 6px 12px; background: rgba(255,255,255,.96); border: 1px solid #d5dbe0; border-radius: 4px; z-index: 5; }
+
+/* une personne : ses parents au-dessus, ses enfants au-dessous */
+.tngx-n { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 8px; }
+.tngx-ups { position: relative; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 32px; }
+.tngx-downs { position: relative; display: flex; justify-content: center; align-items: flex-start; padding-top: 32px; }
+
+.tngx-card { position: relative; width: 168px; padding: 7px 9px 7px 14px; background: #fff; border: 1px solid #d5dbe0; border-radius: 7px; box-shadow: 0 1px 3px rgba(0,0,0,.06); text-align: left; }
+.tngx-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: 7px 0 0 7px; background: var(--c, #9aa0a6); }
+.tngx-card.is-hidden { font-style: italic; opacity: .8; }
+.tngx-name strong { display: block; font-size: 12px; letter-spacing: .01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tngx-fn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: #33404c; }
+.tngx-dates { margin-top: 3px; padding-top: 3px; border-top: 1px solid #eef1f4; font-size: 11.5px; color: #4b5560; }
+.tngx-acts { position: absolute; right: 4px; top: 3px; display: flex; gap: 2px; }
+.tngx-mini { appearance: none; border: 0; background: transparent; color: #6b7480; width: 20px; height: 20px; padding: 0; line-height: 20px; text-align: center; border-radius: 3px; font-size: 12px; text-decoration: none; cursor: pointer; }
+.tngx-mini:hover { background: #eef3f6; color: #1b1f23; }
+.tngx-card.is-root { background: #1f2933; border-color: #1f2933; color: #fff; }
+.tngx-card.is-root .tngx-fn, .tngx-card.is-root .tngx-dates { color: #dfe5ea; border-color: #3a4651; }
+.tngx-card.is-root .tngx-mini { color: #c3ccd4; }
+.tngx-card.is-root .tngx-mini:hover { background: #33404c; color: #fff; }
+
+/* pastilles « +N » */
+.tngx-pill { position: absolute; left: 50%; transform: translateX(-50%); z-index: 2; appearance: none; border: 1px solid #c3ccd4; background: #eef1f4; color: #33404c; border-radius: 10px; padding: 0 8px; height: 18px; line-height: 16px; font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; }
+.tngx-pill:hover { background: #dfe6ec; }
+.tngx-pill:disabled { opacity: .5; cursor: wait; }
+.tngx-pill-up { top: -10px; }
+.tngx-pill-down { bottom: -10px; }
+.tngx-pill.is-open { background: #fff; }
+.tngx-card.is-root .tngx-pill { border-color: #5b6772; }
+
+/* liens : traits verticaux et barre horizontale entre frères et sœurs */
+.tngx-ups > .tngx-n::before, .tngx-downs > .tngx-n::before { content: ''; position: absolute; left: 0; right: 0; border-top: 2px solid var(--line); }
+.tngx-ups > .tngx-n::before { bottom: -16px; }
+.tngx-downs > .tngx-n::before { top: -16px; }
+.tngx-ups > div.tngx-n:first-of-type::before, .tngx-downs > div.tngx-n:first-of-type::before { left: 50%; }
+.tngx-ups > div.tngx-n:last-of-type::before, .tngx-downs > div.tngx-n:last-of-type::before { right: 50%; }
+.tngx-ups > div.tngx-n:only-of-type::before, .tngx-downs > div.tngx-n:only-of-type::before { display: none; }
+.tngx-ups > .tngx-n::after, .tngx-downs > .tngx-n::after { content: ''; position: absolute; left: 50%; height: 16px; border-left: 2px solid var(--line); margin-left: -1px; }
+.tngx-ups > .tngx-n::after { bottom: -16px; }
+.tngx-downs > .tngx-n::after { top: -16px; }
+.tngx-ups::after, .tngx-downs::before { content: ''; position: absolute; left: 50%; height: 16px; border-left: 2px solid var(--line); margin-left: -1px; }
+.tngx-ups::after { bottom: 0; }
+.tngx-downs::before { top: 0; }
+/* liens incertains ou non naturels : en pointillés */
+.tngx-n.is-weak::after { border-left-style: dashed !important; }
+.tngx-ups > .tngx-n.is-weak::before, .tngx-downs > .tngx-n.is-weak::before { border-top-style: dashed; }
+
+.tngx-marr { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); z-index: 1; padding: 1px 8px; background: var(--bg); border: 1px solid #e3e8ec; border-radius: 9px; font-size: 11px; color: #4b5560; white-space: nowrap; }
+
+.tngx-legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 12px; background: #e9eef2; border-top: 1px solid #d5dbe0; font-size: 12px; color: #33404c; }
+.tngx-sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; }
+.tngx-lg-weak { letter-spacing: -1px; }
+
+@media (max-width: 640px) {
+  .tngx-card { width: 148px; }
+}

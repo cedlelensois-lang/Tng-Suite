@@ -5182,6 +5182,33 @@ msgstr "Child born very long after the parents’ marriage"
 msgid "Cohérence"
 msgstr "Consistency"
 
+msgid "Autres affichages du module (palette « Bleu et rose » par défaut) :"
+msgstr "Other displays of this module (default palette “Blue and pink”):"
+
+msgid ": l'éventail en « Constellation » (arbre radial, couleur par lignée). Options :"
+msgstr ": the fan chart as a “Constellation” (radial tree, colour by line). Options:"
+
+msgid ": arbre interactif qui se déroule branche par branche (clic sur « +N »). Options :"
+msgstr ": interactive tree that unfolds branch by branch (click on “+N”). Options:"
+
+msgid "(niveaux ouverts au départ),"
+msgstr "(levels open at start),"
+
+msgid ": carte des déplacements des ancêtres, colorés selon la période. Options :"
+msgstr ": map of the ancestors’ movements, coloured by period. Options:"
+
+msgid "(générations),"
+msgstr "(generations),"
+
+msgid "(lignées A à D),"
+msgstr "(lines A to D),"
+
+msgid ". Les lieux doivent avoir des coordonnées dans TNG."
+msgstr ". Places must have coordinates in TNG."
+
+msgid "Indiquez la personne de départ, par exemple person=\"I1\"."
+msgstr "Give the starting person, for example person=\"I1\"."
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "
@@ -6029,4 +6056,112 @@ msgstr "a PNG is limited in pixels: for full detail, prefer the PDF (zoomable)."
 msgctxt "js"
 msgid "Surnoms"
 msgstr "Nicknames"
+
+msgctxt "js"
+msgid "né(e) en"
+msgstr "born"
+
+msgctxt "js"
+msgid "ancêtres"
+msgstr "ancestors"
+
+msgctxt "js"
+msgid "descendants"
+msgstr "descendants"
+
+msgctxt "js"
+msgid "mariés en"
+msgstr "married in"
+
+msgctxt "js"
+msgid "Homme"
+msgstr "Man"
+
+msgctxt "js"
+msgid "Femme"
+msgstr "Woman"
+
+msgctxt "js"
+msgid "Lien incertain ou non naturel"
+msgstr "Uncertain or non-natural link"
+
+msgctxt "js"
+msgid "Aucun parent ni enfant connu pour cette personne."
+msgstr "No known parent or child for this person."
+
+msgctxt "js"
+msgid "Chargement de la carte…"
+msgstr "Loading the map…"
+
+msgctxt "js"
+msgid "Aucun déplacement à tracer : les lieux des ancêtres n'ont pas de coordonnées dans TNG."
+msgstr "No movement to draw: the ancestors’ places have no coordinates in TNG."
+
+msgctxt "js"
+msgid "Période"
+msgstr "Period"
+
+msgctxt "js"
+msgid "Afficher jusqu'en"
+msgstr "Show up to"
+
+msgctxt "js"
+msgid "jusqu'en"
+msgstr "up to"
+
+msgctxt "js"
+msgid "Déplacements"
+msgstr "Movements"
+
+msgctxt "js"
+msgid "Lignées"
+msgstr "Lines"
+
+msgctxt "js"
+msgid "Afficher ou masquer cette lignée"
+msgstr "Show or hide this line"
+
+msgctxt "js"
+msgid "personnes étudiées"
+msgstr "people studied"
+
+msgctxt "js"
+msgid "lieux sans coordonnées dans TNG (non placés)"
+msgstr "places without coordinates in TNG (not placed)"
+
+msgctxt "js"
+msgid "Lieux à géocoder (administrateur)"
+msgstr "Places to geocode (administrator)"
+
+msgctxt "js"
+msgid "Éventail"
+msgstr "Fan chart"
+
+msgctxt "js"
+msgid "Constellation"
+msgstr "Constellation"
+
+msgctxt "js"
+msgid "Modèle"
+msgstr "Model"
+
+msgctxt "js"
+msgid "Constellation : lignées"
+msgstr "Constellation: lines"
+
+msgctxt "js"
+msgid "Côté paternel / maternel"
+msgstr "Paternal / maternal side"
+
+msgctxt "js"
+msgid "Constellation : palette"
+msgstr "Constellation: palette"
+
+msgctxt "js"
+msgid "Côté paternel"
+msgstr "Paternal side"
+
+msgctxt "js"
+msgid "Côté maternel"
+msgstr "Maternal side"
 

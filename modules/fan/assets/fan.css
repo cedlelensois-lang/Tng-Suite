@@ -63,3 +63,15 @@
 .tngfan-dlg .tngfan-acts button { padding: 6px 12px; font-size: 13px; }
 .tngfan-dlg-ok { background: #2f6f73 !important; border-color: #2f6f73 !important; color: #fff !important; }
 .tngfan-dlg-ok:disabled { opacity: .5; cursor: wait; }
+
+/* modèle « Constellation » */
+.tngfan-models { display: flex; gap: 6px; }
+.tngfan-model { padding: 5px 10px; }
+.tngfan-tab:disabled { opacity: .45; cursor: default; }
+.tngfan-clegend { position: absolute; left: 10px; bottom: 10px; z-index: 3; display: flex; flex-wrap: wrap; gap: 4px 14px; max-width: calc(100% - 20px); padding: 6px 10px; background: rgba(255,255,255,.92); border: 1px solid #d5dbe0; border-radius: 4px; font-size: 12px; color: #33404c; }
+.tngfan-clegend[hidden] { display: none; }
+.tngfan-csw { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; }
+.tngfan-cweak { letter-spacing: -1px; }
+.tngfan-cnode { cursor: pointer; }
+.tngfan-cnode:hover circle:nth-child(2) { filter: brightness(.9); }
+@media (max-width: 640px) { .tngfan-models { width: 100%; } }
