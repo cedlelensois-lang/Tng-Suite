@@ -70,3 +70,6 @@
 @media (max-width: 640px) {
   .tngx-card { width: 148px; }
 }
+/* flèche à côté du nombre : indique qu'un clic déroule la branche */
+.tngx-pill-down:not(.is-open)::after { content: " ↓"; font-weight: 700; }
+.tngx-pill-up:not(.is-open)::after { content: " ↑"; font-weight: 700; }

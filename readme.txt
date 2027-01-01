@@ -3,7 +3,7 @@ Tags: genealogy, family tree, tng, timeline, statistics
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.11.0
+Stable tag: 3.11.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,9 @@ Yes, per module, in TNG Suite > General > Modules. A warning and a confirmation 
 Only the plugin's own settings, caches, scheduled task and the tables it created in the WordPress database (`tngi_inbreeding` for the implex module; `tngs_coh_res` and `tngs_coh_key` for the data consistency check). Your TNG data is never touched.
 
 == Changelog ==
+
+= 3.11.1 =
+* Arbre interactif : une flèche (↓ ou ↑) à côté du nombre des pastilles « +N » indique qu’un clic déroule la branche. / Interactive tree: an arrow (↓ or ↑) next to the “+N” pills number shows that a click unfolds the branch.
 
 = 3.11.0 =
 * Nouveau shortcode [tng_events_map] (alias [carte_evenements]) : carte des événements d’une personne (naissance, baptême, mariages, résidences, décès, sépulture, naissances des enfants en option), une icône par type, parcours fléché, liste chronologique, filtres par type et lecture pas à pas. La hauteur réglée sur la carte des migrations ne s’applique plus qu’à la carte. / New [tng_events_map] shortcode (alias [carte_evenements]): events map of one person (birth, baptism, marriages, residences, death, burial, optionally the children’s births), one icon per type, arrowed path, chronological list, type filters and step-by-step playback. The height set on the migration map now applies to the map only.
