@@ -130,5 +130,20 @@ Une carte (Leaflet, même fond de carte que la Heatmap) : on **cherche une perso
 - Seuls les lieux ayant des **coordonnées** dans la table des lieux de TNG sont tracés ; le panneau indique combien de lieux n’en ont pas, et les administrateurs en voient la liste (à géocoder dans TNG).
 - Les personnes vivantes ou privées masquées ne sont pas tracées.
 
+### Carte d’événements d’une personne (`[tng_events_map person="I1"]`, alias `[carte_evenements]`)
+
+La carte d’**une seule personne** : chaque événement a une **icône** (★ naissance, goutte baptême, cœur mariage, maison résidence, croix décès, stèle sépulture, silhouette naissance d’un enfant) et les lieux sont reliés, dans l’ordre du temps, par un **parcours** fléché (du bleu au rose avec la palette par défaut). À côté, la liste chronologique des événements : un clic centre la carte sur le lieu. Des boutons-filtres par type, une case « Parcours » et un bouton « Lecture » (déroulé pas à pas) complètent l’affichage.
+
+| Attribut | Valeurs | Défaut | Rôle |
+|---|---|---|---|
+| person | identifiant TNG | réglage du module | Personne affichée. |
+| children | 0 ou 1 | 0 | Ajoute les naissances des enfants. |
+| lines | 0 ou 1 | 1 | Trace le parcours entre les lieux. |
+| search | 0 ou 1 | 1 | Champ de recherche d’une autre personne. |
+| provider, living, tree, height, class | | | Comme pour la carte des migrations. |
+
+- Événements lus : naissance, baptême, mariages (avec le nom du conjoint), décès, sépulture ; les **résidences** viennent des événements « RESI » de TNG s’ils existent. Seuls les lieux ayant des coordonnées sont placés ; les autres restent dans la liste (« non placé »).
+- Une personne vivante ou privée masquée n’est pas affichée.
+
 ---
 [← Guide des modules](README.md)

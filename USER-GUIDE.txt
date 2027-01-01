@@ -188,6 +188,7 @@ FAN / KINSHIP WHEEL (TNG Suite > Trees & visualisations > Fan / kinship wheel)
      (adopted, probable…); ancestors only, no export. Fan chart / Constellation buttons in the bar.
    * Interactive tree: [tng_explorer person="I1"] (alias [arbre_interactif]; open="0-3", palette, dates, nicknames, search).
      The person in the middle, parents above, children below; "+N" pills unfold a branch on demand.
+   * Person events map: [tng_events_map person="I1"] (alias [carte_evenements]; children, lines, search, provider).
    * Migration map: [tng_migrations person="I1"] (alias [carte_migrations]; asc, lines="1-3", spouses, children, search, palette, provider).
      Arcs from birth through marriages to death for each ancestor, coloured by period, one letter per line.
      Only places with coordinates in TNG are drawn.

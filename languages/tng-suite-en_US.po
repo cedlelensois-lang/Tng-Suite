@@ -5209,6 +5209,9 @@ msgstr ". Places must have coordinates in TNG."
 msgid "Indiquez la personne de départ, par exemple person=\"I1\"."
 msgstr "Give the starting person, for example person=\"I1\"."
 
+msgid ": carte des événements d'une personne (naissance, baptême, mariages, décès, sépulture), parcours et icônes. Options :"
+msgstr ": map of one person's events (birth, baptism, marriages, death, burial), path and icons. Options:"
+
 msgctxt "js"
 msgid " Page "
 msgstr " Page "
@@ -6288,4 +6291,68 @@ msgstr "death"
 msgctxt "js"
 msgid "Enfant"
 msgstr "Child"
+
+msgctxt "js"
+msgid "Parcours"
+msgstr "Path"
+
+msgctxt "js"
+msgid "Lecture"
+msgstr "Play"
+
+msgctxt "js"
+msgid "Arrêter"
+msgstr "Stop"
+
+msgctxt "js"
+msgid "Naissance"
+msgstr "Birth"
+
+msgctxt "js"
+msgid "Baptême"
+msgstr "Baptism"
+
+msgctxt "js"
+msgid "Mariage"
+msgstr "Marriage"
+
+msgctxt "js"
+msgid "Naissance d'un enfant"
+msgstr "Child’s birth"
+
+msgctxt "js"
+msgid "Résidence"
+msgstr "Residence"
+
+msgctxt "js"
+msgid "Décès"
+msgstr "Death"
+
+msgctxt "js"
+msgid "Sépulture"
+msgstr "Burial"
+
+msgctxt "js"
+msgid "non placé"
+msgstr "not placed"
+
+msgctxt "js"
+msgid "Lieu inconnu"
+msgstr "Unknown place"
+
+msgctxt "js"
+msgid "Aucun événement à afficher."
+msgstr "No event to show."
+
+msgctxt "js"
+msgid "Aucun lieu à afficher : les lieux de cette personne n'ont pas de coordonnées dans TNG."
+msgstr "Nothing to show: this person’s places have no coordinates in TNG."
+
+msgctxt "js"
+msgid "événements"
+msgstr "events"
+
+msgctxt "js"
+msgid "lieu"
+msgstr "place"
 

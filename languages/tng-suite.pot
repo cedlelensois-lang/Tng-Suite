@@ -5209,6 +5209,9 @@ msgstr ""
 msgid "Indiquez la personne de départ, par exemple person=\"I1\"."
 msgstr ""
 
+msgid ": carte des événements d'une personne (naissance, baptême, mariages, décès, sépulture), parcours et icônes. Options :"
+msgstr ""
+
 msgctxt "js"
 msgid " Page "
 msgstr ""
@@ -6287,5 +6290,69 @@ msgstr ""
 
 msgctxt "js"
 msgid "Enfant"
+msgstr ""
+
+msgctxt "js"
+msgid "Parcours"
+msgstr ""
+
+msgctxt "js"
+msgid "Lecture"
+msgstr ""
+
+msgctxt "js"
+msgid "Arrêter"
+msgstr ""
+
+msgctxt "js"
+msgid "Naissance"
+msgstr ""
+
+msgctxt "js"
+msgid "Baptême"
+msgstr ""
+
+msgctxt "js"
+msgid "Mariage"
+msgstr ""
+
+msgctxt "js"
+msgid "Naissance d'un enfant"
+msgstr ""
+
+msgctxt "js"
+msgid "Résidence"
+msgstr ""
+
+msgctxt "js"
+msgid "Décès"
+msgstr ""
+
+msgctxt "js"
+msgid "Sépulture"
+msgstr ""
+
+msgctxt "js"
+msgid "non placé"
+msgstr ""
+
+msgctxt "js"
+msgid "Lieu inconnu"
+msgstr ""
+
+msgctxt "js"
+msgid "Aucun événement à afficher."
+msgstr ""
+
+msgctxt "js"
+msgid "Aucun lieu à afficher : les lieux de cette personne n'ont pas de coordonnées dans TNG."
+msgstr ""
+
+msgctxt "js"
+msgid "événements"
+msgstr ""
+
+msgctxt "js"
+msgid "lieu"
 msgstr ""
 

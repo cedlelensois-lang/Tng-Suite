@@ -697,6 +697,134 @@ class TNGFan_Data {
 		);
 	}
 
+	/**
+	 * Événements géolocalisés d'une personne (carte d'événements) : naissance, baptême, mariages, décès, sépulture,
+	 * résidences (table des événements de TNG, si elle existe) et, en option, naissances des enfants.
+	 * @return array|null [ person, events => [ [type, année, date, lieu (index), libellé] ], places, missing ]
+	 */
+	public function person_events( $id, $kids = false ) {
+		$id = (string) $id;
+		$P  = $this->persons( array( $id ) );
+		if ( ! isset( $P[ $id ] ) || ! empty( $P[ $id ]['h'] ) ) {
+			return null;
+		}
+		$me   = $P[ $id ];
+		$cols = 'birthplace, birthdatetr, birthdate, deathplace, deathdatetr, deathdate'
+			. ( $this->has_col( 'people', 'altbirthplace' ) ? ', altbirthplace, altbirthdatetr, altbirthdate' : '' )
+			. ( $this->has_col( 'people', 'burialplace' ) ? ', burialplace, burialdatetr, burialdate' : '' );
+		$r    = $this->rows( "SELECT {$cols} FROM {$this->t('people')} WHERE gedcom = %s AND personID = %s", array( $this->tree, $id ) );
+		$r    = $r ? $r[0] : array();
+		$ev   = array();   // [ type, année, date, lieu, libellé ]
+		$add  = function ( $type, $place, $tr, $raw, $label = '' ) use ( &$ev ) {
+			$place = trim( (string) $place );
+			list( $y, $f ) = self::dates( $tr, $raw );
+			if ( '' === $place && '' === $y ) {
+				return;
+			}
+			$ev[] = array( $type, '' === $y ? null : (int) $y, $f, $place, $label );
+		};
+		$g = function ( $k ) use ( $r ) {
+			return isset( $r[ $k ] ) ? $r[ $k ] : '';
+		};
+		$add( 'b', $g( 'birthplace' ), $g( 'birthdatetr' ), $g( 'birthdate' ) );
+		$add( 'c', $g( 'altbirthplace' ), $g( 'altbirthdatetr' ), $g( 'altbirthdate' ) );
+		// Mariages (avec le nom du conjoint) et enfants.
+		$fam = $this->rows(
+			"SELECT familyID, husband, wife, marrdate, marrdatetr, marrplace FROM {$this->t('families')} WHERE gedcom = %s AND (husband = %s OR wife = %s) ORDER BY marrdatetr, familyID",
+			array( $this->tree, $id, $id )
+		);
+		$sp = array();
+		foreach ( $fam as $f ) {
+			$sp[ $f['familyID'] ] = (string) $f['husband'] === $id ? (string) $f['wife'] : (string) $f['husband'];
+		}
+		$spP = $sp ? $this->persons( array_values( array_filter( $sp ) ) ) : array();
+		foreach ( $fam as $f ) {
+			$o    = $sp[ $f['familyID'] ];
+			$name = ( '' !== $o && isset( $spP[ $o ] ) && empty( $spP[ $o ]['h'] ) ) ? trim( $spP[ $o ]['fn'] . ' ' . $spP[ $o ]['ln'] ) : '';
+			$add( 'm', $f['marrplace'], $f['marrdatetr'], $f['marrdate'], $name );
+		}
+		if ( $kids && $fam ) {
+			$ch  = $this->children( array( $id ) );
+			$cid = array();
+			foreach ( isset( $ch[ $id ] ) ? $ch[ $id ] : array() as $c ) {
+				$cid[] = $c[0];
+			}
+			$cp = $cid ? $this->persons( $cid ) : array();
+			foreach ( $cid as $c ) {
+				if ( isset( $cp[ $c ] ) && empty( $cp[ $c ]['h'] ) && ( '' !== $cp[ $c ]['bp'] || '' !== $cp[ $c ]['by'] ) ) {
+					$ev[] = array( 'k', '' === $cp[ $c ]['by'] ? null : (int) $cp[ $c ]['by'], $cp[ $c ]['bf'], $cp[ $c ]['bp'], trim( $cp[ $c ]['fn'] . ' ' . $cp[ $c ]['ln'] ) );
+				}
+			}
+		}
+		// Résidences : événements RESI de la table des événements (facultatif, selon la version de TNG).
+		try {
+			foreach ( $this->rows(
+				"SELECT e.eventdate, e.eventdatetr, e.eventplace, e.info FROM {$this->t('events')} e INNER JOIN {$this->t('eventtypes')} t ON t.eventtypeID = e.eventtypeID WHERE e.gedcom = %s AND e.persfamID = %s AND t.tag = 'RESI' AND e.eventplace <> '' LIMIT 40",
+				array( $this->tree, $id )
+			) as $e ) {
+				$add( 'r', $e['eventplace'], $e['eventdatetr'], $e['eventdate'], trim( (string) $e['info'] ) );
+			}
+		} catch ( Exception $e ) {
+			$this->db->last_error = '';
+		}
+		$add( 'd', $g( 'deathplace' ), $g( 'deathdatetr' ), $g( 'deathdate' ) );
+		$add( 'u', $g( 'burialplace' ), $g( 'burialdatetr' ), $g( 'burialdate' ) );
+
+		// Ordre chronologique ; sans année : après la naissance et avant le décès (d et u en dernier).
+		$by  = '' === $me['by'] ? null : (int) $me['by'];
+		$rank = array( 'b' => 0, 'c' => 1, 'm' => 2, 'r' => 2, 'k' => 2, 'd' => 8, 'u' => 9 );
+		foreach ( $ev as $i => &$e ) {
+			$yy     = null !== $e[1] ? $e[1] : ( 'd' === $e[0] || 'u' === $e[0] ? 9999 : ( null !== $by ? $by + 0.5 : 0 ) );
+			$e[5]   = $yy * 10 + $rank[ $e[0] ] + $i / 1000;
+		}
+		unset( $e );
+		usort( $ev, function ( $a, $b ) {
+			return $a[5] <=> $b[5];
+		} );
+		// Coordonnées (table places).
+		$names = array();
+		foreach ( $ev as $e ) {
+			if ( '' !== $e[3] ) {
+				$names[ $e[3] ] = true;
+			}
+		}
+		$coords = array();
+		$chunk  = array_map( 'strval', array_keys( $names ) );
+		if ( $chunk ) {
+			foreach ( $this->rows( "SELECT place, latitude, longitude FROM {$this->t('places')} WHERE gedcom = %s AND place IN (" . $this->in( $chunk ) . ") AND latitude <> '' AND longitude <> ''", array_merge( array( $this->tree ), $this->idv( $chunk ) ) ) as $q ) {
+				if ( is_numeric( $q['latitude'] ) && is_numeric( $q['longitude'] ) && ( 0.0 !== (float) $q['latitude'] || 0.0 !== (float) $q['longitude'] ) ) {
+					$coords[ (string) $q['place'] ] = array( round( (float) $q['latitude'], 5 ), round( (float) $q['longitude'], 5 ) );
+				}
+			}
+		}
+		$index   = array();
+		$places  = array();
+		$missing = array();
+		$out     = array();
+		foreach ( $ev as $e ) {
+			$pi = -1;
+			if ( '' !== $e[3] ) {
+				if ( isset( $coords[ $e[3] ] ) ) {
+					if ( ! isset( $index[ $e[3] ] ) ) {
+						$index[ $e[3] ] = count( $places );
+						$places[]       = array( $e[3], $coords[ $e[3] ][0], $coords[ $e[3] ][1] );
+					}
+					$pi = $index[ $e[3] ];
+				} else {
+					$missing[ $e[3] ] = isset( $missing[ $e[3] ] ) ? $missing[ $e[3] ] + 1 : 1;
+				}
+			}
+			$out[] = array( $e[0], $e[1], $e[2], $pi, $e[4], $e[3] );
+		}
+		arsort( $missing );
+		return array(
+			'person'  => array( 'id' => $id, 'name' => trim( $me['fn'] . ' ' . $me['ln'] ), 'by' => $me['by'], 'dy' => $me['dy'] ),
+			'events'  => $out,
+			'places'  => $places,
+			'missing' => $missing,
+		);
+	}
+
 	/** Recherche par nom (vivants/privés exclus quand ils sont masqués). */
 	public function search( $q ) {
 		$like = '%' . $this->db->esc_like( $q ) . '%';

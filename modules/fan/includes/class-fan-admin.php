@@ -226,6 +226,7 @@ class TNGFan_Admin {
 				<li><code>[tng_fan model="constellation"]</code> : l'éventail en « Constellation » (arbre radial, couleur par lignée). Options : <code>ccolor="side|grandparent|sex|generation"</code>, <code>cpalette="bluepink"</code>.</li>
 				<li><code>[tng_explorer person="I1"]</code> ou <code>[arbre_interactif]</code> : arbre interactif qui se déroule branche par branche (clic sur « +N »). Options : <code>open="1|2|3"</code> (niveaux ouverts au départ), <code>palette="bluepink"</code>, <code>dates="years|full"</code>.</li>
 				<li><code>[tng_migrations person="I1"]</code> ou <code>[carte_migrations]</code> : carte des lieux de vie des ancêtres (cercles, flèches par branche ; conjoint et enfants en option). Options : <code>asc="6"</code> (générations), <code>lines="2"</code> (branches), <code>spouses="1"</code>, <code>children="1"</code>, <code>provider="esri_gray"</code>. Les lieux doivent avoir des coordonnées dans TNG.</li>
+				<li><code>[tng_events_map person="I1"]</code> ou <code>[carte_evenements]</code> : carte des événements d'une personne (naissance, baptême, mariages, décès, sépulture), parcours et icônes. Options : <code>children="1"</code>, <code>lines="0"</code>, <code>provider="esri_gray"</code>.</li>
 			</ul>
 
 			<form method="post" action="options.php">

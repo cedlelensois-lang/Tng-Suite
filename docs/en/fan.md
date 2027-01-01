@@ -130,5 +130,20 @@ A map (Leaflet, same base map as the Heatmap): **search for a person** and see t
 - Only places with **coordinates** in TNG’s places table are drawn; the panel says how many places have none, and administrators see the list (to geocode in TNG).
 - Hidden living or private people are not drawn.
 
+### Person events map (`[tng_events_map person="I1"]`, alias `[carte_evenements]`)
+
+The map of **one person**: each event has an **icon** (★ birth, drop baptism, heart marriage, house residence, cross death, tombstone burial, figure child’s birth) and the places are joined, in time order, by an arrowed **path** (blue to pink with the default palette). Next to it, the chronological list of events: click one to centre the map on its place. Type filter buttons, a “Path” checkbox and a “Play” button (step by step) complete the display.
+
+| Attribute | Values | Default | Purpose |
+|---|---|---|---|
+| person | TNG id | module setting | Person shown. |
+| children | 0 or 1 | 0 | Adds the children’s births. |
+| lines | 0 or 1 | 1 | Draws the path between places. |
+| search | 0 or 1 | 1 | Search field to pick another person. |
+| provider, living, tree, height, class | | | As for the migration map. |
+
+- Events read: birth, baptism, marriages (with the spouse’s name), death, burial; **residences** come from TNG “RESI” events when they exist. Only places with coordinates are placed; the others stay in the list (“not placed”).
+- A hidden living or private person is not shown.
+
 ---
 [← Modules guide](README.md)

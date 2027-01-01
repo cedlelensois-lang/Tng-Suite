@@ -1745,4 +1745,5 @@ return array(
 	'(lignées A à D),' => '(lines A to D),',
 	'. Les lieux doivent avoir des coordonnées dans TNG.' => '. Places must have coordinates in TNG.',
 	'Indiquez la personne de départ, par exemple person="I1".' => 'Give the starting person, for example person="I1".',
+	': carte des événements d\'une personne (naissance, baptême, mariages, décès, sépulture), parcours et icônes. Options :' => ': map of one person\'s events (birth, baptism, marriages, death, burial), path and icons. Options:',
 );

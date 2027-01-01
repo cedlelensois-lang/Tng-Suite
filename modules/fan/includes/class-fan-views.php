@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Autres affichages du module Éventail, qui partagent ses données, sa confidentialité et son accès :
  *  - [tng_explorer] (alias [arbre_interactif]) : arbre interactif qui se déroule branche par branche ;
+ *  - [tng_events_map] (alias [carte_evenements]) : carte des événements d'une personne (icônes, parcours, liste).
  *  - [tng_migrations] (alias [carte_migrations]) : carte des déplacements des ancêtres, couleur selon la période.
  * (Le modèle « Constellation » est un choix de l'éventail lui-même : [tng_fan model="constellation"].)
  */
@@ -18,6 +19,8 @@ class TNGFan_Views {
 		add_shortcode( 'arbre_interactif', array( __CLASS__, 'sc_explorer' ) );
 		add_shortcode( 'tng_migrations', array( __CLASS__, 'sc_migrations' ) );
 		add_shortcode( 'carte_migrations', array( __CLASS__, 'sc_migrations' ) );
+		add_shortcode( 'tng_events_map', array( __CLASS__, 'sc_events' ) );
+		add_shortcode( 'carte_evenements', array( __CLASS__, 'sc_events' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 	}
@@ -54,6 +57,9 @@ class TNGFan_Views {
 		wp_register_style( 'tngfan-migrations', TNGFAN_URL . 'assets/migrations.css', array( 'tng-leaflet' ), TNGFAN_VERSION );
 		wp_register_script( 'tngfan-migrations', TNGFAN_URL . 'assets/migrations.js', array( 'tng-leaflet' ), TNGFAN_VERSION, true );
 		tngs_js_i18n( 'tngfan-migrations' );
+		wp_register_style( 'tngfan-events', TNGFAN_URL . 'assets/events.css', array( 'tng-leaflet' ), TNGFAN_VERSION );
+		wp_register_script( 'tngfan-events', TNGFAN_URL . 'assets/events.js', array( 'tng-leaflet' ), TNGFAN_VERSION, true );
+		tngs_js_i18n( 'tngfan-events' );
 	}
 
 	/** Données de départ (URL de l'API et jeton) : une seule fois par script. */
@@ -186,7 +192,7 @@ class TNGFan_Views {
 				'colors'   => '',
 				'provider' => '',
 				'living'   => 'default',
-				'height'   => '620',
+				'height'   => '480',
 				'class'    => '',
 			),
 			$atts,
@@ -209,6 +215,7 @@ class TNGFan_Views {
 		$cfg['search']   = self::flag( $a['search'] );
 		$cfg['provider'] = in_array( $prov, self::PROVIDERS, true ) ? $prov : 'esri_gray';
 		$cfg['admin']    = current_user_can( 'manage_options' ) ? 1 : 0;
+		$cfg['mapHeight'] = max( 320, min( 1200, (int) $a['height'] ) );
 
 		self::leaflet();
 		wp_enqueue_style( 'tngfan-migrations' );
@@ -216,10 +223,58 @@ class TNGFan_Views {
 		self::boot( 'tngfan-migrations' );
 
 		return sprintf(
-			'<div class="tngmig %s" data-config="%s" style="height:%dpx"><noscript>%s</noscript></div>',
+			'<div class="tngmig %s" data-config="%s"><noscript>%s</noscript></div>',
 			esc_attr( sanitize_html_class( $a['class'] ) ),
 			esc_attr( wp_json_encode( $cfg ) ),
-			max( 360, min( 1600, (int) $a['height'] ) ),
+			esc_html__( 'Ce graphique nécessite JavaScript.', 'tng-suite' )
+		);
+	}
+
+	/** Carte d'événements d'une personne : parcours, icônes par type, liste chronologique. */
+	public static function sc_events( $atts ) {
+		$a = shortcode_atts(
+			array(
+				'person'    => '',
+				'tree'      => '',
+				'children'  => '0',
+				'lines'     => '1',
+				'search'    => '1',
+				'provider'  => '',
+				'living'    => 'default',
+				'height'    => '480',
+				'class'     => '',
+			),
+			$atts,
+			'tng_events_map'
+		);
+		$stop = self::guard_view( $a );
+		if ( '' !== $stop ) {
+			return $stop;
+		}
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+			return '';
+		}
+		$prov = '' !== $a['provider'] ? $a['provider'] : get_option( 'tng_map_provider', 'esri_gray' );
+		$a['palette'] = 'bluepink';
+		$a['colors']  = '';
+		$cfg  = self::common( $a );
+
+		$cfg['kids']      = self::flag( $a['children'] );
+		$cfg['path']      = self::flag( $a['lines'] );
+		$cfg['search']    = self::flag( $a['search'] );
+		$cfg['provider']  = in_array( $prov, self::PROVIDERS, true ) ? $prov : 'esri_gray';
+		$cfg['admin']     = current_user_can( 'manage_options' ) ? 1 : 0;
+		$cfg['mapHeight'] = max( 320, min( 1200, (int) $a['height'] ) );
+
+		self::leaflet();
+		wp_enqueue_style( 'tngfan-events' );
+		wp_enqueue_script( 'tngfan-events' );
+		self::boot( 'tngfan-events' );
+
+		return sprintf(
+			'<div class="tngev %s" data-config="%s"><noscript>%s</noscript></div>',
+			esc_attr( sanitize_html_class( $a['class'] ) ),
+			esc_attr( wp_json_encode( $cfg ) ),
 			esc_html__( 'Ce graphique nécessite JavaScript.', 'tng-suite' )
 		);
 	}
@@ -227,7 +282,7 @@ class TNGFan_Views {
 	/* ------------------------------------------------------------------ REST */
 
 	public static function routes() {
-		foreach ( array( 'node', 'migrations' ) as $r ) {
+		foreach ( array( 'node', 'migrations', 'events' ) as $r ) {
 			register_rest_route(
 				'tngfan/v1',
 				'/' . $r,
@@ -335,6 +390,41 @@ class TNGFan_Views {
 			return $data;
 		}
 		// La liste des lieux sans coordonnées n'est donnée qu'aux administrateurs (le nombre reste public).
+		$n               = count( $data['missing'] );
+		$data['missing'] = current_user_can( 'manage_options' ) ? array_slice( $data['missing'], 0, 60, true ) : array();
+		$data['nMissing'] = $n;
+		return rest_ensure_response( $data );
+	}
+
+	public static function rest_events( WP_REST_Request $req ) {
+		$person = self::clean_id( $req->get_param( 'person' ) );
+		if ( '' === $person ) {
+			return self::fail( tngs_t( 'Identifiant manquant.' ) );
+		}
+		$kd  = self::flag( (string) $req->get_param( 'kids' ) );
+		$ctx = self::context( $req, $person );
+		if ( is_wp_error( $ctx ) ) {
+			return $ctx;
+		}
+		list( $db, $prefix, $tree, $hide ) = $ctx;
+		$key  = 'tngfan_ev_' . md5( wp_json_encode( array( $person, $tree, $kd, $hide, $prefix, 'v1', tngs_cache_ver() ) ) );
+		$data = self::cached(
+			$key,
+			function () use ( $db, $prefix, $tree, $hide, $person, $kd ) {
+				try {
+					$d = ( new TNGFan_Data( $db, $prefix, $tree, $hide ) )->person_events( $person, (bool) $kd );
+				} catch ( Exception $e ) {
+					return self::fail( current_user_can( 'manage_options' ) ? $e->getMessage() : tngs_t( 'Erreur de lecture de la base TNG.' ), 500 );
+				}
+				if ( null === $d ) {
+					return self::fail( tngs_t( 'Personne introuvable.' ), 404 );
+				}
+				return $d;
+			}
+		);
+		if ( is_wp_error( $data ) ) {
+			return $data;
+		}
 		$n               = count( $data['missing'] );
 		$data['missing'] = current_user_can( 'manage_options' ) ? array_slice( $data['missing'], 0, 60, true ) : array();
 		$data['nMissing'] = $n;

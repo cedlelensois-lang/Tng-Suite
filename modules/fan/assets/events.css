@@ -1,0 +1,39 @@
+.tngev { position: relative; max-width: 100%; color: #1b1f23; font-size: 15px; line-height: 1.4; box-sizing: border-box; }
+.tngev *, .tngev *::before, .tngev *::after { box-sizing: border-box; }
+.tngev-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 10px; }
+.tngev-search { position: relative; flex: 1 1 220px; max-width: 360px; }
+.tngev-search input { width: 100%; padding: 7px 10px; border: 1px solid #c3ccd4; border-radius: 6px; background: #fff; font: inherit; font-size: 14px; }
+.tngev-res { position: absolute; z-index: 1200; left: 0; right: 0; top: 100%; margin-top: 2px; background: #fff; border: 1px solid #b8c2cc; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.15); max-height: 260px; overflow-y: auto; }
+.tngev-res[hidden] { display: none; }
+.tngev-res button { display: block; width: 100%; padding: 7px 10px; border: 0; border-bottom: 1px solid #eef1f4; background: #fff; text-align: left; font: inherit; font-size: 13px; cursor: pointer; }
+.tngev-res button:hover { background: #eef3f6; }
+.tngev-none { padding: 7px 10px; font-size: 13px; color: #6b7480; }
+.tngev-opt { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; cursor: pointer; }
+.tngev-play { appearance: none; padding: 7px 14px; border: 1px solid #c3ccd4; border-radius: 999px; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.tngev-play:hover { background: #f1f5f8; }
+.tngev-title { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
+.tngev-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.tngev-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 4px; border: 1px solid #c3ccd4; border-radius: 999px; background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.tngev-chip.is-off { opacity: .45; text-decoration: line-through; }
+.tngev-badge { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; flex: none; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.tngev-chip .tngev-badge { box-shadow: none; border: 0; }
+.tngev-body { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.tngev-mapwrap { border: 1px solid #d5dbe0; border-radius: 8px; overflow: hidden; background: #eef0f2; min-width: 0; }
+.tngev-map { width: 100%; }
+.tngev-listwrap { overflow-y: auto; border: 1px solid #d5dbe0; border-radius: 8px; background: #fff; }
+.tngev-list { list-style: none; margin: 0; padding: 0; }
+.tngev-item { margin: 0; border-bottom: 1px solid #e9edf0; }
+.tngev-item button { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px 12px; border: 0; background: transparent; text-align: left; font: inherit; cursor: pointer; }
+.tngev-item button:hover { background: #f6f8fa; }
+.tngev-item.is-cur { background: #eef5fb; box-shadow: inset 4px 0 0 #3b82c4; }
+.tngev-item.is-nopos { opacity: .65; }
+.tngev-txt { display: flex; flex-direction: column; min-width: 0; }
+.tngev-when { font-size: 13px; color: #4b5560; }
+.tngev-where { font-size: 13px; color: #1b1f23; overflow-wrap: anywhere; }
+.tngev-note { margin: 10px 0 0; font-size: 13px; color: #4b5560; }
+.tngev-mk { background: none; border: 0; }
+.tngev-pin { position: relative; width: 34px; height: 34px; }
+.tngev-cnt { position: absolute; right: -6px; top: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #1b1f23; color: #fff; font: 600 11px/18px sans-serif; text-align: center; }
+@media (min-width: 900px) {
+  .tngev-body { grid-template-columns: minmax(0, 1fr) 340px; }
+}
