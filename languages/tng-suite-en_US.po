@@ -6452,3 +6452,7 @@ msgctxt "js"
 msgid "Ordination"
 msgstr "Ordination"
 
+msgctxt "js"
+msgid "Événements TNG non lus (administrateur)"
+msgstr "TNG events not read (administrator)"
+

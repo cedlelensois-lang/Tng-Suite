@@ -756,6 +756,7 @@ class TNGFan_Data {
 				}
 			}
 		}
+		$warn = '';
 		// Autres événements (table des événements de TNG) : tous ceux qui ont une date ET un lieu, pour la personne
 		// et pour ses familles (divorce, second mariage, résidence, profession, recensement, émigration, etc.).
 		try {
@@ -792,6 +793,7 @@ class TNGFan_Data {
 				}
 			}
 		} catch ( Exception $e ) {
+			$warn                 = $e->getMessage();
 			$this->db->last_error = '';
 		}
 		// Doublons exacts (même type, date, lieu, libellé).
@@ -859,6 +861,7 @@ class TNGFan_Data {
 			'events'  => $out,
 			'places'  => $places,
 			'missing' => $missing,
+			'warn'    => $warn,
 		);
 	}
 

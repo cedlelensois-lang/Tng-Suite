@@ -407,7 +407,7 @@ class TNGFan_Views {
 			return $ctx;
 		}
 		list( $db, $prefix, $tree, $hide ) = $ctx;
-		$key  = 'tngfan_ev_' . md5( wp_json_encode( array( $person, $tree, $kd, $hide, $prefix, 'v1', tngs_cache_ver() ) ) );
+		$key  = 'tngfan_ev_' . md5( wp_json_encode( array( $person, $tree, $kd, $hide, $prefix, 'v2', tngs_cache_ver() ) ) );
 		$data = self::cached(
 			$key,
 			function () use ( $db, $prefix, $tree, $hide, $person, $kd ) {
@@ -428,6 +428,9 @@ class TNGFan_Views {
 		$n               = count( $data['missing'] );
 		$data['missing'] = current_user_can( 'manage_options' ) ? array_slice( $data['missing'], 0, 60, true ) : array();
 		$data['nMissing'] = $n;
+		if ( ! current_user_can( 'manage_options' ) ) {
+			$data['warn'] = '';
+		}
 		return rest_ensure_response( $data );
 	}
 }

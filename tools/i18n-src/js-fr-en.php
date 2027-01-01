@@ -317,4 +317,5 @@ return array(
 	'Propriété' => 'Property',
 	'Description' => 'Description',
 	'Ordination' => 'Ordination',
+	'Événements TNG non lus (administrateur)' => 'TNG events not read (administrator)',
 );

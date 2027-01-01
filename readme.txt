@@ -3,7 +3,7 @@ Tags: genealogy, family tree, tng, timeline, statistics
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.11.2
+Stable tag: 3.11.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,9 @@ Yes, per module, in TNG Suite > General > Modules. A warning and a confirmation 
 Only the plugin's own settings, caches, scheduled task and the tables it created in the WordPress database (`tngi_inbreeding` for the implex module; `tngs_coh_res` and `tngs_coh_key` for the data consistency check). Your TNG data is never touched.
 
 == Changelog ==
+
+= 3.11.3 =
+* Carte d’événements : le cache est invalidé (les événements ajoutés en 3.11.2 n’apparaissaient pas tant que l’ancien résultat était en cache), les numéros de la liste ne se superposent plus aux icônes, et l’administrateur voit l’erreur de lecture de la table des événements de TNG s’il y en a une. / Events map: cache invalidated (events added in 3.11.2 did not show while the old result was cached), list numbers no longer overlap the icons, and the administrator sees the read error of TNG’s events table if there is one.
 
 = 3.11.2 =
 * Carte d’événements : tous les événements de TNG qui ont une date et un lieu sont ajoutés (résidence, profession, service militaire, divorce, recensement, émigration, etc.), pour la personne et ses familles, avec un bouton-filtre par type. / Events map: all TNG events that have a date and a place are added (residence, occupation, military service, divorce, census, emigration, etc.), for the person and their families, with a filter button per type.

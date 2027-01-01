@@ -252,6 +252,7 @@ function tngsT(s) { var d = window.TNGS_I18N; return (d && Object.prototype.hasO
     else if (!P.length) { msg.push(tngsT('Aucun lieu à afficher : les lieux de cette personne n\'ont pas de coordonnées dans TNG.')); }
     else { msg.push(vis.length + ' ' + tngsT('événements') + ' · ' + nPl + ' ' + (nPl > 1 ? tngsT('lieux') : tngsT('lieu'))); }
     if (d.nMissing) { msg.push(d.nMissing + ' ' + tngsT('lieux sans coordonnées dans TNG (non placés)')); }
+    if (d.warn) { msg.push(tngsT('Événements TNG non lus (administrateur)') + ' : ' + d.warn); }
     this.note.textContent = msg.join(' · ');
     var names = Object.keys(d.missing || {});
     if (this.cfg.admin && names.length) {
