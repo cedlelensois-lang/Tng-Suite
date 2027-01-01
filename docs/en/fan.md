@@ -142,7 +142,7 @@ The map of **one person**: each event has an **icon** (★ birth, drop baptism, 
 | search | 0 or 1 | 1 | Search field to pick another person. |
 | provider, living, tree, height, class | | | As for the migration map. |
 
-- Events read: birth, baptism, marriages (with the spouse’s name), death, burial; **all other TNG events** (residence, occupation, military service, divorce, census, emigration, etc.) that have **both a date and a place**, for the person and their families; events missing a date or a place are ignored. Each type has its own filter button. Only places with coordinates are placed; the others stay in the list (“not placed”).
+- Events read: birth, baptism, marriages (with the spouse’s name), death, burial; **all other TNG events** (residence, occupation, military service, divorce, census, emigration, etc.) that have **both a date and a place**, for the person and their families; events missing a date or a place are ignored. Each type has its own filter button. The event’s **cause** (death, etc.) and its **notes** (except TNG’s secret notes) are shown in the list; notes are shortened to 500 characters. Only places with coordinates are placed; the others stay in the list (“not placed”).
 - A hidden living or private person is not shown.
 
 ---

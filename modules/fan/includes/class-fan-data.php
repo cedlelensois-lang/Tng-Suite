@@ -715,19 +715,19 @@ class TNGFan_Data {
 		$r    = $this->rows( "SELECT {$cols} FROM {$this->t('people')} WHERE gedcom = %s AND personID = %s", array( $this->tree, $id ) );
 		$r    = $r ? $r[0] : array();
 		$ev   = array();   // [ type, année, date, lieu, libellé ]
-		$add  = function ( $type, $place, $tr, $raw, $label = '' ) use ( &$ev ) {
+		$add  = function ( $type, $place, $tr, $raw, $label = '', $key = '', $cause = '' ) use ( &$ev ) {
 			$place = trim( (string) $place );
 			list( $y, $f ) = self::dates( $tr, $raw );
 			if ( '' === $place && '' === $y ) {
 				return;
 			}
-			$ev[] = array( $type, '' === $y ? null : (int) $y, $f, $place, $label );
+			$ev[] = array( $type, '' === $y ? null : (int) $y, $f, $place, $label, 0, '', $cause, '', $key );
 		};
 		$g = function ( $k ) use ( $r ) {
 			return isset( $r[ $k ] ) ? $r[ $k ] : '';
 		};
-		$add( 'b', $g( 'birthplace' ), $g( 'birthdatetr' ), $g( 'birthdate' ) );
-		$add( 'c', $g( 'altbirthplace' ), $g( 'altbirthdatetr' ), $g( 'altbirthdate' ) );
+		$add( 'b', $g( 'birthplace' ), $g( 'birthdatetr' ), $g( 'birthdate' ), '', $id . '|BIRT' );
+		$add( 'c', $g( 'altbirthplace' ), $g( 'altbirthdatetr' ), $g( 'altbirthdate' ), '', $id . '|CHR' );
 		// Mariages (avec le nom du conjoint) et enfants.
 		$fam = $this->rows(
 			"SELECT familyID, husband, wife, marrdate, marrdatetr, marrplace FROM {$this->t('families')} WHERE gedcom = %s AND (husband = %s OR wife = %s) ORDER BY marrdatetr, familyID",
@@ -741,7 +741,7 @@ class TNGFan_Data {
 		foreach ( $fam as $f ) {
 			$o    = $sp[ $f['familyID'] ];
 			$name = ( '' !== $o && isset( $spP[ $o ] ) && empty( $spP[ $o ]['h'] ) ) ? trim( $spP[ $o ]['fn'] . ' ' . $spP[ $o ]['ln'] ) : '';
-			$add( 'm', $f['marrplace'], $f['marrdatetr'], $f['marrdate'], $name );
+			$add( 'm', $f['marrplace'], $f['marrdatetr'], $f['marrdate'], $name, $f['familyID'] . '|MARR' );
 		}
 		if ( $kids && $fam ) {
 			$ch  = $this->children( array( $id ) );
@@ -752,11 +752,12 @@ class TNGFan_Data {
 			$cp = $cid ? $this->persons( $cid ) : array();
 			foreach ( $cid as $c ) {
 				if ( isset( $cp[ $c ] ) && empty( $cp[ $c ]['h'] ) && ( '' !== $cp[ $c ]['bp'] || '' !== $cp[ $c ]['by'] ) ) {
-					$ev[] = array( 'k', '' === $cp[ $c ]['by'] ? null : (int) $cp[ $c ]['by'], $cp[ $c ]['bf'], $cp[ $c ]['bp'], trim( $cp[ $c ]['fn'] . ' ' . $cp[ $c ]['ln'] ) );
+					$ev[] = array( 'k', '' === $cp[ $c ]['by'] ? null : (int) $cp[ $c ]['by'], $cp[ $c ]['bf'], $cp[ $c ]['bp'], trim( $cp[ $c ]['fn'] . ' ' . $cp[ $c ]['ln'] ), 0, '', '', '', '' );
 				}
 			}
 		}
 		$warn = '';
+		$std  = array();
 		// Autres événements (table des événements de TNG) : tous ceux qui ont une date ET un lieu, pour la personne
 		// et pour ses familles (divorce, second mariage, résidence, profession, recensement, émigration, etc.).
 		try {
@@ -771,24 +772,32 @@ class TNGFan_Data {
 				'ANUL' => 'Annulation', 'EVEN' => 'Événement', 'PROP' => 'Propriété', 'DSCR' => 'Description', 'ORDN' => 'Ordination',
 			);
 			foreach ( $this->rows(
-				"SELECT e.persfamID, e.eventdate, e.eventdatetr, e.eventplace, e.info, t.tag, t.display FROM {$this->t('events')} e INNER JOIN {$this->t('eventtypes')} t ON t.eventtypeID = e.eventtypeID WHERE e.gedcom = %s AND e.persfamID IN (" . $this->in( $ids ) . ") AND e.eventplace <> '' AND e.eventdate <> '' ORDER BY e.eventdatetr LIMIT 300",
+				"SELECT e.eventID, e.persfamID, e.eventdate, e.eventdatetr, e.eventplace, e.info, e.cause, t.tag, t.display FROM {$this->t('events')} e INNER JOIN {$this->t('eventtypes')} t ON t.eventtypeID = e.eventtypeID WHERE e.gedcom = %s AND e.persfamID IN (" . $this->in( $ids ) . ") ORDER BY e.eventdatetr LIMIT 400",
 				array_merge( array( $this->tree ), $this->idv( $ids ) )
 			) as $e ) {
 				$tag = strtoupper( trim( (string) $e['tag'] ) );
+				$cs = trim( (string) $e['cause'] );
 				if ( in_array( $tag, $skip, true ) ) {
+					if ( '' !== $cs ) {
+						$std[ $e['persfamID'] . '|' . $tag ] = $cs;
+					}
 					continue;
 				}
+				if ( '' === trim( (string) $e['eventplace'] ) || '' === trim( (string) $e['eventdate'] ) ) {
+					continue;
+				}
+				$ek   = $e['persfamID'] . '|' . $e['eventID'];
 				$info = trim( (string) $e['info'] );
 				if ( 'RESI' === $tag ) {
-					$add( 'r', $e['eventplace'], $e['eventdatetr'], $e['eventdate'], $info );
+					$add( 'r', $e['eventplace'], $e['eventdatetr'], $e['eventdate'], $info, $ek, $cs );
 				} elseif ( 'MARR' === $tag ) {
 					$o = isset( $sp[ $e['persfamID'] ] ) ? $sp[ $e['persfamID'] ] : '';
 					$n = ( '' !== $o && isset( $spP[ $o ] ) && empty( $spP[ $o ]['h'] ) ) ? trim( $spP[ $o ]['fn'] . ' ' . $spP[ $o ]['ln'] ) : '';
-					$add( 'm', $e['eventplace'], $e['eventdatetr'], $e['eventdate'], $n );
+					$add( 'm', $e['eventplace'], $e['eventdatetr'], $e['eventdate'], $n, $ek, $cs );
 				} else {
 					$name = isset( $label[ $tag ] ) ? $label[ $tag ] : trim( (string) $e['display'] );
 					$name = '' !== $name ? $name : $tag;
-					$add( 'x', $e['eventplace'], $e['eventdatetr'], $e['eventdate'], $info );
+					$add( 'x', $e['eventplace'], $e['eventdatetr'], $e['eventdate'], $info, $ek, $cs );
 					$ev[ count( $ev ) - 1 ][6] = $name;
 				}
 			}
@@ -806,8 +815,46 @@ class TNGFan_Data {
 			$seen[ $k ] = true;
 			return true;
 		} ) );
-		$add( 'd', $g( 'deathplace' ), $g( 'deathdatetr' ), $g( 'deathdate' ) );
-		$add( 'u', $g( 'burialplace' ), $g( 'burialdatetr' ), $g( 'burialdate' ) );
+		$add( 'd', $g( 'deathplace' ), $g( 'deathdatetr' ), $g( 'deathdate' ), '', $id . '|DEAT' );
+		$add( 'u', $g( 'burialplace' ), $g( 'burialdatetr' ), $g( 'burialdate' ), '', $id . '|BURI' );
+
+		// Cause des événements de base (décès, etc.) et notes associées (notes non secrètes).
+		foreach ( $ev as &$e ) {
+			if ( '' === $e[7] && isset( $e[9] ) && '' !== $e[9] ) {
+				$k = $e[9];
+				if ( isset( $std[ $k ] ) ) {
+					$e[7] = $std[ $k ];
+				} elseif ( 'c' === $e[0] && isset( $std[ $id . '|BAPM' ] ) ) {
+					$e[7] = $std[ $id . '|BAPM' ];
+				}
+			}
+		}
+		unset( $e );
+		$notes = array();
+		try {
+			$sec = $this->has_col( 'notelinks', 'secret' ) ? ' AND nl.secret = 0' : '';
+			foreach ( $this->rows(
+				"SELECT nl.persfamID, nl.eventID, x.note FROM {$this->t('notelinks')} nl INNER JOIN {$this->t('xnotes')} x ON x.ID = nl.xnoteID AND x.gedcom = nl.gedcom WHERE nl.gedcom = %s AND nl.persfamID IN (" . $this->in( $ids ) . ")" . $sec . ' ORDER BY nl.ordernum LIMIT 600',
+				array_merge( array( $this->tree ), $this->idv( $ids ) )
+			) as $q ) {
+				$t = trim( preg_replace( '/\s+/u', ' ', html_entity_decode( strip_tags( str_replace( array( '<br>', '<br/>', '<br />', '</p>' ), ' ', (string) $q['note'] ) ), ENT_QUOTES, 'UTF-8' ) ) );
+				if ( '' !== $t ) {
+					$k             = $q['persfamID'] . '|' . $q['eventID'];
+					$notes[ $k ]   = isset( $notes[ $k ] ) ? $notes[ $k ] . ' ' . $t : $t;
+				}
+			}
+		} catch ( Exception $e ) {
+			$this->db->last_error = '';
+		}
+		foreach ( $ev as &$e ) {
+			if ( isset( $e[9] ) && isset( $notes[ $e[9] ] ) ) {
+				$t    = $notes[ $e[9] ];
+				$e[8] = function_exists( 'mb_substr' ) && mb_strlen( $t ) > 500 ? mb_substr( $t, 0, 500 ) . '…' : $t;
+			} elseif ( 'c' === $e[0] && isset( $notes[ $id . '|BAPM' ] ) ) {
+				$e[8] = $notes[ $id . '|BAPM' ];
+			}
+		}
+		unset( $e );
 
 		// Ordre chronologique ; sans année : après la naissance et avant le décès (d et u en dernier).
 		$by  = '' === $me['by'] ? null : (int) $me['by'];
@@ -853,7 +900,7 @@ class TNGFan_Data {
 					$missing[ $e[3] ] = isset( $missing[ $e[3] ] ) ? $missing[ $e[3] ] + 1 : 1;
 				}
 			}
-			$out[] = array( $e[0], $e[1], $e[2], $pi, $e[4], $e[3], isset( $e[6] ) ? $e[6] : '' );
+			$out[] = array( $e[0], $e[1], $e[2], $pi, $e[4], $e[3], isset( $e[6] ) ? $e[6] : '', isset( $e[7] ) ? $e[7] : '', isset( $e[8] ) ? $e[8] : '' );
 		}
 		arsort( $missing );
 		return array(

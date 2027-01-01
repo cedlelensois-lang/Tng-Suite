@@ -407,7 +407,7 @@ class TNGFan_Views {
 			return $ctx;
 		}
 		list( $db, $prefix, $tree, $hide ) = $ctx;
-		$key  = 'tngfan_ev_' . md5( wp_json_encode( array( $person, $tree, $kd, $hide, $prefix, 'v2', tngs_cache_ver() ) ) );
+		$key  = 'tngfan_ev_' . md5( wp_json_encode( array( $person, $tree, $kd, $hide, $prefix, 'v3', tngs_cache_ver() ) ) );
 		$data = self::cached(
 			$key,
 			function () use ( $db, $prefix, $tree, $hide, $person, $kd ) {

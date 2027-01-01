@@ -6456,3 +6456,7 @@ msgctxt "js"
 msgid "Événements TNG non lus (administrateur)"
 msgstr "TNG events not read (administrator)"
 
+msgctxt "js"
+msgid "Cause"
+msgstr "Cause"
+

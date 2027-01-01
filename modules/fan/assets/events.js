@@ -169,7 +169,7 @@ function tngsT(s) { var d = window.TNGS_I18N; return (d && Object.prototype.hasO
       .then(function (res) {
         if (!res.ok) { self.title.textContent = tngsT((res.j && res.j.message) || 'Erreur de chargement.'); return; }
         self.data = res.j;
-        self.events = res.j.events.map(function (e, i) { var o = { i: i, type: e[0], year: e[1], date: e[2], pi: e[3], who: e[4], place: e[5], lbl: e[6] || '' }; o.key = o.type === 'x' && o.lbl ? 'x:' + o.lbl : o.type; return o; });
+        self.events = res.j.events.map(function (e, i) { var o = { i: i, type: e[0], year: e[1], date: e[2], pi: e[3], who: e[4], place: e[5], lbl: e[6] || '', cause: e[7] || '', note: e[8] || '' }; o.key = o.type === 'x' && o.lbl ? 'x:' + o.lbl : o.type; return o; });
         self.fitted = false;
         self.sel = null;
         self.chipsDraw();
@@ -219,7 +219,9 @@ function tngsT(s) { var d = window.TNGS_I18N; return (d && Object.prototype.hasO
         el('span', { 'class': 'tngev-txt' }, [
           el('strong', { text: self.label(e) }),
           el('span', { 'class': 'tngev-when', text: self.when(e) }),
-          el('span', { 'class': 'tngev-where', text: e.place ? e.place + (e.pi < 0 ? ' · ' + tngsT('non placé') : '') : tngsT('Lieu inconnu') })
+          el('span', { 'class': 'tngev-where', text: e.place ? e.place + (e.pi < 0 ? ' · ' + tngsT('non placé') : '') : tngsT('Lieu inconnu') }),
+          e.cause ? el('span', { 'class': 'tngev-cause', text: tngsT('Cause') + ' : ' + e.cause }) : null,
+          e.note ? el('span', { 'class': 'tngev-enote', text: e.note }) : null
         ])
       ]);
       btn.addEventListener('click', function () { self.focusEvent(e); });

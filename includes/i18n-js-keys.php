@@ -315,4 +315,5 @@ return array (
   308 => 'Description',
   309 => 'Ordination',
   310 => 'Événements TNG non lus (administrateur)',
+  311 => 'Cause',
 );

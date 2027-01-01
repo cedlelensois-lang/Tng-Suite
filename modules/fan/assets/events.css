@@ -39,3 +39,6 @@
 @media (min-width: 900px) {
   .tngev-body { grid-template-columns: minmax(0, 1fr) 340px; }
 }
+.tngev-cause { font-size: 13px; color: #1b1f23; margin-top: 2px; }
+.tngev-cause::first-line { font-weight: 600; }
+.tngev-enote { font-size: 13px; font-style: italic; color: #4b5560; margin-top: 3px; white-space: normal; }

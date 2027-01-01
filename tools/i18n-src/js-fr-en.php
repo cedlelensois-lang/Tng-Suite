@@ -318,4 +318,5 @@ return array(
 	'Description' => 'Description',
 	'Ordination' => 'Ordination',
 	'Événements TNG non lus (administrateur)' => 'TNG events not read (administrator)',
+	'Cause' => 'Cause',
 );
