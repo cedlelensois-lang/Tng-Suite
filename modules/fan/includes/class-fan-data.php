@@ -756,23 +756,60 @@ class TNGFan_Data {
 				}
 			}
 		}
-		// Résidences : événements RESI de la table des événements (facultatif, selon la version de TNG).
+		// Autres événements (table des événements de TNG) : tous ceux qui ont une date ET un lieu, pour la personne
+		// et pour ses familles (divorce, second mariage, résidence, profession, recensement, émigration, etc.).
 		try {
+			$fids  = array_map( 'strval', array_keys( $sp ) );
+			$ids   = array_merge( array( $id ), $fids );
+			$skip  = array( 'BIRT', 'DEAT', 'BURI', 'CHR', 'BAPM', 'CREM' );
+			$label = array(
+				'OCCU' => 'Profession', 'RESI' => 'Résidence', 'DIV' => 'Divorce', 'CENS' => 'Recensement', 'EMIG' => 'Émigration',
+				'IMMI' => 'Immigration', 'EDUC' => 'Études', 'GRAD' => 'Diplôme', 'NATU' => 'Naturalisation', 'MILI' => 'Service militaire',
+				'RETI' => 'Retraite', 'WILL' => 'Testament', 'PROB' => 'Homologation', 'RELI' => 'Religion', 'CONF' => 'Confirmation',
+				'FCOM' => 'Première communion', 'ENGA' => 'Fiançailles', 'MARB' => 'Publication des bans', 'MARC' => 'Contrat de mariage',
+				'ANUL' => 'Annulation', 'EVEN' => 'Événement', 'PROP' => 'Propriété', 'DSCR' => 'Description', 'ORDN' => 'Ordination',
+			);
 			foreach ( $this->rows(
-				"SELECT e.eventdate, e.eventdatetr, e.eventplace, e.info FROM {$this->t('events')} e INNER JOIN {$this->t('eventtypes')} t ON t.eventtypeID = e.eventtypeID WHERE e.gedcom = %s AND e.persfamID = %s AND t.tag = 'RESI' AND e.eventplace <> '' LIMIT 40",
-				array( $this->tree, $id )
+				"SELECT e.persfamID, e.eventdate, e.eventdatetr, e.eventplace, e.info, t.tag, t.display FROM {$this->t('events')} e INNER JOIN {$this->t('eventtypes')} t ON t.eventtypeID = e.eventtypeID WHERE e.gedcom = %s AND e.persfamID IN (" . $this->in( $ids ) . ") AND e.eventplace <> '' AND e.eventdate <> '' ORDER BY e.eventdatetr LIMIT 300",
+				array_merge( array( $this->tree ), $this->idv( $ids ) )
 			) as $e ) {
-				$add( 'r', $e['eventplace'], $e['eventdatetr'], $e['eventdate'], trim( (string) $e['info'] ) );
+				$tag = strtoupper( trim( (string) $e['tag'] ) );
+				if ( in_array( $tag, $skip, true ) ) {
+					continue;
+				}
+				$info = trim( (string) $e['info'] );
+				if ( 'RESI' === $tag ) {
+					$add( 'r', $e['eventplace'], $e['eventdatetr'], $e['eventdate'], $info );
+				} elseif ( 'MARR' === $tag ) {
+					$o = isset( $sp[ $e['persfamID'] ] ) ? $sp[ $e['persfamID'] ] : '';
+					$n = ( '' !== $o && isset( $spP[ $o ] ) && empty( $spP[ $o ]['h'] ) ) ? trim( $spP[ $o ]['fn'] . ' ' . $spP[ $o ]['ln'] ) : '';
+					$add( 'm', $e['eventplace'], $e['eventdatetr'], $e['eventdate'], $n );
+				} else {
+					$name = isset( $label[ $tag ] ) ? $label[ $tag ] : trim( (string) $e['display'] );
+					$name = '' !== $name ? $name : $tag;
+					$add( 'x', $e['eventplace'], $e['eventdatetr'], $e['eventdate'], $info );
+					$ev[ count( $ev ) - 1 ][6] = $name;
+				}
 			}
 		} catch ( Exception $e ) {
 			$this->db->last_error = '';
 		}
+		// Doublons exacts (même type, date, lieu, libellé).
+		$seen = array();
+		$ev   = array_values( array_filter( $ev, function ( $e ) use ( &$seen ) {
+			$k = $e[0] . '|' . $e[2] . '|' . $e[3] . '|' . $e[4] . '|' . ( isset( $e[6] ) ? $e[6] : '' );
+			if ( isset( $seen[ $k ] ) ) {
+				return false;
+			}
+			$seen[ $k ] = true;
+			return true;
+		} ) );
 		$add( 'd', $g( 'deathplace' ), $g( 'deathdatetr' ), $g( 'deathdate' ) );
 		$add( 'u', $g( 'burialplace' ), $g( 'burialdatetr' ), $g( 'burialdate' ) );
 
 		// Ordre chronologique ; sans année : après la naissance et avant le décès (d et u en dernier).
 		$by  = '' === $me['by'] ? null : (int) $me['by'];
-		$rank = array( 'b' => 0, 'c' => 1, 'm' => 2, 'r' => 2, 'k' => 2, 'd' => 8, 'u' => 9 );
+		$rank = array( 'b' => 0, 'c' => 1, 'm' => 2, 'r' => 2, 'k' => 2, 'x' => 2, 'd' => 8, 'u' => 9 );
 		foreach ( $ev as $i => &$e ) {
 			$yy     = null !== $e[1] ? $e[1] : ( 'd' === $e[0] || 'u' === $e[0] ? 9999 : ( null !== $by ? $by + 0.5 : 0 ) );
 			$e[5]   = $yy * 10 + $rank[ $e[0] ] + $i / 1000;
@@ -814,7 +851,7 @@ class TNGFan_Data {
 					$missing[ $e[3] ] = isset( $missing[ $e[3] ] ) ? $missing[ $e[3] ] + 1 : 1;
 				}
 			}
-			$out[] = array( $e[0], $e[1], $e[2], $pi, $e[4], $e[3] );
+			$out[] = array( $e[0], $e[1], $e[2], $pi, $e[4], $e[3], isset( $e[6] ) ? $e[6] : '' );
 		}
 		arsort( $missing );
 		return array(

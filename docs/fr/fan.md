@@ -142,7 +142,7 @@ La carte d’**une seule personne** : chaque événement a une **icône** (★ n
 | search | 0 ou 1 | 1 | Champ de recherche d’une autre personne. |
 | provider, living, tree, height, class | | | Comme pour la carte des migrations. |
 
-- Événements lus : naissance, baptême, mariages (avec le nom du conjoint), décès, sépulture ; les **résidences** viennent des événements « RESI » de TNG s’ils existent. Seuls les lieux ayant des coordonnées sont placés ; les autres restent dans la liste (« non placé »).
+- Événements lus : naissance, baptême, mariages (avec le nom du conjoint), décès, sépulture ; tous les **autres événements de TNG** (résidence, profession, service militaire, divorce, recensement, émigration, etc.) qui ont **une date et un lieu**, pour la personne et ses familles ; les événements sans date ou sans lieu sont ignorés. Chaque type a son bouton-filtre. Seuls les lieux ayant des coordonnées sont placés ; les autres restent dans la liste (« non placé »).
 - Une personne vivante ou privée masquée n’est pas affichée.
 
 ---

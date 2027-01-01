@@ -6356,3 +6356,99 @@ msgctxt "js"
 msgid "lieu"
 msgstr ""
 
+msgctxt "js"
+msgid "Autre événement"
+msgstr ""
+
+msgctxt "js"
+msgid "Profession"
+msgstr ""
+
+msgctxt "js"
+msgid "Divorce"
+msgstr ""
+
+msgctxt "js"
+msgid "Recensement"
+msgstr ""
+
+msgctxt "js"
+msgid "Émigration"
+msgstr ""
+
+msgctxt "js"
+msgid "Immigration"
+msgstr ""
+
+msgctxt "js"
+msgid "Études"
+msgstr ""
+
+msgctxt "js"
+msgid "Diplôme"
+msgstr ""
+
+msgctxt "js"
+msgid "Naturalisation"
+msgstr ""
+
+msgctxt "js"
+msgid "Service militaire"
+msgstr ""
+
+msgctxt "js"
+msgid "Retraite"
+msgstr ""
+
+msgctxt "js"
+msgid "Testament"
+msgstr ""
+
+msgctxt "js"
+msgid "Homologation"
+msgstr ""
+
+msgctxt "js"
+msgid "Religion"
+msgstr ""
+
+msgctxt "js"
+msgid "Confirmation"
+msgstr ""
+
+msgctxt "js"
+msgid "Première communion"
+msgstr ""
+
+msgctxt "js"
+msgid "Fiançailles"
+msgstr ""
+
+msgctxt "js"
+msgid "Publication des bans"
+msgstr ""
+
+msgctxt "js"
+msgid "Contrat de mariage"
+msgstr ""
+
+msgctxt "js"
+msgid "Annulation"
+msgstr ""
+
+msgctxt "js"
+msgid "Événement"
+msgstr ""
+
+msgctxt "js"
+msgid "Propriété"
+msgstr ""
+
+msgctxt "js"
+msgid "Description"
+msgstr ""
+
+msgctxt "js"
+msgid "Ordination"
+msgstr ""
+

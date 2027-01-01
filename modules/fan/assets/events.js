@@ -32,9 +32,10 @@ function tngsT(s) { var d = window.TNGS_I18N; return (d && Object.prototype.hasO
     k: { c: '#3b82c4', l: 'Naissance d\'un enfant', p: 'M12 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM6 20a6 6 0 0 1 12 0z' },
     r: { c: '#7a8794', l: 'Résidence', p: 'M3 11l9-7 9 7v9h-6v-6H9v6H3z' },
     d: { c: '#4b5560', l: 'Décès', p: 'M10 3h4v6h6v4h-6v8h-4v-8H4V9h6z' },
-    u: { c: '#8a6d4b', l: 'Sépulture', p: 'M7 21V10a5 5 0 0 1 10 0v11z' }
+    u: { c: '#8a6d4b', l: 'Sépulture', p: 'M7 21V10a5 5 0 0 1 10 0v11z' },
+    x: { c: '#b07d2b', l: 'Autre événement', p: 'M12 3l8 9-8 9-8-9z' }
   };
-  var ORDER = ['b', 'c', 'm', 'k', 'r', 'd', 'u'];
+  var ORDER = ['b', 'c', 'm', 'k', 'r', 'x', 'd', 'u'];
   var SVGNS = 'http://www.w3.org/2000/svg';
 
   function el(tag, attrs, kids) {
@@ -168,7 +169,7 @@ function tngsT(s) { var d = window.TNGS_I18N; return (d && Object.prototype.hasO
       .then(function (res) {
         if (!res.ok) { self.title.textContent = tngsT((res.j && res.j.message) || 'Erreur de chargement.'); return; }
         self.data = res.j;
-        self.events = res.j.events.map(function (e, i) { return { i: i, type: e[0], year: e[1], date: e[2], pi: e[3], who: e[4], place: e[5] }; });
+        self.events = res.j.events.map(function (e, i) { var o = { i: i, type: e[0], year: e[1], date: e[2], pi: e[3], who: e[4], place: e[5], lbl: e[6] || '' }; o.key = o.type === 'x' && o.lbl ? 'x:' + o.lbl : o.type; return o; });
         self.fitted = false;
         self.sel = null;
         self.chipsDraw();
@@ -177,22 +178,24 @@ function tngsT(s) { var d = window.TNGS_I18N; return (d && Object.prototype.hasO
       .catch(function () { self.title.textContent = tngsT('Erreur de chargement.'); });
   };
 
-  Ev.prototype.visible = function () { var o = this.off; return this.events.filter(function (e) { return !o[e.type]; }); };
+  Ev.prototype.visible = function () { var o = this.off; return this.events.filter(function (e) { return !o[e.key]; }); };
 
   Ev.prototype.chipsDraw = function () {
-    var self = this, cnt = {};
+    var self = this, cnt = {}, keys = [];
     this.chips.innerHTML = '';
-    this.events.forEach(function (e) { cnt[e.type] = (cnt[e.type] || 0) + 1; });
-    ORDER.forEach(function (t) {
-      if (!cnt[t]) { return; }
-      var b = el('button', { type: 'button', 'class': 'tngev-chip' + (self.off[t] ? ' is-off' : ''), 'aria-pressed': self.off[t] ? 'false' : 'true' }, [badge(t, 20), ' ' + tngsT(TYPES[t].l) + ' (' + cnt[t] + ')']);
-      b.addEventListener('click', function () { self.off[t] = !self.off[t]; self.chipsDraw(); self.draw(); });
+    this.events.forEach(function (e) { if (!cnt[e.key]) { cnt[e.key] = 0; keys.push(e.key); } cnt[e.key]++; });
+    var rank = function (k) { var i = ORDER.indexOf(k.charAt(0) === 'x' ? 'x' : k); return i < 0 ? 99 : i; };
+    keys.sort(function (a, b) { return rank(a) - rank(b) || (a < b ? -1 : 1); });
+    keys.forEach(function (k) {
+      var t = k.charAt(0) === 'x' ? 'x' : k, name = k.indexOf('x:') === 0 ? tngsT(k.slice(2)) : tngsT(TYPES[t].l);
+      var b = el('button', { type: 'button', 'class': 'tngev-chip' + (self.off[k] ? ' is-off' : ''), 'aria-pressed': self.off[k] ? 'false' : 'true' }, [badge(t, 20), ' ' + name + ' (' + cnt[k] + ')']);
+      b.addEventListener('click', function () { self.off[k] = !self.off[k]; self.chipsDraw(); self.draw(); });
       self.chips.appendChild(b);
     });
   };
 
   Ev.prototype.label = function (e) {
-    var t = tngsT(TYPES[e.type].l), extra = '';
+    var t = e.type === 'x' && e.lbl ? tngsT(e.lbl) : tngsT(TYPES[e.type].l), extra = '';
     if (e.who) { extra = ' – ' + e.who; }
     return t + extra;
   };

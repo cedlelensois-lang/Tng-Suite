@@ -3,7 +3,7 @@ Tags: genealogy, family tree, tng, timeline, statistics
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.11.1
+Stable tag: 3.11.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,9 @@ Yes, per module, in TNG Suite > General > Modules. A warning and a confirmation 
 Only the plugin's own settings, caches, scheduled task and the tables it created in the WordPress database (`tngi_inbreeding` for the implex module; `tngs_coh_res` and `tngs_coh_key` for the data consistency check). Your TNG data is never touched.
 
 == Changelog ==
+
+= 3.11.2 =
+* Carte d’événements : tous les événements de TNG qui ont une date et un lieu sont ajoutés (résidence, profession, service militaire, divorce, recensement, émigration, etc.), pour la personne et ses familles, avec un bouton-filtre par type. / Events map: all TNG events that have a date and a place are added (residence, occupation, military service, divorce, census, emigration, etc.), for the person and their families, with a filter button per type.
 
 = 3.11.1 =
 * Arbre interactif : une flèche (↓ ou ↑) à côté du nombre des pastilles « +N » indique qu’un clic déroule la branche. / Interactive tree: an arrow (↓ or ↑) next to the “+N” pills number shows that a click unfolds the branch.
