@@ -114,14 +114,16 @@ The descendants of a hidden living person are not revealed (no pill).
 
 ### Migration map (`[tng_migrations person="I1"]`, alias `[carte_migrations]`)
 
-A map (Leaflet, same base map as the Heatmap) where each ancestor is followed from their birth (or baptism) place through marriage places to their death (or burial) place. Each movement is an **arc**, **coloured by period** (blue → pink gradient with the default palette; scale in the side panel). A **letter** (A, B, C…) marks the first place of each line (by default the four grandparents) and a **star** the starting person. The panel lets you hide a line and limit the display to movements “up to” a year.
+A map (Leaflet, same base map as the Heatmap): **search for a person** and see the path of their ancestors (birth or baptism, marriages, death or burial), optionally with their **spouse** and **children** (checkboxes). Places are **circles** (the number of people is written inside; nearby places merge: “Oran and 2 others”) and movements are **curved arrows coloured by branch** (paternal blue, maternal pink with the default palette). The map has −, +, “Full view” buttons and a legend. Below it, the list of **branches** (“Where the family comes from”): click one to follow it, click a circle to see who lived there.
 
 | Attribute | Values | Default | Purpose |
 |---|---|---|---|
 | person | TNG id | module setting | Starting person. |
 | asc | 1 to 12 | 6 | Ancestor generations followed. |
-| lines | 1 to 3 | 2 | Lettered lines: 1 = 2 lines (father, mother), 2 = 4 (grandparents), 3 = 8. |
-| palette / colors | palette or colours | bluepink | Period gradient (start → end). |
+| lines | 1 to 3 | 2 | Branches: 1 = 2 (father, mother), 2 = 4 (grandparents), 3 = 8. |
+| spouses / children | 0 or 1 | 0 | “Spouse” / “Children” boxes ticked at start. |
+| search | 0 or 1 | 1 | Search field to pick another person. |
+| palette / colors | palette or colours | bluepink | Branch colours. |
 | provider | esri_gray, osm, osm_fr, opentopo, esri_street, esri_topo, esri_imagery, esri_ocean | Heatmap setting | Base map. |
 | living, tree, height, class | | | As for the fan chart. |
 

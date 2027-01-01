@@ -537,7 +537,7 @@ class TNGFan_Data {
 	 *
 	 * @return array [ personnes => [ id => [ nom, sexe, génération, lignée, [ [ lieu, année|null, type ] ] ] ], lieux, lignées ]
 	 */
-	public function migrations( $root, $asc, $lineGen ) {
+	public function migrations( $root, $asc, $lineGen, $spouses = false, $kids = false ) {
 		$data = $this->build( $root, $asc, 0, false );
 		if ( null === $data ) {
 			return null;
@@ -546,6 +546,7 @@ class TNGFan_Data {
 		$lineGen = max( 1, min( 3, (int) $lineGen ) );
 		$gen  = array();
 		$line = array();
+		$role = array();
 		$ids  = array();
 		foreach ( $data['anc'] as $g => $row ) {
 			foreach ( $row as $i => $id ) {
@@ -554,13 +555,43 @@ class TNGFan_Data {
 				}
 				$gen[ $id ]  = $g;
 				$line[ $id ] = $g >= $lineGen ? ( $i >> ( $g - $lineGen ) ) : -1;
+				$role[ $id ] = 0 === $g ? 'r' : 'a';
 				$ids[]       = (string) $id;
+			}
+		}
+		// Conjoint(s) et enfants de la personne de départ (facultatifs) : leur propre parcours, hors lignées.
+		$extra = array();
+		if ( $spouses ) {
+			$un = $this->unions( array( (string) $root ) );
+			foreach ( isset( $un[ (string) $root ] ) ? $un[ (string) $root ] : array() as $x ) {
+				if ( '' !== (string) $x[1] ) {
+					$extra[ (string) $x[1] ] = 's';
+				}
+			}
+		}
+		if ( $kids ) {
+			$ch = $this->children( array( (string) $root ) );
+			foreach ( isset( $ch[ (string) $root ] ) ? $ch[ (string) $root ] : array() as $c ) {
+				$extra[ (string) $c[0] ] = 'c';
+			}
+		}
+		$extra = array_diff_key( $extra, $gen );
+		if ( $extra ) {
+			foreach ( $this->persons( array_keys( $extra ) ) as $xid => $xp ) {
+				if ( ! empty( $xp['h'] ) ) {
+					continue;
+				}
+				$P[ $xid ]    = $xp;
+				$gen[ $xid ]  = 's' === $extra[ $xid ] ? 0 : -1;
+				$line[ $xid ] = 's' === $extra[ $xid ] ? -2 : -3;
+				$role[ $xid ] = $extra[ $xid ];
+				$ids[]        = (string) $xid;
 			}
 		}
 		$lines = array();
 		if ( isset( $data['anc'][ $lineGen ] ) ) {
 			foreach ( $data['anc'][ $lineGen ] as $i => $id ) {
-				$lines[ $i ] = ( null !== $id && isset( $P[ $id ] ) && empty( $P[ $id ]['h'] ) ) ? array( 'id' => $id, 'name' => trim( $P[ $id ]['ln'] . ' ' . $P[ $id ]['fn'] ) ) : null;
+				$lines[ $i ] = ( null !== $id && isset( $P[ $id ] ) && empty( $P[ $id ]['h'] ) ) ? array( 'id' => $id, 'name' => trim( $P[ $id ]['ln'] . ' ' . $P[ $id ]['fn'] ), 'ln' => $P[ $id ]['ln'] ) : null;
 			}
 		}
 		$ev = array();      // id => [ naissance, baptême, décès, sépulture, mariages ]
@@ -625,7 +656,7 @@ class TNGFan_Data {
 				$names[ $s[0] ] = true;
 			}
 			$sx             = $P[ $id ]['s'];
-			$people[ $id ] = array( 'n' => trim( $P[ $id ]['ln'] . ' ' . $P[ $id ]['fn'] ), 's' => $sx, 'g' => $gen[ $id ], 'l' => $line[ $id ], 'by' => $P[ $id ]['by'], 'dy' => $P[ $id ]['dy'], 'pts' => $seq );
+			$people[ $id ] = array( 'n' => trim( $P[ $id ]['ln'] . ' ' . $P[ $id ]['fn'] ), 's' => $sx, 'g' => $gen[ $id ], 'l' => $line[ $id ], 'role' => $role[ $id ], 'by' => $P[ $id ]['by'], 'dy' => $P[ $id ]['dy'], 'pts' => $seq );
 		}
 		// Coordonnées des lieux (table places de TNG).
 		$coords = array();

@@ -114,14 +114,16 @@ Les descendants d’une personne vivante masquée ne sont pas dévoilés (pas de
 
 ### Carte des migrations (`[tng_migrations person="I1"]`, alias `[carte_migrations]`)
 
-Une carte (Leaflet, même fond de carte que la Heatmap) où chaque ancêtre est suivi de son lieu de naissance (ou de baptême) à ses lieux de mariage puis à son lieu de décès (ou de sépulture). Chaque déplacement est un **arc**, **coloré selon la période** (dégradé bleu → rose avec la palette par défaut ; échelle dans le panneau). Une **lettre** (A, B, C…) marque le premier lieu de chaque lignée (par défaut les quatre grands-parents) et une **étoile** la personne de départ. Le panneau permet de masquer une lignée et de limiter l’affichage « jusqu’en » une année.
+Une carte (Leaflet, même fond de carte que la Heatmap) : on **cherche une personne** et on voit le parcours de ses ancêtres (naissance ou baptême, mariages, décès ou sépulture), avec en option son **conjoint** et ses **enfants** (cases à cocher). Les lieux sont des **cercles** (le nombre de personnes est écrit dedans ; les lieux proches se regroupent : « Oran et 2 autres »), les déplacements des **flèches courbes colorées par branche** (bleu paternel, rose maternel avec la palette par défaut). La carte a les boutons −, +, « Vue entière » et une légende. Sous la carte, la liste des **branches** (« D’où vient la famille ») : un clic suit une branche, un clic sur un cercle montre qui y a vécu.
 
 | Attribut | Valeurs | Défaut | Rôle |
 |---|---|---|---|
 | person | identifiant TNG | réglage du module | Personne de départ. |
 | asc | 1 à 12 | 6 | Générations d’ascendance suivies. |
-| lines | 1 à 3 | 2 | Lignées lettrées : 1 = 2 lignées (père, mère), 2 = 4 (grands-parents), 3 = 8. |
-| palette / colors | palette ou couleurs | bluepink | Dégradé de la période (début → fin). |
+| lines | 1 à 3 | 2 | Branches : 1 = 2 (père, mère), 2 = 4 (grands-parents), 3 = 8. |
+| spouses / children | 0 ou 1 | 0 | Cases « Conjoint » / « Enfants » cochées au départ. |
+| search | 0 ou 1 | 1 | Champ de recherche d’une autre personne. |
+| palette / colors | palette ou couleurs | bluepink | Couleurs des branches. |
 | provider | esri_gray, osm, osm_fr, opentopo, esri_street, esri_topo, esri_imagery, esri_ocean | réglage de la Heatmap | Fond de carte. |
 | living, tree, height, class | | | Comme pour l’éventail. |
 

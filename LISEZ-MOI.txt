@@ -186,7 +186,7 @@ LIVRE : COUPLE MARIÉ OU EN COUPLE
      (adopté, probable…) ; ascendance seulement, pas d'export. Boutons Éventail / Constellation dans la barre.
    * Arbre interactif : [tng_explorer person="I1"] (alias [arbre_interactif] ; open="0-3", palette, dates, nicknames, search).
      La personne au centre, ses parents au-dessus, ses enfants au-dessous ; les pastilles « +N » déroulent une branche à la demande.
-   * Carte des migrations : [tng_migrations person="I1"] (alias [carte_migrations] ; asc, lines="1-3", palette, provider).
+   * Carte des migrations : [tng_migrations person="I1"] (alias [carte_migrations] ; asc, lines="1-3", spouses, children, search, palette, provider).
      Arcs de la naissance aux mariages puis au décès de chaque ancêtre, colorés selon la période, une lettre par lignée.
      Seuls les lieux ayant des coordonnées dans TNG sont tracés.
  - Limites : 8 400 ancêtres et 3 000 descendants par graphique. Aucune bibliothèque externe : tout est en SVG.

@@ -1740,7 +1740,7 @@ return array(
 	': l\'éventail en « Constellation » (arbre radial, couleur par lignée). Options :' => ': the fan chart as a “Constellation” (radial tree, colour by line). Options:',
 	': arbre interactif qui se déroule branche par branche (clic sur « +N »). Options :' => ': interactive tree that unfolds branch by branch (click on “+N”). Options:',
 	'(niveaux ouverts au départ),' => '(levels open at start),',
-	': carte des déplacements des ancêtres, colorés selon la période. Options :' => ': map of the ancestors’ movements, coloured by period. Options:',
+	': carte des lieux de vie des ancêtres (cercles, flèches par branche ; conjoint et enfants en option). Options :' => ': map of where the ancestors lived (circles, arrows per branch; spouse and children optional). Options:',
 	'(générations),' => '(generations),',
 	'(lignées A à D),' => '(lines A to D),',
 	'. Les lieux doivent avoir des coordonnées dans TNG.' => '. Places must have coordinates in TNG.',

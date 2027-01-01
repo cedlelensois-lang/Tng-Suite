@@ -5194,7 +5194,7 @@ msgstr ""
 msgid "(niveaux ouverts au départ),"
 msgstr ""
 
-msgid ": carte des déplacements des ancêtres, colorés selon la période. Options :"
+msgid ": carte des lieux de vie des ancêtres (cercles, flèches par branche ; conjoint et enfants en option). Options :"
 msgstr ""
 
 msgid "(générations),"
@@ -6163,5 +6163,129 @@ msgstr ""
 
 msgctxt "js"
 msgid "Côté maternel"
+msgstr ""
+
+msgctxt "js"
+msgid "Choisir une personne…"
+msgstr ""
+
+msgctxt "js"
+msgid "Conjoint"
+msgstr ""
+
+msgctxt "js"
+msgid "Enfants"
+msgstr ""
+
+msgctxt "js"
+msgid "Vue entière"
+msgstr ""
+
+msgctxt "js"
+msgid "Légende"
+msgstr ""
+
+msgctxt "js"
+msgid "Cercle : un lieu (le nombre indique les personnes)"
+msgstr ""
+
+msgctxt "js"
+msgid "Flèche : un déplacement (épaisseur = nombre)"
+msgstr ""
+
+msgctxt "js"
+msgid "Où ont vécu les ancêtres :"
+msgstr ""
+
+msgctxt "js"
+msgid "personnes dans"
+msgstr ""
+
+msgctxt "js"
+msgid "lieux"
+msgstr ""
+
+msgctxt "js"
+msgid "Aucun lieu à afficher : les lieux des ancêtres n'ont pas de coordonnées dans TNG."
+msgstr ""
+
+msgctxt "js"
+msgid "déplacement"
+msgstr ""
+
+msgctxt "js"
+msgid "déplacements"
+msgstr ""
+
+msgctxt "js"
+msgid "et"
+msgstr ""
+
+msgctxt "js"
+msgid "autre"
+msgstr ""
+
+msgctxt "js"
+msgid "autres"
+msgstr ""
+
+msgctxt "js"
+msgid "Point de départ"
+msgstr ""
+
+msgctxt "js"
+msgid "et ses parents"
+msgstr ""
+
+msgctxt "js"
+msgid "Tout l'arbre"
+msgstr ""
+
+msgctxt "js"
+msgid "D'où vient la famille"
+msgstr ""
+
+msgctxt "js"
+msgid "Chaque branche a son chemin. Choisissez-en une pour le suivre, ou cliquez un cercle pour voir qui y a vécu."
+msgstr ""
+
+msgctxt "js"
+msgid "étape"
+msgstr ""
+
+msgctxt "js"
+msgid "étapes"
+msgstr ""
+
+msgctxt "js"
+msgid "Aucun déplacement connu"
+msgstr ""
+
+msgctxt "js"
+msgid "Lieu"
+msgstr ""
+
+msgctxt "js"
+msgid "personnes ont vécu ici"
+msgstr ""
+
+msgctxt "js"
+msgid "personne a vécu ici"
+msgstr ""
+
+msgctxt "js"
+msgid "naissance"
+msgstr ""
+
+msgctxt "js"
+msgid "mariage"
+msgstr ""
+
+msgctxt "js"
+msgid "décès"
+msgstr ""
+
+msgctxt "js"
+msgid "Enfant"
 msgstr ""
 

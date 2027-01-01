@@ -5194,8 +5194,8 @@ msgstr ": interactive tree that unfolds branch by branch (click on “+N”). Op
 msgid "(niveaux ouverts au départ),"
 msgstr "(levels open at start),"
 
-msgid ": carte des déplacements des ancêtres, colorés selon la période. Options :"
-msgstr ": map of the ancestors’ movements, coloured by period. Options:"
+msgid ": carte des lieux de vie des ancêtres (cercles, flèches par branche ; conjoint et enfants en option). Options :"
+msgstr ": map of where the ancestors lived (circles, arrows per branch; spouse and children optional). Options:"
 
 msgid "(générations),"
 msgstr "(generations),"
@@ -6164,4 +6164,128 @@ msgstr "Paternal side"
 msgctxt "js"
 msgid "Côté maternel"
 msgstr "Maternal side"
+
+msgctxt "js"
+msgid "Choisir une personne…"
+msgstr "Choose a person…"
+
+msgctxt "js"
+msgid "Conjoint"
+msgstr "Spouse"
+
+msgctxt "js"
+msgid "Enfants"
+msgstr "Children"
+
+msgctxt "js"
+msgid "Vue entière"
+msgstr "Full view"
+
+msgctxt "js"
+msgid "Légende"
+msgstr "Legend"
+
+msgctxt "js"
+msgid "Cercle : un lieu (le nombre indique les personnes)"
+msgstr "Circle: a place (the number shows the people)"
+
+msgctxt "js"
+msgid "Flèche : un déplacement (épaisseur = nombre)"
+msgstr "Arrow: a movement (thickness = number)"
+
+msgctxt "js"
+msgid "Où ont vécu les ancêtres :"
+msgstr "Where the ancestors lived:"
+
+msgctxt "js"
+msgid "personnes dans"
+msgstr "people in"
+
+msgctxt "js"
+msgid "lieux"
+msgstr "places"
+
+msgctxt "js"
+msgid "Aucun lieu à afficher : les lieux des ancêtres n'ont pas de coordonnées dans TNG."
+msgstr "Nothing to show: the ancestors’ places have no coordinates in TNG."
+
+msgctxt "js"
+msgid "déplacement"
+msgstr "movement"
+
+msgctxt "js"
+msgid "déplacements"
+msgstr "movements"
+
+msgctxt "js"
+msgid "et"
+msgstr "and"
+
+msgctxt "js"
+msgid "autre"
+msgstr "other"
+
+msgctxt "js"
+msgid "autres"
+msgstr "others"
+
+msgctxt "js"
+msgid "Point de départ"
+msgstr "Starting point"
+
+msgctxt "js"
+msgid "et ses parents"
+msgstr "and parents"
+
+msgctxt "js"
+msgid "Tout l'arbre"
+msgstr "Whole tree"
+
+msgctxt "js"
+msgid "D'où vient la famille"
+msgstr "Where the family comes from"
+
+msgctxt "js"
+msgid "Chaque branche a son chemin. Choisissez-en une pour le suivre, ou cliquez un cercle pour voir qui y a vécu."
+msgstr "Each branch has its own path. Pick one to follow it, or click a circle to see who lived there."
+
+msgctxt "js"
+msgid "étape"
+msgstr "step"
+
+msgctxt "js"
+msgid "étapes"
+msgstr "steps"
+
+msgctxt "js"
+msgid "Aucun déplacement connu"
+msgstr "No known movement"
+
+msgctxt "js"
+msgid "Lieu"
+msgstr "Place"
+
+msgctxt "js"
+msgid "personnes ont vécu ici"
+msgstr "people lived here"
+
+msgctxt "js"
+msgid "personne a vécu ici"
+msgstr "person lived here"
+
+msgctxt "js"
+msgid "naissance"
+msgstr "birth"
+
+msgctxt "js"
+msgid "mariage"
+msgstr "marriage"
+
+msgctxt "js"
+msgid "décès"
+msgstr "death"
+
+msgctxt "js"
+msgid "Enfant"
+msgstr "Child"
 

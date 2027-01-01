@@ -179,6 +179,9 @@ class TNGFan_Views {
 				'tree'     => '',
 				'asc'      => '6',
 				'lines'    => '2',
+				'spouses'  => '0',
+				'children' => '0',
+				'search'   => '1',
 				'palette'  => 'bluepink',
 				'colors'   => '',
 				'provider' => '',
@@ -201,6 +204,9 @@ class TNGFan_Views {
 
 		$cfg['asc']      = max( 1, min( TNGFan_Admin::ASC_LIMIT, (int) $a['asc'] ) );
 		$cfg['lines']    = max( 1, min( 3, (int) $a['lines'] ) );
+		$cfg['spouses']  = self::flag( $a['spouses'] );
+		$cfg['kids']     = self::flag( $a['children'] );
+		$cfg['search']   = self::flag( $a['search'] );
 		$cfg['provider'] = in_array( $prov, self::PROVIDERS, true ) ? $prov : 'esri_gray';
 		$cfg['admin']    = current_user_can( 'manage_options' ) ? 1 : 0;
 
@@ -301,17 +307,19 @@ class TNGFan_Views {
 		}
 		$asc   = max( 1, min( TNGFan_Admin::ASC_LIMIT, (int) $req->get_param( 'asc' ) ) );
 		$lines = max( 1, min( 3, (int) $req->get_param( 'lines' ) ) );
+		$sp    = self::flag( (string) $req->get_param( 'spouses' ) );
+		$kd    = self::flag( (string) $req->get_param( 'kids' ) );
 		$ctx   = self::context( $req, $person );
 		if ( is_wp_error( $ctx ) ) {
 			return $ctx;
 		}
 		list( $db, $prefix, $tree, $hide ) = $ctx;
-		$key  = 'tngfan_mg_' . md5( wp_json_encode( array( $person, $tree, $asc, $lines, $hide, $prefix, 'v1', tngs_cache_ver() ) ) );
+		$key  = 'tngfan_mg_' . md5( wp_json_encode( array( $person, $tree, $asc, $lines, $sp, $kd, $hide, $prefix, 'v2', tngs_cache_ver() ) ) );
 		$data = self::cached(
 			$key,
-			function () use ( $db, $prefix, $tree, $hide, $person, $asc, $lines ) {
+			function () use ( $db, $prefix, $tree, $hide, $person, $asc, $lines, $sp, $kd ) {
 				try {
-					$d = ( new TNGFan_Data( $db, $prefix, $tree, $hide ) )->migrations( $person, $asc, $lines );
+					$d = ( new TNGFan_Data( $db, $prefix, $tree, $hide ) )->migrations( $person, $asc, $lines, (bool) $sp, (bool) $kd );
 				} catch ( Exception $e ) {
 					return self::fail( current_user_can( 'manage_options' ) ? $e->getMessage() : tngs_t( 'Erreur de lecture de la base TNG.' ), 500 );
 				}
