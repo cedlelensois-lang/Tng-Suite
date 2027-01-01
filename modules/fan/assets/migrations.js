@@ -315,7 +315,7 @@ function tngsT(s) { var d = window.TNGS_I18N; return (d && Object.prototype.hasO
       var tri = [[ex, ey], [ex - h * Math.cos(ang - wing), ey - h * Math.sin(ang - wing)], [ex - h * Math.cos(ang + wing), ey - h * Math.sin(ang + wing)]].map(function (q) { return map.layerPointToLatLng(L.point(q[0], q[1])); });
       var head = L.polygon(tri, { color: f.g.color, weight: 1, fillColor: f.g.color, fillOpacity: op, opacity: op, interactive: false });
       if (on) {
-        var tip = el('div', {}, [el('strong', { text: f.g.label }), el('div', { text: self.placeName(f.A) + ' → ' + self.placeName(f.B) }),
+        var tip = el('div', {}, [el('strong', { text: f.g.label }), el('div', { text: self.clusterDetail(f.A) + ' → ' + self.clusterDetail(f.B) }),
           el('div', { text: f.n + ' ' + (f.n > 1 ? tngsT('déplacements') : tngsT('déplacement')) + (f.ya ? ' (' + (f.ya === f.yb ? f.ya : f.ya + '–' + f.yb) + ')' : '') })]);
         line.bindTooltip(tip, { sticky: true });
       }
@@ -337,6 +337,7 @@ function tngsT(s) { var d = window.TNGS_I18N; return (d && Object.prototype.hasO
         var b = e.querySelector('b'); if (b) { b.textContent = n; }
         e.querySelector('.tngmig-lbl').textContent = name;
       });
+      mk.bindTooltip(el('div', { text: self.clusterDetail(c) }), { direction: 'top', offset: [0, -c.r] });
       mk.on('click', function () { self.showPlace(c); });
       self.group.addLayer(mk);
     });
@@ -344,6 +345,17 @@ function tngsT(s) { var d = window.TNGS_I18N; return (d && Object.prototype.hasO
   };
 
   Mig.prototype.placeName = function (c) { return this.data.places[c.main][0].split(',')[0]; };
+
+  /** « Merville, 59660, Nord, Hauts-de-France, France » -> « Merville (Nord) » (le code postal est ignoré). */
+  Mig.prototype.placeDetail = function (pi) {
+    var parts = String(this.data.places[pi][0]).split(',').map(function (x) { return x.trim(); }).filter(Boolean), i;
+    for (i = 1; i < parts.length; i++) { if (!/^[0-9 ]+$/.test(parts[i])) { return parts[0] + ' (' + parts[i] + ')'; } }
+    return parts[0] || '';
+  };
+  Mig.prototype.clusterDetail = function (c) {
+    var self = this;
+    return c.members.slice(0, 8).map(function (pi) { return self.placeDetail(pi); }).join(' · ') + (c.members.length > 8 ? ' …' : '');
+  };
 
   Mig.prototype.fit = function (force) {
     var P = this.data.places, b = [], self = this;
@@ -408,6 +420,7 @@ function tngsT(s) { var d = window.TNGS_I18N; return (d && Object.prototype.hasO
     box.appendChild(el('div', { 'class': 'tngmig-kick', text: tngsT('Lieu') }));
     var others = c.members.length - 1;
     box.appendChild(el('h3', { text: this.placeName(c) + (others > 0 ? ' ' + tngsT('et') + ' ' + others + ' ' + (others > 1 ? tngsT('autres') : tngsT('autre')) : '') }));
+    box.appendChild(el('p', { 'class': 'tngmig-note', text: this.clusterDetail(c) }));
     box.appendChild(el('p', { 'class': 'tngmig-lead', text: ids.length + ' ' + (ids.length > 1 ? tngsT('personnes ont vécu ici') : tngsT('personne a vécu ici')) }));
     var back = el('button', { type: 'button', 'class': 'tngmig-back', text: '← ' + (this.sel ? this.sel.label : tngsT('Tout l\'arbre')) });
     back.addEventListener('click', function () { self.list(); self.draw(); });

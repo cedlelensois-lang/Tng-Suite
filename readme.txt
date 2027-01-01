@@ -3,7 +3,7 @@ Tags: genealogy, family tree, tng, timeline, statistics
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.10.1
+Stable tag: 3.10.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,9 @@ Yes, per module, in TNG Suite > General > Modules. A warning and a confirmation 
 Only the plugin's own settings, caches, scheduled task and the tables it created in the WordPress database (`tngi_inbreeding` for the implex module; `tngs_coh_res` and `tngs_coh_key` for the data consistency check). Your TNG data is never touched.
 
 == Changelog ==
+
+= 3.10.2 =
+* Carte des migrations : l’infobulle des cercles et des flèches indique le département (« Merville (Nord) »). / Migration map: circle and arrow tooltips show the department (“Merville (Nord)”).
 
 = 3.10.1 =
 * Carte des migrations refondue : on choisit une personne (recherche) et on voit le parcours de ses ancêtres, avec en option son conjoint et ses enfants ; lieux en cercles regroupés (nombre de personnes), flèches courbes colorées par branche, liste des branches à suivre, clic sur un cercle pour voir qui y a vécu, boutons −, +, « Vue entière » et légende. Nouveaux attributs spouses, children, search. / Migration map redesigned: pick a person (search) and see the path of their ancestors, optionally with spouse and children; places as clustered circles (people count), curved arrows coloured by branch, branch list to follow, click a circle to see who lived there, −, +, “Full view” buttons and legend. New attributes spouses, children, search.
